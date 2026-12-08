@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-08 — Automatic crosses and dead units (D-011)
+
+- Owner feedback after playing every size by mouse: all fine; asked for optional automatic crosses around a queen, and whether a wrong queen misleads the player.
+- Engine: new mark `AUTO_CROSS`, `addAutoCrosses`, `pruneAutoCrosses`, `deadUnits` (tested). UI: option checkbox (off by default), lighter automatic crosses, dead units outlined in dashed red with a "!" badge.
+- Browser check (headless Chrome, 6×6): option off by default; a queen on (2,2) adds 18 automatic crosses, removing it leaves 0; undo removes queen and crosses in one step; dragging across a full row shows one dead marker. No page errors.
+- Housekeeping: a benchmark worker from the night (24×24 run without caps, then left running) used a CPU core for ~9 h; stopped. The solver benchmark no longer runs 24×24.
+
+### Still open
+- The lighter automatic cross is not checked by eye yet (owner).
+- Pending from earlier: D-009/D-010 confirmation, palette by eye, real tablet, region sizes, phase 5 questions.
+
 ## 2026-12-08 — Phase 4: import / export
 
 - `src/engine/levelFile.ts`: format `{ format: "queens-level", version: 1, size, regions: rows }`. No solution, no seed (a seed regenerates the solution), file name without seed. Export and import both prove uniqueness (node cap 2M; error `too-hard` if hit). Each failure has a code and a French message.

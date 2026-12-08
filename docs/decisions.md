@@ -28,7 +28,7 @@ Options: homemade typed dictionary (no dependency) vs a library. **Chosen: libra
 
 ## D-006 — Player aids (2026-12-08)
 
-Undo/redo and drag-to-cross: yes. **No automatic crosses**: the player places them. Timer: optional, off by default, turned on by the player.
+Undo/redo and drag-to-cross: yes. ~~No automatic crosses: the player places them.~~ Superseded by D-011. Timer: optional, off by default, turned on by the player.
 
 ## D-007 — Level files (2026-12-08)
 
@@ -62,3 +62,13 @@ The suggested method (grow random regions, then move cells while a second soluti
 The solver gained a pigeonhole rule (k rows/columns/regions whose candidates fit in k units of another kind clear the rest of those units), capped at groups of 4, and support for unassigned cells.
 
 Measured (`npm run bench`, 20 seeds per size): 16×16 median 128 ms, max 761 ms, 20/20 succeeded. The solver's worst case at 16×16 on random levels fell from 178 ms to 7 ms.
+
+## D-011 — Automatic crosses and dead units (2026-12-08)
+
+Replaces the "no automatic crosses" part of D-006, at the owner's request after playing.
+
+- Option "Croix automatiques autour des reines", **off by default**, remembered with the other preferences.
+- When on, a new queen crosses every empty cell it rules out (row, column, region, touching). These crosses are drawn lighter than the player's own.
+- Removing a queen removes the automatic crosses no remaining queen rules out; the player's own crosses always stay. Undo removes a queen and its crosses in one step.
+- A row, column or region with every cell crossed and no queen is marked (dashed red outline and "!" badge), **whether the option is on or off**. It tells the player a cross or a queen is wrong without revealing the solution.
+- A queen on a wrong cell that breaks no rule is not flagged: checking it would need the solution (D-007, no leaks).

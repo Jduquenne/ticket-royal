@@ -43,7 +43,8 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-27 | Thick borders between regions | must |
 | F-28 | Queen drawn by a single swappable SVG component | must |
 | F-29 | Timer, off by default, the player turns it on (D-006) | should |
-| F-30 | No automatic crosses (D-006) | must |
+| F-30 | Optional automatic crosses around a new queen, off by default, removed with the queen (D-011) | must |
+| F-33 | Dead row, column or region (all crossed, no queen) marked without color alone (D-011) | must |
 | F-31 | Zoom and pan for large grids | later |
 | F-32 | Rollercoaster theme | later |
 
