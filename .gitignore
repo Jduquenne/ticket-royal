@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 bench/last-run.md
 bench/generator-last-run.md
+bench/patterns-last-run.md
