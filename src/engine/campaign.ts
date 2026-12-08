@@ -136,3 +136,44 @@ export function campaignLevel(number: number): CampaignLevel {
   }
   throw new Error(`campaignLevel: no level found for ${number}`)
 }
+
+/** The player's campaign progress (D-017), saved in the browser. */
+export interface Progress {
+  /** Current level number. */
+  level: number
+  /** Levels won in a row without running out of lives. */
+  streak: number
+  best: number
+  /** Lives left on the current level. */
+  lives: number
+  /** Cells where a wrong queen was played on the current level: red cross, cannot be played again. */
+  blocked: number[]
+}
+
+export function startProgress(): Progress {
+  return { level: 1, streak: 0, best: 0, lives: campaignStep(1).lives, blocked: [] }
+}
+
+/** A queen on a cell outside the solution. */
+export function isWrongQueen(size: number, solution: Solution, cell: number): boolean {
+  return solution[Math.floor(cell / size)] !== cell % size
+}
+
+/** A wrong queen: one life less, the cell blocked; at 0 lives the streak is lost. */
+export function afterWrongQueen(p: Progress, cell: number): Progress {
+  if (p.lives === 0 || p.blocked.includes(cell)) return p
+  const lives = p.lives - 1
+  return { ...p, lives, blocked: [...p.blocked, cell], streak: lives === 0 ? 0 : p.streak }
+}
+
+/** Level won: next level, streak + 1. */
+export function afterWin(p: Progress): Progress {
+  const streak = p.streak + 1
+  const level = p.level + 1
+  return { level, streak, best: Math.max(p.best, streak), lives: campaignStep(level).lives, blocked: [] }
+}
+
+/** Out of lives: the same level again, lives back. */
+export function afterRestart(p: Progress): Progress {
+  return { ...p, lives: campaignStep(p.level).lives, blocked: [] }
+}

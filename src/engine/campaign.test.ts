@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { PALIER, SIZE_RANGE, campaignLevel, campaignStep, drawingFor } from './campaign'
+import {
+  PALIER,
+  SIZE_RANGE,
+  afterRestart,
+  afterWin,
+  afterWrongQueen,
+  campaignLevel,
+  campaignStep,
+  drawingFor,
+  isWrongQueen,
+  startProgress,
+} from './campaign'
 import { solve } from './solver'
 
 describe('campaignStep', () => {
@@ -49,5 +60,29 @@ describe('campaignLevel', () => {
     expect(drawn.step.text).toBe('5')
     expect(drawn.level.styles).toHaveLength(1)
     expect(drawn.level.background).toBe('muted')
+  })
+})
+
+describe('campaign progress', () => {
+  it('costs a life per wrong queen, blocks the cell, and loses the streak at 0 lives', () => {
+    let p = { ...startProgress(), streak: 4, best: 4 }
+    expect(isWrongQueen(2, [1, 0], 1)).toBe(false)
+    expect(isWrongQueen(2, [1, 0], 0)).toBe(true)
+    p = afterWrongQueen(p, 7)
+    expect(p).toMatchObject({ lives: 2, blocked: [7], streak: 4 })
+    expect(afterWrongQueen(p, 7)).toBe(p) // the same cell cannot cost twice
+    p = afterWrongQueen(afterWrongQueen(p, 8), 9)
+    expect(p).toMatchObject({ lives: 0, streak: 0, best: 4 })
+    expect(afterWrongQueen(p, 10)).toBe(p)
+    p = afterRestart(p)
+    expect(p).toMatchObject({ level: 1, lives: 3, blocked: [], streak: 0 })
+  })
+
+  it('moves to the next level on a win, with its lives', () => {
+    let p = startProgress()
+    for (let i = 0; i < 9; i++) p = afterWin(p)
+    expect(p).toMatchObject({ level: 10, streak: 9, best: 9, lives: 1 })
+    p = afterWin(p)
+    expect(p).toMatchObject({ level: 11, lives: 3, streak: 10 })
   })
 })
