@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-08 — Second playtest and très difficile cap
+
+- Same simulation with the D-019 rules, levels 1–40: beginner 55 stars, 3 stars on 16/40, guesses on 17/40 (all after palier 1; the simulated beginner never learns); normal 103 stars, 3 stars on 28/40, guesses on 1/40; expert 114 stars, 36/40, guesses on 1/40. The one guess for both: level 30 (5 moves-ahead deductions, others 1).
+- Owner chose to cap très difficile grids at 2 such deductions. Drawn "30": 1 valid grid in about 12 seeds, so drawn très difficile levels try up to 60 seeds; a drawing with no grid in its first 10 seeds is dropped (level 100: drawing lost, now a plain très difficile).
+- Levels 1–30: only level 30 changed (seed list compared). Levels 10–100 by tens: all très difficile with 1–2 such deductions; search 0.1–10.7 s (level 30 7.7 s, level 100 10.7 s), done in the background while the previous level is played.
+- Playtest after the change: normal 104 stars, guesses on 0/40; expert 116 stars, 0/40; beginner unchanged.
+
+### Still open
+- Level 100 is no longer drawn; long numbers with loops often cannot be drawn with a playable très difficile grid.
+- On a reload at a drawn très difficile level the wait can reach about 10 s (Node timing; browser not measured).
+
 ## 2026-12-08 — Playtest, stars and teaching (D-019)
 
 - Owner asked for a playtest of the campaign as a beginner, a normal and an expert player. Simulated with the logic solver (each profile limited to tiers 1, 1–2, 1–3; a hint when stuck), campaign levels 1–30, old rules (1 life in très difficile, no hint there):

@@ -153,3 +153,4 @@ After a simulated playtest (three player profiles on levels 1–30: a beginner i
 - **First palier = learning**: hints are free there (no life lost) but still cost a star.
 - **Technique cards**: the first time a player meets a medium, hard and très difficile level, a short card explains the new kind of reasoning.
 - Why the hint button is disabled is written on screen (not only on mouse hover).
+- **Très difficile grids need at most 2 tier-4 deductions** (owner, after a second playtest: level 30 needed 5 and forced every profile to guess). Drawn très difficile levels try up to 60 seeds; a too hard grid counts as one tier off in the fallback; a drawing that gives no grid in its first 10 seeds is dropped for a plain level (level 100 loses its "100": its drawing almost never generates, 2 grids in 120 seeds, none très difficile).
