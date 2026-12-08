@@ -1,19 +1,27 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  LIVES,
+  MAX_STARS,
   PALIER,
-  afterHint,
+  afterReplayWin,
   afterRestart,
   afterWin,
-  afterWrongQueen,
-  campaignStep,
-  canBuyHint,
+  canHint,
+  hintsAreFree,
   isWrongQueen,
+  newRun,
+  runHint,
+  runWrongQueen,
+  starsFor,
+  withRun,
   type CampaignLevel,
   type Progress,
+  type Run,
 } from '../engine/campaign'
 import type { Marks } from '../engine/game'
 import { findHint, type Hint } from '../engine/hint'
+import type { Tier } from '../engine/logicSolver'
 import { campaignLevelCached } from '../worker/campaignClient'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'
@@ -25,55 +33,88 @@ import type { Prefs } from './usePrefs'
 /** Owner's tests only: hints cost nothing with the dev server (`npm run dev`); never in a build. */
 const FREE_HINTS = import.meta.env.DEV
 
+const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)
+
 interface CampaignProps {
   prefs: Prefs
   onClose(): void
 }
 
-/** Campaign mode (D-017): paliers of 10 levels, lives, win streak. */
+/** An earlier level played again for more stars (D-019): its own run, kept in memory only. */
+interface Replay {
+  number: number
+  run: Run
+}
+
+/** Campaign mode (D-017, D-019): paliers of 10 levels, lives, stars, win streak. */
 export function Campaign({ prefs, onClose }: CampaignProps) {
   const { t } = useTranslation()
   const [progress, setProgress] = useState<Progress>(loadProgress)
+  const [replay, setReplay] = useState<Replay | null>(null)
   /** The level on screen; stays after a win until "next level". */
   const [shown, setShown] = useState<CampaignLevel | null>(null)
   const [failed, setFailed] = useState(false)
   /** Bumped on a restart so the board starts empty. */
   const [round, setRound] = useState(0)
+  /** Stars of the win on screen. */
+  const [wonStars, setWonStars] = useState<number | null>(null)
+  const [rulesOpen, setRulesOpen] = useState(!progress.seenRules)
 
   const save = (next: Progress) => {
     setProgress(next)
     saveProgress(next)
   }
 
-  // Find the current level in a worker, then the next one ahead of time.
+  const wanted = replay ? replay.number : progress.level
+  // Find the level in a worker, then the next one ahead of time.
   useEffect(() => {
     if (shown) return
     let live = true
-    campaignLevelCached(progress.level).then(
+    campaignLevelCached(wanted).then(
       (found) => {
         if (!live) return
         setShown(found)
-        void campaignLevelCached(found.step.number + 1)
+        void campaignLevelCached(progress.level + (replay ? 0 : 1))
       },
       () => live && setFailed(true),
     )
     return () => {
       live = false
     }
-  }, [shown, progress.level])
+  }, [shown, wanted, progress.level, replay])
 
-  const playing = shown !== null && shown.step.number === progress.level
-  const blocked = useMemo(() => new Set(playing ? progress.blocked : []), [playing, progress.blocked])
+  const show = (next: Replay | null) => {
+    setReplay(next)
+    setShown(null)
+    setWonStars(null)
+    setRound((r) => r + 1)
+  }
+
+  const closeRules = () => {
+    setRulesOpen(false)
+    if (!progress.seenRules) save({ ...progress, seenRules: true })
+  }
 
   const header = (
     <div className="campaign-top">
       <h1>{t('campaign.title')}</h1>
+      <button type="button" onClick={() => setRulesOpen(true)}>
+        {t('campaign.rules.open')}
+      </button>
       <button type="button" onClick={onClose}>
         {t('campaign.freePlay')}
       </button>
     </div>
   )
 
+  if (rulesOpen) {
+    return (
+      <main className="app">
+        {header}
+        <Rules onClose={closeRules} />
+      </main>
+    )
+  }
   if (failed) {
     return (
       <main className="app">
@@ -85,79 +126,156 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
     )
   }
   if (!shown) {
-    const step = campaignStep(progress.level)
     return (
       <main className="app">
         {header}
         <p className="status" role="status">
-          {t('campaign.preparing', { number: step.number })}
+          {t('campaign.preparing', { number: wanted })}
         </p>
       </main>
     )
   }
 
+  const step = shown.step
+  const active = wonStars === null
+  const run = replay ? replay.run : progress.run
+  const tip: Tier | null =
+    !replay && step.tier !== 'easy' && !progress.seenTips.includes(step.tier) ? step.tier : null
+  const totalStars = progress.stars.reduce((a, b) => a + b, 0)
+
   return (
     <main className="app">
       {header}
+      {replay && <p className="status">{t('campaign.replaying', { number: replay.number })}</p>}
+      {tip && (
+        <div className="tip" role="note">
+          <p>
+            <strong>{t(`campaign.tips.${tip}.title`)}</strong> {t(`campaign.tips.${tip}.text`)}
+          </p>
+          <button type="button" onClick={() => save({ ...progress, seenTips: [...progress.seenTips, tip] })}>
+            {t('campaign.tips.gotIt')}
+          </button>
+        </div>
+      )}
       <CampaignGame
-        key={`${shown.step.number}-${round}`}
+        key={`${replay ? 'replay' : 'main'}-${step.number}-${round}`}
         found={shown}
-        progress={progress}
-        playing={playing}
-        blocked={blocked}
+        run={run}
+        active={active}
+        streak={progress.streak}
+        best={progress.best}
+        starsOf={(n) => progress.stars[n - 1] ?? 0}
+        reached={progress.level}
         prefs={prefs}
-        onWrong={(cell) => save(afterWrongQueen(progress, cell))}
-        onHint={() => save(afterHint(progress))}
-        onWon={() => save(afterWin(progress))}
+        onRun={(next) => (replay ? setReplay({ ...replay, run: next }) : save(withRun(progress, next)))}
+        onWon={() => {
+          setWonStars(starsFor(run))
+          save(replay ? afterReplayWin(progress, replay.number, run) : afterWin(progress))
+        }}
+        wonText={
+          wonStars === null
+            ? ''
+            : replay
+              ? t('campaign.replayWon', { number: step.number, stars: starText(wonStars), best: starText(progress.stars[step.number - 1] ?? 0) })
+              : t('campaign.won', { number: step.number, stars: starText(wonStars) })
+        }
+        nextText={replay ? t('campaign.backToLevel', { number: progress.level }) : t('campaign.next')}
         onRestart={() => {
-          save(afterRestart(progress))
+          if (replay) setReplay({ ...replay, run: newRun() })
+          else save(afterRestart(progress))
           setRound((r) => r + 1)
         }}
-        onNext={() => setShown(null)}
+        onNext={() => show(null)}
       />
+      {progress.level > 1 && (
+        <details className="levels">
+          <summary>{t('campaign.levelsSummary', { stars: totalStars, max: (progress.level - 1) * MAX_STARS })}</summary>
+          <div className="level-grid">
+            {Array.from({ length: progress.level - 1 }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={t('campaign.replayLabel', { number: n })}
+                className={replay?.number === n ? 'current' : undefined}
+                onClick={() => show({ number: n, run: newRun() })}
+              >
+                <span>{n}</span>
+                <span className="stars">{starText(progress.stars[n - 1] ?? 0)}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
     </main>
+  )
+}
+
+function Rules({ onClose }: { onClose(): void }) {
+  const { t } = useTranslation()
+  const items = ['goal', 'touch', 'gestures', 'logic', 'paliers', 'lives', 'hints', 'stars', 'frame'] as const
+  return (
+    <section className="rules">
+      <h2>{t('campaign.rules.title')}</h2>
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{t(`campaign.rules.${item}`)}</li>
+        ))}
+      </ul>
+      <button type="button" className="primary" onClick={onClose}>
+        {t('campaign.rules.close')}
+      </button>
+    </section>
   )
 }
 
 interface CampaignGameProps {
   found: CampaignLevel
-  progress: Progress
-  /** False once the level is won (progress has moved on to the next level). */
-  playing: boolean
-  blocked: ReadonlySet<number>
+  run: Run
+  /** False once the level is won. */
+  active: boolean
+  streak: number
+  best: number
+  /** Best stars of a level won (0 if none). */
+  starsOf(number: number): number
+  /** Levels below this one are won. */
+  reached: number
   prefs: Prefs
-  onWrong(cell: number): void
-  /** A hint was shown: costs a life. */
-  onHint(): void
+  /** A wrong queen or a hint changed the run. */
+  onRun(run: Run): void
   onWon(): void
+  wonText: string
+  nextText: string
   onRestart(): void
   onNext(): void
 }
 
-function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHint, onWon, onRestart, onNext }: CampaignGameProps) {
+function CampaignGame(props: CampaignGameProps) {
+  const { found, run, active, streak, best, starsOf, reached, prefs, onRun, onWon, wonText, nextText, onRestart, onNext } = props
   const { t } = useTranslation()
   const { step, level, solution } = found
   const [startedAt] = useState(() => performance.now())
-  const out = playing && progress.lives === 0
+  const out = active && run.lives === 0
+  const free = FREE_HINTS || hintsAreFree(step)
+  const blocked = useMemo(() => new Set(run.blocked), [run.blocked])
   const guard = useMemo<QueenGuard>(
-    () => ({ isWrong: (cell) => isWrongQueen(level.size, solution, cell), blocked, onWrong }),
-    [level.size, solution, blocked, onWrong],
+    () => ({ isWrong: (cell) => isWrongQueen(level.size, solution, cell), blocked, onWrong: (cell) => onRun(runWrongQueen(run, cell)) }),
+    [level.size, solution, blocked, onRun, run],
   )
   const game = useGame(level, prefs.autoCross, guard)
   /** The hint shown, for the board it was asked on: any change to the board hides it. */
   const [hint, setHint] = useState<{ hint: Hint; marks: Marks } | null>(null)
   const shownHint = hint && hint.marks === game.marks ? hint.hint : null
+  const hintAllowed = canHint(run, free)
   const askHint = () => {
     setHint({ hint: findHint(level, solution, game.marks), marks: game.marks })
-    if (!FREE_HINTS) onHint()
+    onRun(runHint(run, free))
   }
 
   // Saving the win is a side effect of the board reaching the solution.
   useEffect(() => {
-    if (game.won && playing) onWon()
-  }, [game.won, playing, onWon])
+    if (game.won && active) onWon()
+  }, [game.won, active, onWon])
 
-  const lives = playing ? progress.lives : 0
   return (
     <section className="game">
       <p className="level-info">
@@ -172,24 +290,30 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
         )}
       </p>
       <ol className="palier" aria-label={t('campaign.palierLabel', { palier: step.palier })}>
-        {PALIER.map((tier, index) => (
-          <li
-            key={index}
-            className={`tier-${tier}${index === step.index ? ' current' : ''}${index < step.index ? ' done' : ''}`}
-            title={t(`campaign.tiers.${tier}`)}
-          >
-            {index < step.index ? '✓' : t(`campaign.short.${tier}`)}
-          </li>
-        ))}
+        {PALIER.map((tier, index) => {
+          const number = (step.palier - 1) * PALIER.length + index + 1
+          const stars = starsOf(number)
+          const won = number < reached
+          return (
+            <li
+              key={index}
+              className={`tier-${tier}${index === step.index ? ' current' : ''}${won && index !== step.index ? ' done' : ''}`}
+            >
+              <span>{t(`campaign.short.${tier}`)}</span>
+              {won && <span className="stars">{stars > 0 ? starText(stars) : '✓'}</span>}
+            </li>
+          )
+        })}
       </ol>
       <p className="campaign-stats">
-        {!game.won && (
-          <span className="lives" aria-label={t('campaign.lives', { count: lives })}>
-            {'❤️'.repeat(lives)}
-            {'🖤'.repeat(Math.max(0, step.lives - lives))}
+        {active && (
+          <span className="lives" aria-label={t('campaign.lives', { count: run.lives })}>
+            {'❤️'.repeat(run.lives)}
+            {'🖤'.repeat(Math.max(0, LIVES - run.lives))}
           </span>
         )}{' '}
-        {t('campaign.streak', { streak: progress.streak, best: progress.best })}
+        {active && <span className="stars">{starText(starsFor(run))}</span>}{' '}
+        {t('campaign.streak', { streak, best })}
       </p>
       <Board
         level={level}
@@ -204,11 +328,11 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
         onDragOver={game.dragOver}
         onRelease={game.release}
       />
-      {game.won && (
+      {game.won && wonText && (
         <div className="won" role="status">
-          <p>{t('campaign.won', { number: step.number })}</p>
+          <p>{wonText}</p>
           <button type="button" onClick={onNext}>
-            {t('campaign.next')}
+            {nextText}
           </button>
         </div>
       )}
@@ -226,13 +350,8 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
         </p>
       )}
       <div className="actions">
-        <button
-          type="button"
-          onClick={askHint}
-          disabled={!playing || game.won || out || shownHint !== null || !(FREE_HINTS || canBuyHint(progress))}
-          title={FREE_HINTS || canBuyHint(progress) ? undefined : t('hint.needLives')}
-        >
-          {t(FREE_HINTS ? 'hint.buttonFree' : 'hint.button')}
+        <button type="button" onClick={askHint} disabled={!active || game.won || out || shownHint !== null || !hintAllowed}>
+          {t(FREE_HINTS ? 'hint.buttonFree' : free ? 'hint.buttonLearning' : 'hint.button')}
         </button>
         <button type="button" onClick={game.undo} disabled={!game.canUndo || out}>
           {t('controls.undo')}
@@ -244,7 +363,8 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
           {t('controls.reset')}
         </button>
       </div>
-      <p className="help">{t('campaign.help')}</p>
+      {active && !out && !game.won && !hintAllowed && <p className="help">{t('hint.needLives')}</p>}
+      {active && !FREE_HINTS && free && <p className="help">{t('campaign.freeHintNote')}</p>}
     </section>
   )
 }
