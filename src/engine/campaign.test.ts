@@ -2,23 +2,28 @@ import { describe, expect, it } from 'vitest'
 import {
   PALIER,
   SIZE_RANGE,
-  afterHint,
+  afterReplayWin,
   afterRestart,
   afterWin,
-  afterWrongQueen,
   campaignLevel,
   campaignStep,
-  canBuyHint,
+  canHint,
   drawingFor,
+  hintsAreFree,
   isWrongQueen,
+  newRun,
+  runHint,
+  runWrongQueen,
   startProgress,
+  starsFor,
+  withRun,
 } from './campaign'
 import { solve } from './solver'
 
 describe('campaignStep', () => {
-  it('repeats the palier pattern, with one life for the very hard level', () => {
+  it('repeats the palier pattern, with 3 lives everywhere', () => {
     expect(Array.from({ length: 20 }, (_, i) => campaignStep(i + 1).tier)).toEqual([...PALIER, ...PALIER])
-    expect(campaignStep(10)).toMatchObject({ palier: 1, index: 9, tier: 'expert', lives: 1 })
+    expect(campaignStep(10)).toMatchObject({ palier: 1, index: 9, tier: 'expert', lives: 3 })
     expect(campaignStep(11)).toMatchObject({ palier: 2, index: 0, tier: 'easy', lives: 3 })
   })
 
@@ -65,37 +70,47 @@ describe('campaignLevel', () => {
   })
 })
 
-describe('campaign progress', () => {
-  it('costs a life per wrong queen, blocks the cell, and loses the streak at 0 lives', () => {
+describe('campaign runs and stars', () => {
+  it('costs a life and a star per wrong queen, blocks the cell, and loses the streak at 0 lives', () => {
     let p = { ...startProgress(), streak: 4, best: 4 }
     expect(isWrongQueen(2, [1, 0], 1)).toBe(false)
     expect(isWrongQueen(2, [1, 0], 0)).toBe(true)
-    p = afterWrongQueen(p, 7)
-    expect(p).toMatchObject({ lives: 2, blocked: [7], streak: 4 })
-    expect(afterWrongQueen(p, 7)).toBe(p) // the same cell cannot cost twice
-    p = afterWrongQueen(afterWrongQueen(p, 8), 9)
-    expect(p).toMatchObject({ lives: 0, streak: 0, best: 4 })
-    expect(afterWrongQueen(p, 10)).toBe(p)
-    p = afterRestart(p)
-    expect(p).toMatchObject({ level: 1, lives: 3, blocked: [], streak: 0 })
+    let run = runWrongQueen(p.run, 7)
+    expect(run).toMatchObject({ lives: 2, blocked: [7], lost: 1 })
+    expect(runWrongQueen(run, 7)).toBe(run) // the same cell cannot cost twice
+    p = withRun(p, run)
+    expect(p.streak).toBe(4)
+    run = runWrongQueen(runWrongQueen(run, 8), 9)
+    p = withRun(p, run)
+    expect(p).toMatchObject({ streak: 0, best: 4, run: { lives: 0 } })
+    expect(runWrongQueen(run, 10)).toBe(run)
+    expect(afterRestart(p).run).toEqual(newRun())
   })
 
-  it('moves to the next level on a win, with its lives', () => {
-    let p = startProgress()
-    for (let i = 0; i < 9; i++) p = afterWin(p)
-    expect(p).toMatchObject({ level: 10, streak: 9, best: 9, lives: 1 })
+  it('charges hints a life except in the first palier, never the last life, and always a star', () => {
+    expect(hintsAreFree(campaignStep(10))).toBe(true)
+    expect(hintsAreFree(campaignStep(11))).toBe(false)
+    let run = runHint(newRun(), false)
+    expect(run).toMatchObject({ lives: 2, hints: 1, lost: 1 })
+    run = runHint(run, false)
+    expect(run.lives).toBe(1)
+    expect(canHint(run, false)).toBe(false)
+    expect(runHint(run, false)).toBe(run)
+    expect(canHint(run, true)).toBe(true)
+    expect(runHint(run, true)).toMatchObject({ lives: 1, hints: 3, lost: 3 })
+  })
+
+  it('gives 3 stars only without mistakes or hints, at least 1, and keeps the best on replays', () => {
+    expect(starsFor(newRun())).toBe(3)
+    expect(starsFor(runHint(newRun(), true))).toBe(2)
+    expect(starsFor({ ...newRun(), lost: 5 })).toBe(1)
+    let p = withRun(startProgress(), runWrongQueen(newRun(), 3))
     p = afterWin(p)
-    expect(p).toMatchObject({ level: 11, lives: 3, streak: 10 })
-  })
-})
-
-describe('hints', () => {
-  it('cost a life, never the last one', () => {
-    let p = startProgress()
-    expect(canBuyHint(p)).toBe(true)
-    p = afterHint(afterHint(p))
-    expect(p.lives).toBe(1)
-    expect(canBuyHint(p)).toBe(false)
-    expect(afterHint(p)).toBe(p)
+    expect(p).toMatchObject({ level: 2, streak: 1, stars: [2], run: newRun() })
+    p = afterWin(afterWin(p))
+    expect(p.stars).toEqual([2, 3, 3])
+    p = afterReplayWin(p, 1, newRun())
+    expect(p).toMatchObject({ level: 4, streak: 3, stars: [3, 3, 3] })
+    expect(afterReplayWin(p, 2, runHint(newRun(), true)).stars).toEqual([3, 3, 3])
   })
 })
