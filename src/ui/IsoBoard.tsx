@@ -3,24 +3,38 @@ import { useTranslation } from 'react-i18next'
 import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
-import { ALL_STYLES, REGION_STYLES } from './palette'
+import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
+import { PatternDefs } from './Patterns'
 
 /**
- * EXPERIMENT (branch experiment/iso-board): the board drawn in isometric pixel art, for the owner to
- * judge the park theme (D-021). Same props and gestures as Board; patterns for colorblind play are
- * replaced by ground textures.
+ * EXPERIMENT (branch experiment/iso-board): the board in isometric view, for the owner to judge the
+ * park theme (D-021). Same props and gestures as Board.
+ *
+ * The ground is drawn as the flat square grid (same colors, same colorblind patterns) under one
+ * isometric matrix, so patterns stay centred in their cell. Pieces are not transformed: each queen
+ * is an entrance pavilion standing on its cell, built from the projected corners of its footprint.
  */
 
-const TW = 64 // tile width; tile height is TW / 2
+const TW = 64 // tile width on screen; tile height is TW / 2
 const TH = TW / 2
 const SLAB = 18 // depth of the earth slab under the board
+const S = 40 // cell side in the flat (square) space, same as the flat board
 const INK = '#2b1d14'
+
+// Pavilion proportions (screen units). The walls stay below one tile height and the roof apex
+// stays inside the cell right behind: only neighbour cells are covered, and a neighbour of a
+// queen can never hold one.
+const FOOT = 0.15 // footprint inset on each side, in cells (footprint = 70 % of the cell)
+const WALL = 20
+const ROOF = 26
+const EAVE = 0.06 // roof overhang, in cells
 
 interface IsoBoardProps {
   level: Level
   marks: Marks
   conflicts: ReadonlySet<number>
   dead: DeadUnits
+  colorblind: boolean
   disabled: boolean
   blocked?: ReadonlySet<number>
   hint?: { focus: readonly number[]; targets: readonly number[] }
@@ -29,83 +43,73 @@ interface IsoBoardProps {
   onRelease(): void
 }
 
-/** Ride entrance kiosk, 12×16 pixels, drawn for this game. */
-const KIOSK = [
-  '.....f......',
-  '.....fFF....',
-  '.....fFFF...',
-  '.....f......',
-  '...rrwwrr...',
-  '.rrwwrrwwrr.',
-  'rrwwrrwwrrww',
-  'r.w.r.w.r.w.',
-  'kkkkkkkkkkkk',
-  '.cccccccccc.',
-  '.cdddcccddc.',
-  '.cdddcccddc.',
-  '.ccccbbcccc.',
-  '.ccccbbcccc.',
-  '.ssssssssss.',
-  '..ssssssss..',
-]
-const KIOSK_PALETTE: Record<string, string> = {
-  f: '#5a4632', F: '#ffd447', r: '#d8433b', w: '#fff7ea', k: INK,
-  c: '#f3e4c4', d: '#7fc3e8', b: '#8b5a2b', s: 'rgba(43,29,20,0.28)',
+type Pt = readonly [number, number]
+const pts = (list: readonly Pt[]) => list.map(([x, y]) => `${x},${y}`).join(' ')
+const up = ([x, y]: Pt, h: number): Pt => [x, y - h]
+
+/** Point inside a convex polygon given in drawing order. */
+function inside(p: Pt, poly: readonly Pt[]): boolean {
+  let sign = 0
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i] as Pt
+    const [bx, by] = poly[(i + 1) % poly.length] as Pt
+    const cross = (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)
+    if (cross === 0) continue
+    const s = Math.sign(cross)
+    if (sign === 0) sign = s
+    else if (s !== sign) return false
+  }
+  return true
 }
-const CONFLICT_PALETTE = { ...KIOSK_PALETTE, r: '#7a0000', w: '#ffb3b3', c: '#ffd6d6' }
 
-/** Kiosk pixels as one path per color, so a piece costs a few elements, not 150. */
-function spritePaths(palette: Record<string, string>) {
-  const byColor = new Map<string, string[]>()
-  KIOSK.forEach((line, y) =>
-    [...line].forEach((ch, x) => {
-      const color = palette[ch]
-      if (!color) return
-      const list = byColor.get(color) ?? []
-      list.push(`M${x},${y}h1v1h-1z`)
-      byColor.set(color, list)
-    }),
-  )
-  return [...byColor].map(([fill, d]) => ({ fill, d: d.join('') }))
-}
-const KIOSK_PATHS = spritePaths(KIOSK_PALETTE)
-const CONFLICT_PATHS = spritePaths(CONFLICT_PALETTE)
-
-/** Pixel texture spots inside a tile, as fractions of the tile: one layout per style family. */
-const TEXTURES: readonly (readonly [number, number])[][] = [
-  [[-0.2, -0.05], [0.15, 0.1], [0.02, -0.25], [-0.05, 0.22]],
-  [[-0.25, 0], [0.25, 0], [0, -0.25], [0, 0.25], [0, 0]],
-  [[-0.22, 0], [-0.08, 0], [0.08, 0], [0.22, 0]],
-  [[-0.2, -0.2], [-0.07, -0.07], [0.07, 0.07], [0.2, 0.2]],
-  [[-0.2, 0.05], [-0.07, -0.05], [0.07, 0.05], [0.2, -0.05]],
-]
-
-/** Same hue, darker: the texture of a ground. */
-function darker(hex: string): string {
+/** Same hue, darker: the shaded faces. */
+function shade(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16)
-  const f = (v: number) => Math.round(v * 0.8).toString(16).padStart(2, '0')
+  const f = (v: number) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0')
   return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`
 }
 
-export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hint, onPress, onDragOver, onRelease }: IsoBoardProps) {
+export function IsoBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: IsoBoardProps) {
   const { t } = useTranslation()
-  const { size } = level
+  const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
   const lastCell = useRef(-1)
   const ox = (size * TW) / 2
   const width = size * TW
   const height = size * TH + SLAB
-  const top = (cell: number): [number, number] => {
-    const r = Math.floor(cell / size)
-    const c = cell % size
-    return [ox + ((c - r) * TW) / 2, ((c + r) * TH) / 2]
+  const styles = useMemo(() => regionStyles(level, REGION_STYLES.length), [level])
+
+  /** Screen point of a ground position given in cells (x = column, y = row). */
+  const iso = (x: number, y: number): Pt => [ox + ((x - y) * TW) / 2, ((x + y) * TH) / 2]
+  const rowCol = (cell: number) => [Math.floor(cell / size), cell % size] as const
+  const centre = (cell: number): Pt => {
+    const [r, c] = rowCol(cell)
+    return iso(c + 0.5, r + 0.5)
   }
+
+  /** Corners of a pavilion: footprint (N, E, S, W from the back corner), roof eaves and apex. */
+  const pavilion = (cell: number) => {
+    const [r, c] = rowCol(cell)
+    const foot = (k: number) => [iso(c + k, r + k), iso(c + 1 - k, r + k), iso(c + 1 - k, r + 1 - k), iso(c + k, r + 1 - k)] as const
+    const [n, e, s, w] = foot(FOOT)
+    const eaves = foot(FOOT - EAVE).map((p) => up(p, WALL)) as unknown as readonly [Pt, Pt, Pt, Pt]
+    const apex = up(centre(cell), WALL + ROOF)
+    return { n, e, s, w, eaves, apex }
+  }
+
+  const queens = useMemo(() => marks.flatMap((m, cell) => (m === QUEEN && !blocked?.has(cell) ? [cell] : [])), [marks, blocked])
 
   const cellAt = (event: PointerEvent<SVGSVGElement>): number => {
     const svg = svgRef.current
     const ctm = svg?.getScreenCTM()
     if (!svg || !ctm) return -1
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    // A pavilion hides part of the cells behind it: touching it means its own cell. Front first.
+    const front = [...queens].sort((a, b) => rowCol(b)[0] + rowCol(b)[1] - (rowCol(a)[0] + rowCol(a)[1]))
+    for (const cell of front) {
+      const { e, s, w, eaves, apex } = pavilion(cell)
+      if (inside([p.x, p.y], [w, s, e, eaves[1], apex, eaves[3]])) return cell
+    }
     const u = (p.x - ox) / (TW / 2)
     const v = p.y / (TH / 2)
     const c = Math.floor((u + v) / 2)
@@ -134,15 +138,14 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
     onRelease()
   }
 
+  /** The cell's diamond, shrunk around its centre by k. */
   const diamond = (cell: number, k = 1) => {
-    const [x, y] = top(cell)
-    const dx = (TW * k) / 2
-    const dy = (TH * k) / 2
-    const cy = y + TH / 2
-    return `${x},${cy - dy} ${x + dx},${cy} ${x},${cy + dy} ${x - dx},${cy}`
+    const [r, c] = rowCol(cell)
+    const a = (1 - k) / 2
+    return pts([iso(c + a, r + a), iso(c + 1 - a, r + a), iso(c + 1 - a, r + 1 - a), iso(c + a, r + 1 - a)])
   }
 
-  // Drawn pieces, back to front so a kiosk overlaps the tiles behind it.
+  // Back to front, so a pavilion overlaps what stands behind it.
   const order = useMemo(
     () => Array.from({ length: size * size }, (_, cell) => cell).sort((a, b) => {
       const da = Math.floor(a / size) + (a % size)
@@ -153,15 +156,12 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
   )
 
   const deadOutline = (() => {
-    const { regions } = level
     const parts: string[] = []
     const add = (cells: number[]) => {
       const inUnit = new Set(cells)
       for (const cell of cells) {
-        const r = Math.floor(cell / size)
-        const c = cell % size
-        const [x, y] = top(cell)
-        const T = `${x},${y}`, R = `${x + TW / 2},${y + TH / 2}`, B = `${x},${y + TH}`, L = `${x - TW / 2},${y + TH / 2}`
+        const [r, c] = rowCol(cell)
+        const T = iso(c, r), R = iso(c + 1, r), B = iso(c + 1, r + 1), L = iso(c, r + 1)
         if (r === 0 || !inUnit.has(cell - size)) parts.push(`M${T} L${R}`)
         if (c === 0 || !inUnit.has(cell - 1)) parts.push(`M${T} L${L}`)
         if (c === size - 1 || !inUnit.has(cell + 1)) parts.push(`M${R} L${B}`)
@@ -179,7 +179,7 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
     <svg
       ref={svgRef}
       className="board iso-board"
-      viewBox={`-6 -6 ${width + 12} ${height + 12}`}
+      viewBox={`-6 ${-WALL - ROOF} ${width + 12} ${height + WALL + ROOF + 6}`}
       role="grid"
       aria-label={t('board.label', { size })}
       onPointerDown={handleDown}
@@ -188,7 +188,7 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
       onPointerCancel={handleUp}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <IsoGround level={level} />
+      <IsoGround level={level} styles={styles} colorblind={colorblind} />
       {deadOutline && (
         <g aria-hidden="true" data-dead="true">
           <path d={deadOutline} stroke="#fff" strokeWidth={7} fill="none" strokeLinecap="round" />
@@ -203,9 +203,7 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
       ))}
       {order.map((cell) => {
         const mark = marks[cell]
-        const [x, y] = top(cell)
-        const cx = x
-        const cy = y + TH / 2
+        const [cx, cy] = centre(cell)
         if (blocked?.has(cell)) {
           return (
             <g key={cell}>
@@ -218,24 +216,20 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
         if (mark === AUTO_CROSS) return <IsoCross key={cell} cx={cx} cy={cy} color={INK} faint />
         if (mark !== QUEEN) return null
         const conflict = conflicts.has(cell)
-        const px = 3.2
+        const roof = conflict ? '#d00000' : (ALL_STYLES[styles[regions[cell] as number] as number]?.color ?? '#c4474b')
         return (
           <g key={cell} data-queen="true">
-            {conflict && <polygon points={diamond(cell, 0.9)} fill="rgba(255,255,255,0.55)" stroke="#d00000" strokeWidth={3} strokeDasharray="6 3" />}
-            <g transform={`translate(${cx - 6 * px},${cy - 14 * px}) scale(${px})`} shapeRendering="crispEdges">
-              {(conflict ? CONFLICT_PATHS : KIOSK_PATHS).map(({ fill, d }) => (
-                <path key={fill} d={d} fill={fill} />
-              ))}
-            </g>
+            {conflict && <polygon points={diamond(cell, 0.95)} fill="rgba(255,255,255,0.6)" stroke="#d00000" strokeWidth={3} strokeDasharray="6 3" />}
+            <Pavilion {...pavilion(cell)} roof={roof} conflict={conflict} />
           </g>
         )
       })}
       {hint?.targets.map((cell) => {
-        const [x, y] = top(cell)
+        const [x, y] = centre(cell)
         return (
           <g key={`target-${cell}`} aria-hidden="true" data-hint="target">
-            <ellipse cx={x} cy={y + TH / 2} rx={TW * 0.36} ry={TH * 0.36} fill="none" stroke="#fff" strokeWidth={6} />
-            <ellipse cx={x} cy={y + TH / 2} rx={TW * 0.36} ry={TH * 0.36} fill="none" stroke="#e05a00" strokeWidth={3.5} strokeDasharray="6 3" />
+            <ellipse cx={x} cy={y} rx={TW * 0.36} ry={TH * 0.36} fill="none" stroke="#fff" strokeWidth={6} />
+            <ellipse cx={x} cy={y} rx={TW * 0.36} ry={TH * 0.36} fill="none" stroke="#e05a00" strokeWidth={3.5} strokeDasharray="6 3" />
           </g>
         )
       })}
@@ -243,52 +237,104 @@ export function IsoBoard({ level, marks, conflicts, dead, disabled, blocked, hin
   )
 }
 
-/** Tiles, textures, plot borders and the earth slab: only changes with the level. */
-const IsoGround = memo(function IsoGround({ level }: { level: Level }) {
-  const { size, regions } = level
-  const styles = useMemo(() => regionStyles(level, REGION_STYLES.length), [level])
-  const ox = (size * TW) / 2
-  const at = (r: number, c: number): [number, number] => [ox + ((c - r) * TW) / 2, ((c + r) * TH) / 2]
-  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= size || c >= size ? -1 : (regions[r * size + c] as number))
+interface PavilionProps {
+  n: Pt
+  e: Pt
+  s: Pt
+  w: Pt
+  eaves: readonly [Pt, Pt, Pt, Pt]
+  apex: Pt
+  roof: string
+  conflict: boolean
+}
 
-  const tiles: { points: string; fill: string }[] = []
-  const texture = new Map<string, string[]>()
+/**
+ * Entrance pavilion, drawn for this game: stone walls, a sign band, a door, two windows, a pyramid
+ * roof in the color of its plot and a small pennant. Only the two front walls and front roof faces
+ * show.
+ */
+function Pavilion({ e, s, w, eaves, apex, roof, conflict }: PavilionProps) {
+  const wallLight = conflict ? '#ffd6d6' : '#f1e2c6'
+  const wallDark = conflict ? '#e8b4b4' : '#cdb48c'
+  const band = conflict ? '#7a0000' : '#3b5f8a'
+  const [, eE, eS, eW] = eaves
+  // Point at (u along the wall from its left end, h above the ground) on a front wall.
+  const on = (a: Pt, b: Pt, u: number, h: number): Pt => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - h]
+  const quad = (a: Pt, b: Pt, u0: number, u1: number, h0: number, h1: number) =>
+    pts([on(a, b, u0, h0), on(a, b, u1, h0), on(a, b, u1, h1), on(a, b, u0, h1)])
+  const pole: Pt = up(apex, 12)
+  return (
+    <g aria-hidden="true" stroke={INK} strokeWidth={1.5} strokeLinejoin="round">
+      {/* Walls: left front face lit, right front face in shade. */}
+      <polygon points={pts([w, s, up(s, WALL), up(w, WALL)])} fill={wallLight} />
+      <polygon points={pts([s, e, up(e, WALL), up(s, WALL)])} fill={wallDark} />
+      {/* Sign band under the eaves. */}
+      <polygon points={quad(w, s, 0, 1, WALL - 6, WALL)} fill={band} stroke="none" />
+      <polygon points={quad(s, e, 0, 1, WALL - 6, WALL)} fill={shade(band, 0.75)} stroke="none" />
+      {/* Windows on the left face, arched door on the right face. */}
+      <polygon points={quad(w, s, 0.2, 0.38, 5, 11)} fill="#2e4a7a" stroke="none" />
+      <polygon points={quad(w, s, 0.62, 0.8, 5, 11)} fill="#2e4a7a" stroke="none" />
+      <polygon points={quad(s, e, 0.35, 0.65, 0, 12)} fill="#3a2414" stroke="none" />
+      {/* Roof: two visible faces of the pyramid. */}
+      <polygon points={pts([eW, eS, apex])} fill={roof} />
+      <polygon points={pts([eS, eE, apex])} fill={shade(roof, 0.72)} />
+      {/* Pennant. */}
+      <line x1={apex[0]} y1={apex[1]} x2={pole[0]} y2={pole[1]} strokeWidth={1.5} />
+      <polygon points={pts([pole, [pole[0] + 8, pole[1] + 2.5], [pole[0], pole[1] + 5]])} fill={conflict ? '#ffd6d6' : '#ffd447'} strokeWidth={1} />
+    </g>
+  )
+}
+
+interface IsoGroundProps {
+  level: Level
+  styles: readonly number[]
+  colorblind: boolean
+}
+
+/**
+ * Tiles, colorblind patterns, plot borders and the earth slab: only changes with the level.
+ * Tiles and patterns live in the flat square space (cell = S units) under the isometric matrix.
+ */
+const IsoGround = memo(function IsoGround({ level, styles, colorblind }: IsoGroundProps) {
+  const { size, regions } = level
+  const ox = (size * TW) / 2
+  const iso = (x: number, y: number): Pt => [ox + ((x - y) * TW) / 2, ((x + y) * TH) / 2]
+  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= size || c >= size ? -1 : (regions[r * size + c] as number))
+  const matrix = `matrix(${TW / 2 / S} ${TH / 2 / S} ${-TW / 2 / S} ${TH / 2 / S} ${ox} 0)`
+
+  const lines: string[] = []
+  for (let i = 1; i < size; i++) lines.push(`M${iso(i, 0)} L${iso(i, size)} M${iso(0, i)} L${iso(size, i)}`)
   const borders: string[] = []
-  const p = 4
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      const [x, y] = at(r, c)
       const region = reg(r, c)
-      const style = styles[region] as number
-      const color = ALL_STYLES[style]?.color ?? '#cccccc'
-      tiles.push({ points: `${x},${y} ${x + TW / 2},${y + TH / 2} ${x},${y + TH} ${x - TW / 2},${y + TH / 2}`, fill: color })
-      const spots = TEXTURES[style % TEXTURES.length] ?? []
-      const dark = darker(color)
-      const list = texture.get(dark) ?? []
-      for (const [u, v] of spots) {
-        list.push(`M${Math.round(x + u * 0.7 * TW - p / 2)},${Math.round(y + TH / 2 + v * 0.7 * TH - p / 2)}h${p}v${p}h${-p}z`)
-      }
-      texture.set(dark, list)
-      const T = `${x},${y}`, R = `${x + TW / 2},${y + TH / 2}`, B = `${x},${y + TH}`, L = `${x - TW / 2},${y + TH / 2}`
+      const T = iso(c, r), R = iso(c + 1, r), B = iso(c + 1, r + 1), L = iso(c, r + 1)
       if (reg(r - 1, c) !== region) borders.push(`M${T} L${R}`)
       if (reg(r, c - 1) !== region) borders.push(`M${T} L${L}`)
       if (reg(r, c + 1) !== region) borders.push(`M${R} L${B}`)
       if (reg(r + 1, c) !== region) borders.push(`M${L} L${B}`)
     }
   }
-  const [lx, ly] = at(size - 1, 0)
-  const [bx, by] = at(size - 1, size - 1)
-  const [rx, ry] = at(0, size - 1)
+  const left = iso(0, size), bottom = iso(size, size), right = iso(size, 0)
   return (
     <g aria-hidden="true">
-      <polygon points={`${lx - TW / 2},${ly + TH / 2} ${bx},${by + TH} ${bx},${by + TH + SLAB} ${lx - TW / 2},${ly + TH / 2 + SLAB}`} fill="#8a5b34" />
-      <polygon points={`${bx},${by + TH} ${rx + TW / 2},${ry + TH / 2} ${rx + TW / 2},${ry + TH / 2 + SLAB} ${bx},${by + TH + SLAB}`} fill="#6e4426" />
-      {tiles.map((tile, i) => (
-        <polygon key={i} points={tile.points} fill={tile.fill} stroke="rgba(43,29,20,0.22)" strokeWidth={1} data-region={regions[i]} />
-      ))}
-      {[...texture].map(([fill, d]) => (
-        <path key={fill} d={d.join('')} fill={fill} />
-      ))}
+      {colorblind && <PatternDefs />}
+      <polygon points={pts([left, bottom, up(bottom, -SLAB), up(left, -SLAB)])} fill="#8a5b34" />
+      <polygon points={pts([bottom, right, up(right, -SLAB), up(bottom, -SLAB)])} fill="#6e4426" />
+      <g transform={matrix}>
+        {regions.map((region, cell) => {
+          const x = (cell % size) * S
+          const y = Math.floor(cell / size) * S
+          const style = styles[region] as number
+          return (
+            <g key={cell}>
+              <rect x={x} y={y} width={S} height={S} fill={ALL_STYLES[style]?.color} data-region={region} />
+              {colorblind && <rect x={x} y={y} width={S} height={S} fill={`url(#${patternId(style)})`} />}
+            </g>
+          )
+        })}
+      </g>
+      <path d={lines.join(' ')} stroke="rgba(43,29,20,0.25)" strokeWidth={1} fill="none" />
       <path d={borders.join(' ')} stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none" />
     </g>
   )
