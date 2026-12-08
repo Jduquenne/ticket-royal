@@ -60,6 +60,12 @@ export const fr = {
       rect: 'Rectangle',
     },
     mirror: 'Symétrie gauche ↔ droite',
+    feasibility: {
+      checking: 'Faisable ? Vérification…',
+      easy: '✓ Faisable : une grille trouvée en {{time}} s.',
+      hard: '⚠ Difficile : pas de grille au premier essai. « Générer » en essaiera jusqu’à {{maxSeeds}} ; sinon, simplifie le dessin (moins de zones, zones plus petites).',
+      impossible: '✗ Impossible : on ne peut pas placer une reine par ligne, par colonne et par zone avec ce dessin. Rétrécis les zones larges, ou décale les petites zones alignées sur une même ligne ou colonne.',
+    },
     templates: {
       title: 'Modèles :',
       heart: 'Cœur',

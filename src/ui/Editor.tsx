@@ -21,6 +21,11 @@ type Tool = 'brush' | 'fill' | 'rect'
 const TOOLS: Tool[] = ['brush', 'fill', 'rect']
 /** Seeds tried one after the other before reporting that the drawing gives no level. */
 const MAX_SEEDS = 20
+/** "Faisable ?" check (D-015): one seed, few attempts, after the drawing rests this long. */
+const CHECK_ATTEMPTS = 15
+const CHECK_DELAY_MS = 700
+
+type Feasibility = { key: string; state: 'checking' } | { key: string; state: 'easy'; ms: number } | { key: string; state: 'hard' | 'impossible' }
 const NO_DEAD = { rows: [], cols: [], regions: [] }
 const NO_CONFLICTS = new Set<number>()
 const noop = () => {}
@@ -60,7 +65,8 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const [generated, setGenerated] = useState<Generated | null>(() => (createdMatchesDrawing(draft) ? draft.created : null))
   /** Last level created, kept until the next generation: what "Jouer ma grille créée" plays. */
   const [created, setCreated] = useState<Generated | null>(draft.created)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<false | 'seeds' | 'impossible'>(false)
+  const [feasibility, setFeasibility] = useState<Feasibility | null>(null)
   const [fileError, setFileError] = useState<LevelFileError | null>(null)
   const job = useRef<GenerationJob | null>(null)
 
@@ -76,13 +82,41 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     return { pattern, styles: used.map((zone) => zoneStyles[zone] as number) }
   }, [size, cells, zoneStyles])
   const patternError = validatePattern(compact.pattern)
+  const patternKey = `${size}:${compact.pattern.cells.join(',')}`
+  const checkable = !patternError && compact.styles.length > 0
+
+  // Quick trial generation once the drawing rests; cancelled as soon as it changes again, so it
+  // never piles up work. Starting a worker syncs with an external system, hence the effect.
+  useEffect(() => {
+    if (!checkable) return
+    let trial: GenerationJob | null = null
+    const timer = setTimeout(() => {
+      setFeasibility({ key: patternKey, state: 'checking' })
+      const [sizeText, cellsText] = patternKey.split(':') as [string, string]
+      const pattern: Pattern = { size: Number(sizeText), cells: cellsText.split(',').map(Number) }
+      const started = performance.now()
+      trial = startGeneration(pattern.size, 1, undefined, pattern, CHECK_ATTEMPTS)
+      void trial.result.then((result) => {
+        if (!result) return
+        if (result.ok) setFeasibility({ key: patternKey, state: 'easy', ms: performance.now() - started })
+        else setFeasibility({ key: patternKey, state: result.reason === 'no-queen-placement' ? 'impossible' : 'hard' })
+      })
+    }, CHECK_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+      trial?.cancel()
+    }
+  }, [patternKey, checkable])
+  const shownFeasibility = checkable ? (feasibility?.key === patternKey ? feasibility.state : 'checking') : null
   // Name the split zone, in the editor's own numbering.
   const splitZone =
     patternError === 'disconnected-region'
       ? zoneStyles.findIndex((_, zone) => cells.includes(zone) && !isRegionConnected({ size, regions: cells }, zone))
       : -1
 
+  /** The drawing changed: a generation still running is for the old drawing, so it is dropped. */
   const edited = () => {
+    cancel()
     setGenerated(null)
     setFailed(false)
     setFileError(null)
@@ -205,6 +239,11 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
       if (job.current !== current) return // cancelled or superseded
       job.current = null
       if (!result) return
+      if (!result.ok && result.reason === 'no-queen-placement') {
+        setProgress(null)
+        setFailed('impossible')
+        return
+      }
       if (result.ok) {
         setProgress(null)
         const level = withLook({ ...result.level, styles: compact.styles, background: muted ? 'muted' : undefined })
@@ -214,7 +253,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
       }
     }
     setProgress(null)
-    setFailed(true)
+    setFailed('seeds')
   }
 
   // With the eraser, the style row stays in place (hidden) so the canvas does not jump.
@@ -367,6 +406,13 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
           {splitZone >= 0 ? t('editor.splitZone', { n: splitZone + 1 }) : t(`editor.errors.${patternError}`, { size })}
         </p>
       )}
+      {shownFeasibility && (
+        <p className={`status${shownFeasibility === 'impossible' ? ' error' : ''}`} role="status">
+          {shownFeasibility === 'easy' && feasibility?.state === 'easy'
+            ? t('editor.feasibility.easy', { time: (feasibility.ms / 1000).toFixed(1) })
+            : t(`editor.feasibility.${shownFeasibility}`, { maxSeeds: MAX_SEEDS, time: 0 })}
+        </p>
+      )}
       <div className="controls">
         <button type="button" disabled={patternError !== null || progress !== null} onClick={() => void generate()}>
           {generated ? t('editor.generateAnother') : t('editor.generate')}
@@ -382,7 +428,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
       )}
       {failed && (
         <p className="status error" role="alert">
-          {t('editor.failed', { maxSeeds: MAX_SEEDS })}
+          {failed === 'impossible' ? t('editor.feasibility.impossible') : t('editor.failed', { maxSeeds: MAX_SEEDS })}
         </p>
       )}
       {fileError && (
