@@ -76,7 +76,10 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-58 | Invalid drawings explained before generating (split zone, too many zones, isolated free cells) | must |
 | F-59 | Play or export the generated level from the editor; "Jouer ma grille créée" on the game screen (D-014) | must |
 | F-5B | Drawing and last created level survive a page reload; the current screen too (D-014) | must |
-| F-5A | Ready-made digits | later |
+| F-5A | Templates: digits, heart, star, egg, tree, face (D-015) | must |
+| F-5C | Muted background around the drawing, on by default (D-015) | must |
+| F-5D | Fill, rectangle and mirror tools; full reset (D-015) | must |
+| F-5E | Feasibility line while drawing: Faisable / Difficile / Impossible (D-015) | must |
 
 ### Interface
 

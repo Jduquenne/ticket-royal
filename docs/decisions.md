@@ -97,3 +97,12 @@ Asked by the owner: a page reload (including the dev server reloading after a ch
 - The screen is kept in the URL hash (`#editeur`, `#couleurs`), so a reload stays on it.
 - The game screen has a "Jouer ma grille créée" button that plays the last created level directly.
 - Not saved: a game in progress (marks, timer).
+
+## D-015 — Drawing help in the editor (2026-12-08)
+
+The owner found pixel art at 16×16 hard (tried a face). Constraints explained: at most N zones in all, each connected with one queen, so a picture can only have a few parts. Owner chose all four helps:
+
+- **Muted background** (checkbox, on by default, saved with the drawing and in the level file as `"background": "muted"`): generated regions take 6 pale styles (engine indexes 12–17, with patterns), never alike between neighbours; the owner's zones keep vivid colors. Falls back to an unused vivid style if six are not enough.
+- **Tools**: brush, paint bucket (fill), rectangle, left-right mirror (the mirror paints the same zone). "Tout effacer" resets the cells and the zones (owner request).
+- **Templates**, computed for the board size and checked to allow a queen placement at every size: digits (typed text, as large as fits), heart, star, egg (3 bands), tree, face (from 10×10; head as an outline, eyes two rows tall).
+- **"Faisable ?"**: 0.7 s after the drawing rests, one trial generation (seed 1, 15 attempts) in a worker, cancelled when the drawing changes: "Faisable", "Difficile" or "Impossible" (no queen placement at all; generation also stops at once in that case).

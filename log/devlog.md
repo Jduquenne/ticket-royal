@@ -2,6 +2,29 @@
 
 Newest on top.
 
+## 2026-12-08 — Drawing help in the editor (D-015)
+
+- Owner feedback: pixel art at 16×16 is hard (tried a face). All four helps chosen; plus "Tout effacer" must also delete zones.
+- Muted background (6 pale styles + patterns, file field ), fill/rectangle/mirror tools, split zone named in the error, templates (digits, heart, star, egg, tree, face), feasibility line, full reset.
+- Engine: queen placement now checks that every painted zone still has a free column on a remaining row (the old "last row" check let the random search waste its budget: a tree at 11×11 found nothing in 200k nodes, a placement exists); generation stops at once with  when no placement exists (it used to run its 50 attempts).
+- Bug found by the browser check: editing during a generation did not cancel it, so its result (or failure) landed on the new drawing. Editing now cancels it.
+- Template generation, 10 seeds each (ok / median ms):
+
+| template | 10×10 | 12×12 | 16×16 |
+|---|---|---|---|
+| heart | 10/10, 13 | 10/10, 103 | 10/10, 149 |
+| star | 10/10, 9 | 10/10, 21 | 10/10, 286 |
+| egg (3 bands) | 10/10, 36 | 10/10, 87 | 10/10, 3042 |
+| tree | 10/10, 10 | 10/10, 44 | 10/10, 612 |
+| face | 10/10, 79 | 10/10, 219 | 6/10, ~4400 |
+
+  Face at other sizes: 11×11 0/10, 13×13 7/10, 14×14 9/10, 15×15 3/10. The editor tries up to 20 seeds, and the feasibility line says "Difficile" for these.
+- Browser check (headless Chrome): heart 12 and "16" 12 shown "Faisable" in 0.1 s; "16" replaced the heart after a confirmation; "Tout effacer" leaves 1 zone and no painted cell; two one-cell zones on one row shown "Impossible" and Generate stops at once; face 11 "Difficile", face 12 generated. Rectangle, fill and mirror checked cell by cell. No page errors.
+
+### Still open
+- Face template weak at 11×11 and 15×15 (odd sizes); not investigated further.
+- The muted palette is not checked by eye by the owner ("Voir les couleurs" now shows the 6 background styles too).
+
 ## 2026-12-08 — Editor work survives a reload (D-014)
 
 - Owner feedback: every dev-server reload lost the drawing; wanted a direct way to play the created level instead of export/import.
