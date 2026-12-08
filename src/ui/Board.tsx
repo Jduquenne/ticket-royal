@@ -4,6 +4,7 @@ import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
 import { Cross } from './Cross'
+import { IsoBoard } from './IsoBoard'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
@@ -21,13 +22,20 @@ interface BoardProps {
   blocked?: ReadonlySet<number>
   /** Hint (D-018): cells that explain it (blue) and cells to act on (circled). */
   hint?: { focus: readonly number[]; targets: readonly number[] }
+  /** Experiment: draw the board in isometric pixel art (D-021). */
+  iso?: boolean
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
 
+/** The grid, flat or isometric (experiment). */
+export function Board(props: BoardProps) {
+  return props.iso ? <IsoBoard {...props} /> : <FlatBoard {...props} />
+}
+
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-export function Board({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
+function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)

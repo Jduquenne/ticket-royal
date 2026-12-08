@@ -4,10 +4,12 @@ export interface Prefs {
   colorblind: boolean
   timer: boolean
   autoCross: boolean
+  /** Experiment: isometric board (D-021). */
+  iso: boolean
 }
 
 const KEY = 'queens.prefs'
-const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false }
+const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false, iso: false }
 
 function load(): Prefs {
   try {

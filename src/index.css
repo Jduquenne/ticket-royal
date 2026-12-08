@@ -290,3 +290,8 @@ h1 {
 .locked h2 {
   margin: 0 0 0.5rem;
 }
+
+/* Experiment (D-021): the isometric board is twice as wide as tall. */
+.board.iso-board {
+  width: min(100%, 920px);
+}

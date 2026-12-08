@@ -20,6 +20,7 @@ export const fr = {
     colorblind: 'Mode daltonien',
     timer: 'Chrono',
     autoCross: 'Croix automatiques autour des reines',
+    iso: 'Vue isométrique (essai)',
     palette: 'Voir les couleurs',
   },
   game: {
