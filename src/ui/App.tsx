@@ -1,10 +1,178 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { GenerateProgress } from '../engine/generator'
+import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
+import { seedFromText } from '../engine/prng'
+import { startGeneration, type GenerationJob } from '../worker/generatorClient'
+import { Board } from './Board'
+import { PalettePreview } from './PalettePreview'
+import { Timer } from './Timer'
+import { useGame } from './useGame'
+import { usePrefs } from './usePrefs'
+
+const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
+
+interface Loaded {
+  level: Level
+  label: string
+  startedAt: number
+}
+
+/** A typed seed: a number is used as is, any other text is hashed. */
+function toSeed(text: string): number {
+  return /^\d+$/.test(text) ? Number(text) >>> 0 : seedFromText(text)
+}
+
+const randomSeedText = () => String(Math.floor(Math.random() * 1_000_000))
 
 export function App() {
   const { t } = useTranslation()
+  const [prefs, setPrefs] = usePrefs()
+  const [view, setView] = useState<'game' | 'palette'>('game')
+  const [size, setSize] = useState(8)
+  const [seedText, setSeedText] = useState('')
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [progress, setProgress] = useState<GenerateProgress | null>(null)
+  const [failed, setFailed] = useState(false)
+  const job = useRef<GenerationJob | null>(null)
+
+  const generate = useCallback(async (size: number, seedText: string) => {
+    job.current?.cancel()
+    const text = seedText.trim() || randomSeedText()
+    setSeedText(text)
+    setFailed(false)
+    setProgress({ attempt: 1, maxAttempts: 0, checks: 0 })
+    const current = startGeneration(size, toSeed(text), setProgress)
+    job.current = current
+    const result = await current.result
+    if (job.current !== current) return // superseded or cancelled
+    job.current = null
+    setProgress(null)
+    if (!result) return
+    if (!result.ok) {
+      setFailed(true)
+      return
+    }
+    setLoaded({ level: result.level, label: t('game.levelInfo', { size, seed: text }), startedAt: performance.now() })
+  }, [t])
+
+  const cancel = () => {
+    job.current?.cancel()
+    job.current = null
+    setProgress(null)
+  }
+
+  // First level on load. Starting the worker syncs with an external system, hence the effect.
+  useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
+    void generate(8, '')
+    return () => job.current?.cancel()
+  }, [generate])
+
+  if (view === 'palette') return <PalettePreview onClose={() => setView('game')} />
+
   return (
-    <main>
+    <main className="app">
       <h1>{t('app.title')}</h1>
+      <form
+        className="controls"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void generate(size, seedText)
+        }}
+      >
+        <label>
+          {t('controls.size')}
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
+            {SIZES.map((s) => (
+              <option key={s} value={s}>
+                {s} × {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('controls.seed')}
+          <input value={seedText} placeholder={t('controls.seedPlaceholder')} onChange={(e) => setSeedText(e.target.value)} />
+        </label>
+        <button type="submit">{t('controls.generate')}</button>
+        <button type="button" onClick={() => void generate(size, '')}>
+          🎲
+        </button>
+      </form>
+      {progress && (
+        <p className="status" role="status">
+          {t('controls.generating', { attempt: progress.attempt, checks: progress.checks })}{' '}
+          <button type="button" onClick={cancel}>
+            {t('controls.cancel')}
+          </button>
+        </p>
+      )}
+      {failed && (
+        <p className="status error" role="alert">
+          {t('controls.failed')}
+        </p>
+      )}
+      {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} />}
+      <div className="prefs">
+        <label>
+          <input type="checkbox" checked={prefs.colorblind} onChange={(e) => setPrefs({ colorblind: e.target.checked })} />
+          {t('controls.colorblind')}
+        </label>
+        <label>
+          <input type="checkbox" checked={prefs.timer} onChange={(e) => setPrefs({ timer: e.target.checked })} />
+          {t('controls.timer')}
+        </label>
+        <button type="button" onClick={() => setView('palette')}>
+          {t('controls.palette')}
+        </button>
+      </div>
     </main>
+  )
+}
+
+function Game({ loaded, colorblind, showTimer }: { loaded: Loaded; colorblind: boolean; showTimer: boolean }) {
+  const { t } = useTranslation()
+  const game = useGame(loaded.level)
+
+  return (
+    <section className="game">
+      <p className="level-info">
+        {loaded.label}
+        {showTimer && (
+          <>
+            {' — '}
+            <Timer startedAt={loaded.startedAt} running={!game.won} />
+          </>
+        )}
+      </p>
+      <Board
+        level={loaded.level}
+        marks={game.marks}
+        conflicts={game.conflicts}
+        colorblind={colorblind}
+        disabled={game.won}
+        onPress={game.press}
+        onDragOver={game.dragOver}
+        onRelease={game.release}
+      />
+      {game.won && (
+        <p className="won" role="status">
+          {t('game.won')}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" onClick={game.undo} disabled={!game.canUndo}>
+          {t('controls.undo')}
+        </button>
+        <button type="button" onClick={game.redo} disabled={!game.canRedo}>
+          {t('controls.redo')}
+        </button>
+        <button type="button" onClick={game.reset}>
+          {t('controls.reset')}
+        </button>
+      </div>
+      <p className="help">{t('game.help')}</p>
+    </section>
   )
 }
