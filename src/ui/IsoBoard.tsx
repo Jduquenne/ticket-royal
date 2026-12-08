@@ -51,7 +51,7 @@ const GRASS = 0.6
 const SAND = 1.4
 const WALK = 1.05 // where the visitors stand
 const VISITOR_PX = 1.25 // small visitors: the board matters most
-const PARK_TOP = 64 // room above the back path for the visitors and their emotes
+const PARK_TOP = 52 // room above the back path for the visitors and their emotes
 const PARK_SIDE = 24
 
 type Pt = readonly [number, number]

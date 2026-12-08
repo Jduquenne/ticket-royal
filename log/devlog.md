@@ -10,6 +10,8 @@ Newest on top.
 
 - Owner's follow-up on PC: top bar and content not aligned (content was 30rem, the bar 720 px); wider on a computer; always the window height; the board first, smaller visitors; in isometric, the path on the diagonal sides. Done: 100dvh screens with a sticky bar and a size container for the board; 46rem column with mouse and a wide window (Lands two by two, levels 10 per row); visitors about 35 % smaller; sandy path around the diamond, visitors on the back sides. Measured in headless Chrome at 393 × 780, 360 × 640, 1280 × 720, 1920 × 1040: page height = window height, level without scroll in flat and iso, bar and content aligned; flow up to the victory again without page errors.
 
+- Then, owner: on PC the isometric board can be much wider. A level in isometric view gets a column up to 80rem on a computer: board 1248 px wide at 1920 × 1040 (was 704); at 1280 × 720 the height limits it. Hint button capped at 28rem.
+
 ### Still open
 - Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
 - Fullscreen button (iso, bottom right) covers the end of the small note under the buttons on a phone.

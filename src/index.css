@@ -754,7 +754,7 @@ h1 {
 
 /* The isometric board draws its own path around the diamond. */
 .park-stage > .board.iso-board {
-  width: min(100cqw, 920px);
+  width: min(100cqw, 1400px);
   max-height: 100cqh;
 }
 .top-bar {
@@ -881,6 +881,11 @@ h1 {
 
 .chunky-wide {
   flex: 1;
+  max-width: 28rem;
+}
+
+.big-actions {
+  justify-content: center;
 }
 
 .chunky-yellow {
@@ -1193,6 +1198,10 @@ input.switch:checked::before {
   }
   .grid-tiles {
     grid-template-columns: repeat(10, 1fr);
+  }
+  /* The isometric board is twice as wide as tall: on a computer its screen gets a wider column. */
+  .app:has(.iso-board) {
+    max-width: min(100vw - 2rem, 80rem);
   }
 }
 
