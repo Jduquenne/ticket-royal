@@ -1,5 +1,16 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { CROSS, EMPTY, QUEEN, conflictingQueens, emptyMarks, isWon, type Mark } from '../engine/game'
+import {
+  CROSS,
+  EMPTY,
+  QUEEN,
+  addAutoCrosses,
+  conflictingQueens,
+  deadUnits,
+  emptyMarks,
+  isWon,
+  pruneAutoCrosses,
+  type Mark,
+} from '../engine/game'
 import type { Level } from '../engine/level'
 
 /** Second tap on the same cell within this delay turns a fresh cross into a queen (D-005). */
@@ -17,8 +28,10 @@ interface History {
  *   (one undo step for both);
  * - press a cross or a queen: empty;
  * - drag after pressing an empty cell: crosses every empty cell passed over (one undo step).
+ * With `autoCross` (D-011), a new queen also crosses the empty cells it rules out; removing a queen
+ * removes the auto-crosses no other queen still rules out.
  */
-export function useGame(level: Level) {
+export function useGame(level: Level, autoCross: boolean) {
   const [history, setHistory] = useState<History>(() => ({ past: [], present: emptyMarks(level), future: [] }))
   const [levelKey, setLevelKey] = useState(level)
   if (levelKey !== level) {
@@ -32,6 +45,7 @@ export function useGame(level: Level) {
   const marks = history.present
   const conflicts = useMemo(() => conflictingQueens(level, marks), [level, marks])
   const won = useMemo(() => isWon(level, marks), [level, marks])
+  const dead = useMemo(() => deadUnits(level, marks), [level, marks])
 
   /** New undo step. */
   const commit = (h: History, next: Mark[]): History => ({ past: [...h.past, h.present], present: next, future: [] })
@@ -53,10 +67,19 @@ export function useGame(level: Level) {
       lastTap.current = mark === EMPTY ? { cell, time: now } : null
       dragging.current = mark === EMPTY
       if (mark === EMPTY) setHistory((h) => commit(h, withCell(h.present, cell, CROSS)))
-      else if (mark === CROSS && isDoubleTap) setHistory((h) => amend(h, withCell(h.present, cell, QUEEN)))
-      else setHistory((h) => commit(h, withCell(h.present, cell, EMPTY)))
+      else if (mark === CROSS && isDoubleTap) {
+        setHistory((h) => {
+          const next = withCell(h.present, cell, QUEEN)
+          return amend(h, autoCross ? addAutoCrosses(level, next, cell) : next)
+        })
+      } else {
+        setHistory((h) => {
+          const next = withCell(h.present, cell, EMPTY)
+          return commit(h, mark === QUEEN ? pruneAutoCrosses(level, next) : next)
+        })
+      }
     },
-    [won, marks],
+    [won, marks, autoCross, level],
   )
 
   const dragOver = useCallback((cell: number) => {
@@ -95,6 +118,7 @@ export function useGame(level: Level) {
   return {
     marks,
     conflicts,
+    dead,
     won,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,

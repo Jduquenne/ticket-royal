@@ -1,7 +1,7 @@
 import { useMemo, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { regionStyles } from '../engine/coloring'
-import { CROSS, QUEEN, type Marks } from '../engine/game'
+import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
 import { Cross } from './Cross'
 import { REGION_STYLES, patternId } from './palette'
@@ -14,6 +14,7 @@ interface BoardProps {
   level: Level
   marks: Marks
   conflicts: ReadonlySet<number>
+  dead: DeadUnits
   colorblind: boolean
   disabled: boolean
   onPress(cell: number): void
@@ -22,7 +23,7 @@ interface BoardProps {
 }
 
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-export function Board({ level, marks, conflicts, colorblind, disabled, onPress, onDragOver, onRelease }: BoardProps) {
+export function Board({ level, marks, conflicts, dead, colorblind, disabled, onPress, onDragOver, onRelease }: BoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -45,6 +46,16 @@ export function Board({ level, marks, conflicts, colorblind, disabled, onPress, 
     }
     return parts.join(' ')
   }, [size, regions])
+
+  // Each dead unit as its list of cells, outlined and badged on its first cell.
+  const deadCells = useMemo(() => {
+    const units: number[][] = []
+    const all = Array.from({ length: size * size }, (_, cell) => cell)
+    for (const row of dead.rows) units.push(all.filter((cell) => Math.floor(cell / size) === row))
+    for (const col of dead.cols) units.push(all.filter((cell) => cell % size === col))
+    for (const region of dead.regions) units.push(all.filter((cell) => regions[cell] === region))
+    return units
+  }, [dead, size, regions])
 
   const gridLines = useMemo(() => {
     const parts: string[] = []
@@ -114,6 +125,7 @@ export function Board({ level, marks, conflicts, colorblind, disabled, onPress, 
         const x = (cell % size) * CELL
         const y = Math.floor(cell / size) * CELL
         if (mark === CROSS) return <Cross key={cell} x={x} y={y} />
+        if (mark === AUTO_CROSS) return <Cross key={cell} x={x} y={y} faint />
         if (mark !== QUEEN) return null
         const conflict = conflicts.has(cell)
         return (
@@ -123,7 +135,49 @@ export function Board({ level, marks, conflicts, colorblind, disabled, onPress, 
           </g>
         )
       })}
+      {deadCells.map((cells) => (
+        <DeadMarker key={cells.join(',')} cells={cells} size={size} />
+      ))}
     </svg>
+  )
+}
+
+/** Red disc with a white "!" centred on (cx, cy). */
+function Badge({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g aria-hidden="true">
+      <circle cx={cx} cy={cy} r={6} fill="#d00000" stroke="#fff" strokeWidth={1.5} />
+      <path d={`M${cx},${cy - 3.5} V${cy + 1}`} stroke="#fff" strokeWidth={2} strokeLinecap="round" />
+      <circle cx={cx} cy={cy + 3.5} r={1.1} fill="#fff" />
+    </g>
+  )
+}
+
+/**
+ * Dead unit (a row, column or region with every cell crossed): dashed red outline of its cells,
+ * over a white halo, plus a "!" badge on its first cell. Shape and badge, not color alone.
+ */
+function DeadMarker({ cells, size }: { cells: number[]; size: number }) {
+  const inUnit = new Set(cells)
+  const parts: string[] = []
+  for (const cell of cells) {
+    const row = Math.floor(cell / size)
+    const col = cell % size
+    const x = col * CELL
+    const y = row * CELL
+    if (row === 0 || !inUnit.has(cell - size)) parts.push(`M${x},${y} H${x + CELL}`)
+    if (row === size - 1 || !inUnit.has(cell + size)) parts.push(`M${x},${y + CELL} H${x + CELL}`)
+    if (col === 0 || !inUnit.has(cell - 1)) parts.push(`M${x},${y} V${y + CELL}`)
+    if (col === size - 1 || !inUnit.has(cell + 1)) parts.push(`M${x + CELL},${y} V${y + CELL}`)
+  }
+  const first = cells[0] as number
+  const d = parts.join(' ')
+  return (
+    <g aria-hidden="true" data-dead="true">
+      <path d={d} stroke="#fff" strokeWidth={6} strokeLinecap="square" fill="none" />
+      <path d={d} stroke="#d00000" strokeWidth={4} strokeDasharray="7 4" fill="none" />
+      <Badge cx={(first % size) * CELL + 8} cy={Math.floor(first / size) * CELL + 8} />
+    </g>
   )
 }
 
@@ -134,9 +188,7 @@ function ConflictMarker({ x, y }: { x: number; y: number }) {
   return (
     <g aria-hidden="true">
       <rect x={x + 3} y={y + 3} width={CELL - 6} height={CELL - 6} fill="rgba(255, 255, 255, 0.55)" stroke="#d00000" strokeWidth={3} strokeDasharray="5 3" />
-      <circle cx={x + CELL - 8} cy={y + 8} r={6} fill="#d00000" stroke="#fff" strokeWidth={1.5} />
-      <path d={`M${x + CELL - 8},${y + 4.5} V${y + 9}`} stroke="#fff" strokeWidth={2} strokeLinecap="round" />
-      <circle cx={x + CELL - 8} cy={y + 11.5} r={1.1} fill="#fff" />
+      <Badge cx={x + CELL - 8} cy={y + 8} />
     </g>
   )
 }

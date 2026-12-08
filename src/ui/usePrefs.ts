@@ -3,10 +3,11 @@ import { useCallback, useState } from 'react'
 export interface Prefs {
   colorblind: boolean
   timer: boolean
+  autoCross: boolean
 }
 
 const KEY = 'queens.prefs'
-const DEFAULTS: Prefs = { colorblind: false, timer: false }
+const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false }
 
 function load(): Prefs {
   try {

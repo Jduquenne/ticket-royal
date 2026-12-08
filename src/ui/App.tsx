@@ -149,7 +149,7 @@ export function App() {
           {t(`files.errors.${fileError}`)}
         </p>
       )}
-      {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} />}
+      {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} />}
       <div className="files">
         <button type="button" disabled={!loaded} onClick={() => loaded && download(loaded.level)}>
           {t('files.export')}
@@ -178,6 +178,10 @@ export function App() {
           <input type="checkbox" checked={prefs.timer} onChange={(e) => setPrefs({ timer: e.target.checked })} />
           {t('controls.timer')}
         </label>
+        <label>
+          <input type="checkbox" checked={prefs.autoCross} onChange={(e) => setPrefs({ autoCross: e.target.checked })} />
+          {t('controls.autoCross')}
+        </label>
         <button type="button" onClick={() => setView('palette')}>
           {t('controls.palette')}
         </button>
@@ -186,9 +190,16 @@ export function App() {
   )
 }
 
-function Game({ loaded, colorblind, showTimer }: { loaded: Loaded; colorblind: boolean; showTimer: boolean }) {
+interface GameProps {
+  loaded: Loaded
+  colorblind: boolean
+  showTimer: boolean
+  autoCross: boolean
+}
+
+function Game({ loaded, colorblind, showTimer, autoCross }: GameProps) {
   const { t } = useTranslation()
-  const game = useGame(loaded.level)
+  const game = useGame(loaded.level, autoCross)
 
   return (
     <section className="game">
@@ -205,6 +216,7 @@ function Game({ loaded, colorblind, showTimer }: { loaded: Loaded; colorblind: b
         level={loaded.level}
         marks={game.marks}
         conflicts={game.conflicts}
+        dead={game.dead}
         colorblind={colorblind}
         disabled={game.won}
         onPress={game.press}

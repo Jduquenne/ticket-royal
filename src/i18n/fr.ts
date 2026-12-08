@@ -19,12 +19,13 @@ export const fr = {
     reset: 'Recommencer',
     colorblind: 'Mode daltonien',
     timer: 'Chrono',
+    autoCross: 'Croix automatiques autour des reines',
     palette: 'Voir les 12 couleurs',
   },
   game: {
     levelInfo: '{{size}} × {{size}} — graine {{seed}}',
     won: 'Bravo, grille résolue !',
-    help: 'Un appui : croix. Deux appuis rapides : reine. Un appui sur une croix ou une reine : effacer. Glisser : plusieurs croix.',
+    help: 'Un appui : croix. Deux appuis rapides : reine. Un appui sur une croix ou une reine : effacer. Glisser : plusieurs croix. Cadre rouge : ligne, colonne ou zone sans place possible pour une reine.',
   },
   files: {
     export: 'Exporter la grille',
