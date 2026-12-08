@@ -85,6 +85,7 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-6D | Campaign hint: next deduction from the player's board, explained, costs a life (never the last) (D-018) | must |
 | F-6E | Campaign stars (3 − wrong queens − hints, min 1), replay of won levels, 3 lives everywhere (D-019) | must |
 | F-6F | Campaign teaching: rules panel, technique cards, free hints in the first palier, visible reason for a disabled hint (D-019) | must |
+| F-6G | Palier gate at 20 stars of 30 (first palier exempt) and medals bronze/silver/gold (D-020) | must |
 | F-6C | Campaign: level number drawn on every 5th level when it can be drawn (D-017) | must |
 
 ### Interface

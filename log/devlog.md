@@ -2,6 +2,15 @@
 
 Newest on top.
 
+## 2026-12-08 — Palier gate and medals (D-020)
+
+- Engine: `palierStars`, `medalFor` (20/25/30), `lockedBy` (first level of a palier from 3 on, previous palier under 20 stars). Tests for sums, medals and the gate.
+- UI: locked screen with the missing stars and the previous palier's levels to replay; line under the palier track (stars, medal, goal); level list grouped by palier with medals; rules panel mentions the gate and medals.
+- Browser check: level 21 with palier 2 at 17 stars → locked; replay level 11 at 3 stars → 19, still locked; replay level 19 at 3 stars → 21, bronze, level 21 opens. No page errors.
+
+### Still open
+- Levels won before stars existed count 0 stars: an existing save past palier 2 may be locked until those levels are replayed.
+
 ## 2026-12-08 — Second playtest and très difficile cap
 
 - Same simulation with the D-019 rules, levels 1–40: beginner 55 stars, 3 stars on 16/40, guesses on 17/40 (all after palier 1; the simulated beginner never learns); normal 103 stars, 3 stars on 28/40, guesses on 1/40; expert 114 stars, 36/40, guesses on 1/40. The one guess for both: level 30 (5 moves-ahead deductions, others 1).
