@@ -32,19 +32,32 @@ export function randomSolution(size: number, rng: Rng): Solution {
  */
 export function growRegions(size: number, seeds: readonly number[], rng: Rng): number[] {
   const regions = new Array<number>(size * size).fill(-1)
-  const frontiers: number[][] = seeds.map(() => [])
   seeds.forEach((cell, id) => {
     regions[cell] = id
   })
-  seeds.forEach((cell, id) => {
+  fillRegions(size, regions, rng)
+  return regions
+}
+
+/**
+ * Assigns every unassigned cell (region id -1) by random flood fill from the assigned ones.
+ * Mutates `regions`. Regions stay connected if they were.
+ */
+export function fillRegions(size: number, regions: number[], rng: Rng): void {
+  const regionCount = Math.max(...regions) + 1
+  const frontiers: number[][] = Array.from({ length: regionCount }, () => [])
+  let remaining = 0
+  regions.forEach((id, cell) => {
+    if (id < 0) {
+      remaining++
+      return
+    }
     for (const next of orthogonalNeighbours(size, cell)) if (regions[next] === -1) frontiers[id]!.push(next)
   })
-  let remaining = size * size - seeds.length
   while (remaining > 0) {
-    // Pick a region that can still grow.
     const growable: number[] = []
-    for (let id = 0; id < frontiers.length; id++) if (frontiers[id]!.length > 0) growable.push(id)
-    if (growable.length === 0) throw new Error('growRegions: free cells unreachable')
+    for (let id = 0; id < regionCount; id++) if (frontiers[id]!.length > 0) growable.push(id)
+    if (growable.length === 0) throw new Error('fillRegions: free cells unreachable')
     const id = growable[rng.int(growable.length)] as number
     const frontier = frontiers[id] as number[]
     const index = rng.int(frontier.length)
@@ -56,7 +69,6 @@ export function growRegions(size: number, seeds: readonly number[], rng: Rng): n
     remaining--
     for (const next of orthogonalNeighbours(size, cell)) if (regions[next] === -1) frontier.push(next)
   }
-  return regions
 }
 
 /** Cell indices of the queens of a solution. */
