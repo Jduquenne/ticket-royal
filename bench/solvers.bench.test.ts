@@ -9,9 +9,9 @@ import { solveSat } from './satSolver'
 
 // Run with `npm run bench`. Prints one table: time to answer "0, 1 or at least 2 solutions?"
 // on random-region levels (the generator's question), per solver and size. Result: bench/last-run.md.
-// Sizes above 16 are informative only (D-004); capped = gave up after NODE_CAP nodes.
+// 16 is the max size (D-004). capped = gave up after NODE_CAP nodes, so a run always ends.
 
-const SIZES = [8, 12, 16, 24]
+const SIZES = [8, 12, 16]
 const LEVELS_PER_SIZE = 20
 const NODE_CAP = 200_000
 
