@@ -10,6 +10,7 @@ import { downloadLevel } from './download'
 import { Editor } from './Editor'
 import { loadDraft } from './editorStorage'
 import { PalettePreview } from './PalettePreview'
+import { ParkStage } from './park/ParkStage'
 import { randomSeedText, toSeed } from './seed'
 import { Timer } from './Timer'
 import { useGame } from './useGame'
@@ -257,18 +258,20 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
           </>
         )}
       </p>
-      <Board
-        level={loaded.level}
-        marks={game.marks}
-        conflicts={game.conflicts}
-        dead={game.dead}
-        colorblind={colorblind}
-        view={view}
-        disabled={game.won}
-        onPress={game.press}
-        onDragOver={game.dragOver}
-        onRelease={game.release}
-      />
+      <ParkStage marks={game.marks} mistakes={game.conflicts.size} won={game.won}>
+        <Board
+          level={loaded.level}
+          marks={game.marks}
+          conflicts={game.conflicts}
+          dead={game.dead}
+          colorblind={colorblind}
+          view={view}
+          disabled={game.won}
+          onPress={game.press}
+          onDragOver={game.dragOver}
+          onRelease={game.release}
+        />
+      </ParkStage>
       {game.won && (
         <p className="won" role="status">
           {t('game.won')}

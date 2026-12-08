@@ -15,6 +15,7 @@
     "bench": "vitest run --config bench/vitest.config.ts"
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
     "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

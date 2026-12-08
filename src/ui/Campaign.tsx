@@ -30,6 +30,7 @@ import { campaignLevelCached } from '../worker/campaignClient'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'
 import { hintText } from './hintText'
+import { ParkStage } from './park/ParkStage'
 import { Timer } from './Timer'
 import { useGame, type QueenGuard } from './useGame'
 import type { Prefs } from './usePrefs'
@@ -376,20 +377,22 @@ function CampaignGame(props: CampaignGameProps) {
         {active && <span className="stars">{starText(starsFor(run))}</span>}{' '}
         {t('campaign.streak', { streak, best })}
       </p>
-      <Board
-        level={level}
-        marks={game.marks}
-        conflicts={game.conflicts}
-        dead={game.dead}
-        colorblind={prefs.colorblind}
-        view={prefs.view}
-        disabled={game.won || out}
-        blocked={blocked}
-        hint={shownHint ?? undefined}
-        onPress={game.press}
-        onDragOver={game.dragOver}
-        onRelease={game.release}
-      />
+      <ParkStage marks={game.marks} mistakes={run.blocked.length} won={game.won}>
+        <Board
+          level={level}
+          marks={game.marks}
+          conflicts={game.conflicts}
+          dead={game.dead}
+          colorblind={prefs.colorblind}
+          view={prefs.view}
+          disabled={game.won || out}
+          blocked={blocked}
+          hint={shownHint ?? undefined}
+          onPress={game.press}
+          onDragOver={game.dragOver}
+          onRelease={game.release}
+        />
+      </ParkStage>
       {game.won && wonText && (
         <div className="won" role="status">
           <p>{wonText}</p>
