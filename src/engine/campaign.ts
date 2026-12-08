@@ -252,3 +252,30 @@ export function afterReplayWin(p: Progress, level: number, run: Run): Progress {
 export function afterRestart(p: Progress): Progress {
   return { ...p, run: newRun() }
 }
+
+/** Stars needed in a palier to play the next one (D-020); the first palier (learning) is exempt. */
+export const GATE_STARS = 20
+export type Medal = 'bronze' | 'silver' | 'gold'
+/** Medal thresholds per palier of 10 levels (30 stars at most). */
+export const MEDALS: readonly [Medal, number][] = [
+  ['gold', 30],
+  ['silver', 25],
+  ['bronze', 20],
+]
+
+/** Stars won in palier `palier` (from 1). */
+export function palierStars(stars: readonly number[], palier: number): number {
+  return stars.slice((palier - 1) * PALIER_LENGTH, palier * PALIER_LENGTH).reduce((a, b) => a + b, 0)
+}
+
+export function medalFor(total: number): Medal | null {
+  return MEDALS.find(([, min]) => total >= min)?.[0] ?? null
+}
+
+/** The palier whose stars are missing before the current level can be played, or null. */
+export function lockedBy(p: Progress): number | null {
+  const step = campaignStep(p.level)
+  if (step.index !== 0 || step.palier <= 2) return null
+  const previous = step.palier - 1
+  return palierStars(p.stars, previous) < GATE_STARS ? previous : null
+}

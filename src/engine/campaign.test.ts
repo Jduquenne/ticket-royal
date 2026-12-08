@@ -11,6 +11,9 @@ import {
   drawingFor,
   hintsAreFree,
   isWrongQueen,
+  lockedBy,
+  medalFor,
+  palierStars,
   newRun,
   runHint,
   runWrongQueen,
@@ -112,5 +115,26 @@ describe('campaign runs and stars', () => {
     p = afterReplayWin(p, 1, newRun())
     expect(p).toMatchObject({ level: 4, streak: 3, stars: [3, 3, 3] })
     expect(afterReplayWin(p, 2, runHint(newRun(), true)).stars).toEqual([3, 3, 3])
+  })
+})
+
+describe('palier stars and medals', () => {
+  const stars = (perLevel: number[]) => ({ ...startProgress(), stars: perLevel })
+
+  it('sums the stars of a palier and gives medals at 20, 25 and 30', () => {
+    const s = [...new Array<number>(10).fill(2), ...new Array<number>(10).fill(3)]
+    expect(palierStars(s, 1)).toBe(20)
+    expect(palierStars(s, 2)).toBe(30)
+    expect(palierStars(s, 3)).toBe(0)
+    expect([19, 20, 24, 25, 29, 30].map(medalFor)).toEqual([null, 'bronze', 'bronze', 'silver', 'silver', 'gold'])
+  })
+
+  it('locks a palier until the previous one has 20 stars, never after the first palier', () => {
+    expect(lockedBy({ ...stars(new Array<number>(10).fill(1)), level: 11 })).toBeNull()
+    const palier2 = [...new Array<number>(10).fill(1), ...new Array<number>(10).fill(2)]
+    expect(lockedBy({ ...stars(palier2), level: 21 })).toBeNull()
+    palier2[19] = 1
+    expect(lockedBy({ ...stars(palier2), level: 21 })).toBe(2)
+    expect(lockedBy({ ...stars(palier2), level: 22 })).toBeNull()
   })
 })
