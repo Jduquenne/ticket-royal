@@ -2,6 +2,16 @@
 
 Newest on top.
 
+## 2026-12-08 — Fix: two regions looked like one (muted background)
+
+- Owner report (screenshot, campaign level 5, 9×9 with "5"): two separate regions shared the pale grey with dots, two others the pale cream with stripes; the board read as 7 regions instead of 9.
+- Cause: with the muted background, the coloring only kept neighbours apart and reused one of the 6 pale styles for far-apart regions, instead of the vivid fallback D-015 describes.
+- Fix: with the muted background every region gets its own style, pale ones first, then vivid ones the owner did not use (6 + 12 always cover 16 regions). Test: every region distinct for sizes 6, 9, 10, 16. Browser: level 5 shows 9 colors for 9 regions, level 50 (14×14) 14 for 14.
+
+### Still open
+- On big boards several background regions now take vivid colors and compete with the drawing (level 50: a large orange region). More pale styles would avoid it: owner decision.
+- Free play from 13×13 on still reuses vivid styles for far-apart regions (12 styles for up to 16 regions): same risk of confusion, not changed.
+
 ## 2026-12-08 — Phase 7: campaign mode (D-017)
 
 - Owner design: paliers of 10, difficulty not a ramp (easy again after each très difficile), 3 lives per level and 1 for très difficile, wrong queen removed with a red cross, 0 lives = restart and lost streak, sizes sliding up over paliers; and the level number drawn every 5th level.
