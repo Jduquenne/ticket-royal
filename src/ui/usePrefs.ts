@@ -1,15 +1,16 @@
 import { useCallback, useState } from 'react'
+import type { BoardView } from './Board'
 
 export interface Prefs {
   colorblind: boolean
   timer: boolean
   autoCross: boolean
-  /** Experiment: isometric board (D-021). */
-  iso: boolean
+  /** Experiment (D-021): how the board is drawn. */
+  view: BoardView
 }
 
 const KEY = 'queens.prefs'
-const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false, iso: false }
+const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false, view: 'flat' }
 
 function load(): Prefs {
   try {

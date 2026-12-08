@@ -382,7 +382,7 @@ function CampaignGame(props: CampaignGameProps) {
         conflicts={game.conflicts}
         dead={game.dead}
         colorblind={prefs.colorblind}
-        iso={prefs.iso}
+        view={prefs.view}
         disabled={game.won || out}
         blocked={blocked}
         hint={shownHint ?? undefined}

@@ -8,6 +8,7 @@ import { IsoBoard } from './IsoBoard'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
+import { OVERHANG, SPRITE_LEFT, SPRITE_WIDTH, TopPavilion } from './TopPavilion'
 
 export const CELL = 40
 
@@ -22,20 +23,23 @@ interface BoardProps {
   blocked?: ReadonlySet<number>
   /** Hint (D-018): cells that explain it (blue) and cells to act on (circled). */
   hint?: { focus: readonly number[]; targets: readonly number[] }
-  /** Experiment: draw the board in isometric pixel art (D-021). */
-  iso?: boolean
+  /** Experiment (D-021): flat grid with crowns, isometric board, or square cells with 3/4 pavilions. */
+  view?: BoardView
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
 
+export type BoardView = 'flat' | 'iso' | 'top'
+
 /** The grid, flat or isometric (experiment). */
 export function Board(props: BoardProps) {
-  return props.iso ? <IsoBoard {...props} /> : <FlatBoard {...props} />
+  return props.view === 'iso' ? <IsoBoard {...props} /> : <FlatBoard {...props} />
 }
 
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
+function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, view, onPress, onDragOver, onRelease }: BoardProps) {
+  const pavilions = view === 'top'
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -76,11 +80,17 @@ function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocke
   }, [size, extent])
 
   const cellAt = (event: PointerEvent<SVGSVGElement>): number => {
-    const svg = svgRef.current
-    if (!svg) return -1
-    const box = svg.getBoundingClientRect()
-    const col = Math.floor(((event.clientX - box.left) / box.width) * size)
-    const row = Math.floor(((event.clientY - box.top) / box.height) * size)
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return -1
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    const col = Math.floor(p.x / CELL)
+    const row = Math.floor(p.y / CELL)
+    if (pavilions && row >= -1 && row < size - 1 && col >= 0 && col < size) {
+      // A pavilion's roof overhangs the cell above it: touching the roof means the pavilion's cell.
+      const below = (row + 1) * size + col
+      const inX = p.x - col * CELL
+      if (marks[below] === QUEEN && p.y >= (row + 1) * CELL - OVERHANG && inX >= SPRITE_LEFT && inX <= SPRITE_LEFT + SPRITE_WIDTH) return below
+    }
     if (row < 0 || row >= size || col < 0 || col >= size) return -1
     return row * size + col
   }
@@ -109,7 +119,7 @@ function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocke
     <svg
       ref={svgRef}
       className="board"
-      viewBox={`-3 -3 ${extent + 6} ${extent + 6}`}
+      viewBox={pavilions ? `-3 ${-3 - OVERHANG} ${extent + 6} ${extent + 6 + OVERHANG}` : `-3 -3 ${extent + 6} ${extent + 6}`}
       role="grid"
       aria-label={t('board.label', { size })}
       onPointerDown={handleDown}
@@ -144,7 +154,11 @@ function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocke
         return (
           <g key={cell}>
             {conflict && <ConflictMarker x={x} y={y} />}
-            <Queen x={x} y={y} />
+            {pavilions ? (
+              <TopPavilion x={x} y={y} cell={cell} conflict={conflict} roof={ALL_STYLES[styles[regions[cell] as number] as number]?.color ?? '#c4474b'} />
+            ) : (
+              <Queen x={x} y={y} />
+            )}
           </g>
         )
       })}
