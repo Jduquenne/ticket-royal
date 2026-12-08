@@ -38,3 +38,26 @@ At 4×4 the two placements mirror each other, so 4×4 players often meet the sam
 ## Method
 
 One-off scripts, not kept in the repo: an exact enumeration for 4×4 (each placement, every assignment of the 12 other cells to the 4 regions, connectivity then uniqueness check), generator runs over consecutive seeds counting distinct levels, and a dynamic program over (used columns, last column) for placements.
+
+## Capacity for an online game: unique grid per player at each level
+
+Owner's target (2026-12-08, not decided, no online version planned yet: D-008): two players at the same level never get the same grid; a player never gets the same grid twice. A grid may come back for another player at another level.
+
+Scheme: within one size, number the grids 0, 1, 2, … (seeds handed out in order, no random draw) and give player `p` at level `l` the grid `(p + l) mod M`, where `M` is the number of grids used for that size.
+
+- At one level, players get different grids (different `p`).
+- One player gets a different grid at each level (different `l`).
+- It works as long as `M ≥ players` and `M ≥ levels at that size`.
+
+| Size | Grids available (`M` max) | Players and levels at that size, each up to |
+|---|---|---|
+| 4×4 | 11 760 | 11 760, but only 2 queen placements: shared learning levels instead |
+| 5×5 | ~500 000 or more (estimate) | ~500 000 (repeats grow when drawing many) |
+| 6×6 | ~200 million (rough estimate) | ~200 million (repeats grow when drawing many) |
+| 7×7 to 16×16 | 2³² ≈ 4.3 billion seeds | ~4.3 billion: no practical limit |
+
+Limits of this estimate:
+
+- Different seeds almost always give different grids from 7×7 on (no repeat seen in samples), but this is not proven at millions of grids: a server would keep a fingerprint of each grid and skip repeats.
+- The 4.3 billion is the 32-bit seed of the current generator, not a property of the puzzle; a wider random generator would raise it.
+- Two players comparing grids at different levels may see the same one.
