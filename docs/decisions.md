@@ -117,3 +117,14 @@ Owner go for a logic solver and a measurement first. Difficulty of a level = the
 4. **Très difficile**: groups of 4, or one step of hypothesis: a cell whose queen leads, by tiers 1–3, to a unit with no possible cell is ruled out.
 
 A level that these do not solve needs guessing: no rating ("hors niveau"). Size and number of steps also matter; how to combine them is decided after the measurement.
+
+## D-017 — Campaign mode with tiers and lives (2026-12-08)
+
+A "Parcours" mode next to free play (free play and the editor stay as they are, without lives).
+
+- **Paliers of 10 levels**, the same pattern each time: facile, facile, moyen, facile, moyen, facile, moyen, difficile, difficile, très difficile. Difficulty is not a ramp: after each très difficile, the next palier starts easy again.
+- **Sizes per tier**: facile 6–9, moyen 8–12, difficile 10–14, très difficile 13–16 (easy levels only exist on small boards, see the phase 6 measurement). Levels of one tier in a palier use different sizes, and sizes slide up their range from palier to palier.
+- **Lives per level**: 3, and 1 for très difficile. A queen on a wrong cell (not in the solution) costs a life; the queen is removed and the cell gets a red cross (it cannot be played again).
+- **At 0 lives**: the level restarts (same grid, board cleared, lives back) and the **win streak** goes back to 0. Each level won adds 1 to the streak.
+- The level grid is deterministic: level n always gives the same grid (seeds tried in a fixed order until the rating matches the tier). Progress (current level, streak) is kept in the browser.
+- The game knows the solution (from the generator) to detect wrong queens. Level files still never contain it (D-007); online, the check would be on a server.
