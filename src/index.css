@@ -168,3 +168,45 @@ h1 {
 .digits {
   width: 5rem;
 }
+
+/* Campaign (D-017) */
+.campaign-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.palier {
+  display: flex;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.palier li {
+  min-width: 2rem;
+  padding: 0.15rem 0.3rem;
+  border: 2px solid #161616;
+  border-radius: 0.4rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.palier .tier-easy { background: #d7f0d0; }
+.palier .tier-medium { background: #fbe8b0; }
+.palier .tier-hard { background: #f9c9a0; }
+.palier .tier-expert { background: #f3a9a9; }
+.palier .done { opacity: 0.55; }
+.palier .current { outline: 3px solid #161616; outline-offset: 2px; }
+
+.campaign-stats {
+  margin: 0;
+}
+
+.lives {
+  font-size: 1.2rem;
+  letter-spacing: 0.1rem;
+}

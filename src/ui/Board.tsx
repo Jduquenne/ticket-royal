@@ -17,13 +17,15 @@ interface BoardProps {
   dead: DeadUnits
   colorblind: boolean
   disabled: boolean
+  /** Cells where a wrong queen was played (campaign, D-017). */
+  blocked?: ReadonlySet<number>
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
 
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-export function Board({ level, marks, conflicts, dead, colorblind, disabled, onPress, onDragOver, onRelease }: BoardProps) {
+export function Board({ level, marks, conflicts, dead, colorblind, disabled, blocked, onPress, onDragOver, onRelease }: BoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -124,6 +126,7 @@ export function Board({ level, marks, conflicts, dead, colorblind, disabled, onP
       {marks.map((mark, cell) => {
         const x = (cell % size) * CELL
         const y = Math.floor(cell / size) * CELL
+        if (blocked?.has(cell)) return <Cross key={cell} x={x} y={y} wrong />
         if (mark === CROSS) return <Cross key={cell} x={x} y={y} />
         if (mark === AUTO_CROSS) return <Cross key={cell} x={x} y={y} faint />
         if (mark !== QUEEN) return null

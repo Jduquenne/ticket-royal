@@ -30,8 +30,16 @@ interface History {
  * - drag after pressing an empty cell: crosses every empty cell passed over (one undo step).
  * With `autoCross` (D-011), a new queen also crosses the empty cells it rules out; removing a queen
  * removes the auto-crosses no other queen still rules out.
+ * With a `guard` (campaign, D-017), a queen outside the solution is not placed: the guard is told,
+ * and blocked cells show as crosses that no gesture or undo changes.
  */
-export function useGame(level: Level, autoCross: boolean) {
+export interface QueenGuard {
+  isWrong(cell: number): boolean
+  blocked: ReadonlySet<number>
+  onWrong(cell: number): void
+}
+
+export function useGame(level: Level, autoCross: boolean, guard?: QueenGuard) {
   const [history, setHistory] = useState<History>(() => ({ past: [], present: emptyMarks(level), future: [] }))
   const [levelKey, setLevelKey] = useState(level)
   if (levelKey !== level) {
@@ -42,7 +50,11 @@ export function useGame(level: Level, autoCross: boolean) {
   const lastTap = useRef<{ cell: number; time: number } | null>(null)
   const dragging = useRef(false)
 
-  const marks = history.present
+  const blocked = guard?.blocked
+  const marks = useMemo(
+    () => (blocked?.size ? history.present.map((m, cell) => (blocked.has(cell) ? CROSS : m)) : history.present),
+    [history.present, blocked],
+  )
   const conflicts = useMemo(() => conflictingQueens(level, marks), [level, marks])
   const won = useMemo(() => isWon(level, marks), [level, marks])
   const dead = useMemo(() => deadUnits(level, marks), [level, marks])
@@ -59,7 +71,7 @@ export function useGame(level: Level, autoCross: boolean) {
 
   const press = useCallback(
     (cell: number) => {
-      if (won) return
+      if (won || guard?.blocked.has(cell)) return
       const now = performance.now()
       const tap = lastTap.current
       const isDoubleTap = tap !== null && tap.cell === cell && now - tap.time < DOUBLE_TAP_MS
@@ -67,7 +79,10 @@ export function useGame(level: Level, autoCross: boolean) {
       lastTap.current = mark === EMPTY ? { cell, time: now } : null
       dragging.current = mark === EMPTY
       if (mark === EMPTY) setHistory((h) => commit(h, withCell(h.present, cell, CROSS)))
-      else if (mark === CROSS && isDoubleTap) {
+      else if (mark === CROSS && isDoubleTap && guard?.isWrong(cell)) {
+        lastTap.current = null
+        guard.onWrong(cell)
+      } else if (mark === CROSS && isDoubleTap) {
         setHistory((h) => {
           const next = withCell(h.present, cell, QUEEN)
           return amend(h, autoCross ? addAutoCrosses(level, next, cell) : next)
@@ -79,7 +94,7 @@ export function useGame(level: Level, autoCross: boolean) {
         })
       }
     },
-    [won, marks, autoCross, level],
+    [won, marks, autoCross, level, guard],
   )
 
   const dragOver = useCallback((cell: number) => {

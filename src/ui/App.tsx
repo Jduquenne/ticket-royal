@@ -5,6 +5,7 @@ import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
 import { importLevel, type LevelFileError } from '../engine/levelFile'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board } from './Board'
+import { Campaign } from './Campaign'
 import { downloadLevel } from './download'
 import { Editor } from './Editor'
 import { loadDraft } from './editorStorage'
@@ -22,10 +23,10 @@ interface Loaded {
   startedAt: number
 }
 
-type View = 'game' | 'palette' | 'editor'
+type View = 'game' | 'palette' | 'editor' | 'campaign'
 
 /** The screen lives in the URL hash, so a page reload stays on it (D-014). */
-const HASHES: Record<View, string> = { game: '', palette: '#couleurs', editor: '#editeur' }
+const HASHES: Record<View, string> = { game: '', palette: '#couleurs', editor: '#editeur', campaign: '#parcours' }
 const viewFromHash = (): View => (Object.keys(HASHES) as View[]).find((v) => v !== 'game' && HASHES[v] === location.hash) ?? 'game'
 
 export function App() {
@@ -105,6 +106,7 @@ export function App() {
     return () => job.current?.cancel()
   }, [generate])
 
+  if (view === 'campaign') return <Campaign prefs={prefs} onClose={() => setView('game')} />
   if (view === 'palette') return <PalettePreview onClose={() => setView('game')} />
   if (view === 'editor') {
     return (
@@ -120,7 +122,12 @@ export function App() {
 
   return (
     <main className="app">
-      <h1>{t('app.title')}</h1>
+      <div className="campaign-top">
+        <h1>{t('app.title')}</h1>
+        <button type="button" className="primary" onClick={() => setView('campaign')}>
+          {t('campaign.open')}
+        </button>
+      </div>
       <form
         className="controls"
         onSubmit={(event) => {
