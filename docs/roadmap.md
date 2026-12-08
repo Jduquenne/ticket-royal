@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 2 — generator.
+Phase 3 — game interface.
 
 ## Phases
 
@@ -18,7 +18,7 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Comparison with a JS SAT solver on the same instances.
 - **Done when**: tests prove correctness on known levels; a benchmark table (sizes 8, 12, 16; 32 for information) is in the devlog; the recommendation is recorded.
 
-### Phase 2 — Generator
+### Phase 2 — Generator ✅
 - Place queens, grow regions, check uniqueness, move cells between neighbouring regions while another solution exists.
 - Seeded PRNG; attempt limits, not time limits; worker with progress and cancel.
 - **Done when**: tests show every generated level has exactly one solution and the same seed gives the same level; generation times per size are measured.

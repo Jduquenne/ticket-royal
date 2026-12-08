@@ -52,3 +52,13 @@ Measured on 20 random-region levels per size, question "0, 1 or ≥ 2 solutions?
 **Chosen: propagation solver (MRV + "attacks a whole unit" elimination)**, in `src/engine/solver.ts`. It is 15× faster than SAT at the median up to 16×16 and has no dependency. SAT is steadier (no heavy tail) but pays ~10 ms of setup per call. The row bitmask baseline is fast but cannot finish half the 16×16 instances. `logic-solver` stays a dev dependency for the benchmark only.
 
 To revisit if the generator measurements (phase 2) show the heavy tail hurts; options then: randomized restarts, or SAT as a fallback when the node cap is hit.
+
+## D-010 — Generator method (2026-12-08, provisional: owner to confirm)
+
+The suggested method (grow random regions, then move cells while a second solution exists) was measured first: at 16×16 it took ~8.6 s per level on average and often went round in circles.
+
+**Chosen: constructive growth + repair.** Queens are placed first; each starts a one-cell region and unassigned cells cannot hold a queen, so the solution is unique from the start. Cells are added one by one, only when the solution stays unique (adding cells can only add solutions, so a refused cell/region pair is never retried). Cells nobody can take are assigned at random, then repaired with the original move-cells loop.
+
+The solver gained a pigeonhole rule (k rows/columns/regions whose candidates fit in k units of another kind clear the rest of those units), capped at groups of 4, and support for unassigned cells.
+
+Measured (`npm run bench`, 20 seeds per size): 16×16 median 128 ms, max 761 ms, 20/20 succeeded. The solver's worst case at 16×16 on random levels fell from 178 ms to 7 ms.

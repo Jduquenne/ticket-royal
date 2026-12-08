@@ -2,6 +2,27 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 2: generator
+
+- First version (grow regions, move cells while a 2nd solution exists) failed often from 10×10 (stuck cells) and took ~8.6 s per 16×16 level once fixed with a "shrink towards the stuck cell" move. A greedy "move the most frequent cell" variant was slower (randomness avoids loops); dropped.
+- Solver: pigeonhole rule (groups up to 4, tuned by measurement: 2, 3, 4, 6 tried) cut nodes ~20×; unassigned cells (-1) supported.
+- Generator rewritten as constructive growth + repair (D-010). `npm run bench` generator table:
+
+| size | ok | median ms | max ms | mean attempts | mean checks |
+|---|---|---|---|---|---|
+| 4 | 20/20 | 1 | 3 | 1.0 | 12 |
+| 8 | 20/20 | 3 | 6 | 1.0 | 67 |
+| 12 | 20/20 | 19 | 150 | 1.3 | 231 |
+| 14 | 20/20 | 51 | 313 | 1.8 | 493 |
+| 16 | 20/20 | 128 | 761 | 1.9 | 713 |
+
+- Web Worker (`src/worker/`): one worker per generation, progress every 20 checks, cancel = terminate. Not exercised in a browser yet (comes with the UI).
+- Tests: every size 4–16 × 3 seeds gives a valid level whose only solution is the target; same seed → same level.
+
+### Still open
+- D-009 and D-010 provisional until the owner confirms.
+- Region shapes not reviewed visually yet.
+
 ## 2026-12-08 — Phase 1: solver and benchmark
 
 - `src/engine/solver.ts`: backtracking on the most constrained unit (row, column or region), bitset propagation: a cell that attacks every candidate of an open unit is removed. Counts solutions up to a limit (2 proves uniqueness), optional node cap.
