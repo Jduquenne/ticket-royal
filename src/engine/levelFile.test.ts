@@ -15,16 +15,30 @@ describe('level files', () => {
     if (!exported.ok) throw new Error(exported.error)
     expect(exported.text).not.toContain('solution')
     expect(exported.text).not.toContain('seed')
-    expect(JSON.parse(exported.text)).toMatchObject({ format: 'queens-level', version: 1, size: 9 })
+    expect(JSON.parse(exported.text)).toMatchObject({ format: 'queens-level', version: 2, size: 9 })
+    expect(exported.text).not.toContain('styles')
     const imported = importLevel(exported.text)
     expect(imported).toEqual({ ok: true, level })
     expect(solution).toHaveLength(9)
   })
 
+  it('keeps the chosen styles (version 2) and still reads version 1', () => {
+    const { level } = generated(8, 3)
+    const styled = { ...level, styles: [5, 11] }
+    const exported = exportLevel(styled)
+    if (!exported.ok) throw new Error(exported.error)
+    expect(exported.text).toContain('"styles": [5, 11]')
+    expect(importLevel(exported.text)).toEqual({ ok: true, level: styled })
+    const v1 = JSON.stringify({ ...JSON.parse(exported.text), version: 1, styles: undefined })
+    expect(importLevel(v1)).toEqual({ ok: true, level })
+    expect(exportLevel({ ...level, styles: [12] })).toEqual({ ok: false, error: 'bad-styles' })
+    expect(importLevel(exported.text.replace('[5, 11]', '"red"'))).toEqual({ ok: false, error: 'bad-styles' })
+  })
+
   it('rejects broken files with a reason', () => {
     expect(importLevel('{nope')).toEqual({ ok: false, error: 'invalid-json' })
     expect(importLevel('{"format":"other"}')).toEqual({ ok: false, error: 'wrong-format' })
-    expect(importLevel('{"format":"queens-level","version":2}')).toEqual({ ok: false, error: 'unsupported-version' })
+    expect(importLevel('{"format":"queens-level","version":3}')).toEqual({ ok: false, error: 'unsupported-version' })
     expect(importLevel('{"format":"queens-level","version":1,"size":4,"regions":[[0,1,2,3]]}')).toEqual({
       ok: false,
       error: 'wrong-cell-count',

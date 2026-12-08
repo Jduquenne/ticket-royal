@@ -2,6 +2,11 @@
 export interface Level {
   readonly size: number
   readonly regions: readonly number[]
+  /**
+   * Color+pattern chosen by the owner for regions 0..styles.length-1 (painted regions, D-012),
+   * as indexes into the 12 styles. Other regions are colored automatically.
+   */
+  readonly styles?: readonly number[]
 }
 
 export const MIN_SIZE = 4

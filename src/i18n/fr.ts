@@ -43,6 +43,7 @@ export const fr = {
       'no-solution': 'Cette grille n’a aucune solution.',
       'several-solutions': 'Cette grille a plusieurs solutions.',
       'too-hard': 'Impossible de prouver que la solution est unique (trop long).',
+      'bad-styles': 'Les couleurs choisies dans le fichier sont invalides.',
     },
   },
   palette: {

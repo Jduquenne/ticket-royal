@@ -112,3 +112,23 @@ describe('regionStyles', () => {
     }
   }, 60_000)
 })
+
+describe('regionStyles with chosen styles', () => {
+  it('keeps the chosen styles and gives the others unused ones up to 12 regions', () => {
+    const styles = regionStyles({ ...stripes(6), styles: [3, 0] })
+    expect(styles).toEqual([3, 0, 1, 2, 4, 5])
+  })
+
+  it('keeps the chosen styles above 12 regions, neighbours still differ', () => {
+    const result = generateLevel({ size: 14, seed: 2 })
+    if (!result.ok) throw new Error('generation failed')
+    const level = { ...result.level, styles: [7, 7, 2] }
+    const styles = regionStyles(level)
+    expect(styles.slice(0, 3)).toEqual([7, 7, 2])
+    const neighbours = regionNeighbours(level)
+    styles.forEach((s, r) => {
+      if (r < 3) return
+      for (const nb of neighbours[r]!) expect(styles[nb]).not.toBe(s)
+    })
+  })
+})
