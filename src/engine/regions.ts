@@ -35,15 +35,17 @@ export function growRegions(size: number, seeds: readonly number[], rng: Rng): n
   seeds.forEach((cell, id) => {
     regions[cell] = id
   })
-  fillRegions(size, regions, rng)
+  if (!fillRegions(size, regions, rng)) throw new Error('growRegions: free cells unreachable')
   return regions
 }
 
 /**
  * Assigns every unassigned cell (region id -1) by random flood fill from the assigned ones.
- * Mutates `regions`. Regions stay connected if they were.
+ * Regions with an id below `frozenBelow` (painted by the owner, D-012) never grow.
+ * Mutates `regions`. Regions stay connected if they were. Returns false when a cell cannot be
+ * reached by a growing region (`regions` is then partly filled).
  */
-export function fillRegions(size: number, regions: number[], rng: Rng): void {
+export function fillRegions(size: number, regions: number[], rng: Rng, frozenBelow = 0): boolean {
   const regionCount = Math.max(...regions) + 1
   const frontiers: number[][] = Array.from({ length: regionCount }, () => [])
   let remaining = 0
@@ -52,12 +54,13 @@ export function fillRegions(size: number, regions: number[], rng: Rng): void {
       remaining++
       return
     }
+    if (id < frozenBelow) return
     for (const next of orthogonalNeighbours(size, cell)) if (regions[next] === -1) frontiers[id]!.push(next)
   })
   while (remaining > 0) {
     const growable: number[] = []
     for (let id = 0; id < regionCount; id++) if (frontiers[id]!.length > 0) growable.push(id)
-    if (growable.length === 0) throw new Error('fillRegions: free cells unreachable')
+    if (growable.length === 0) return false
     const id = growable[rng.int(growable.length)] as number
     const frontier = frontiers[id] as number[]
     const index = rng.int(frontier.length)
@@ -69,6 +72,7 @@ export function fillRegions(size: number, regions: number[], rng: Rng): void {
     remaining--
     for (const next of orthogonalNeighbours(size, cell)) if (regions[next] === -1) frontier.push(next)
   }
+  return true
 }
 
 /** Cell indices of the queens of a solution. */

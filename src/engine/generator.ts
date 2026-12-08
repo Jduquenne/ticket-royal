@@ -1,11 +1,17 @@
 import { isRegionConnected, orthogonalNeighbours, type Level } from './level'
+import { paintedCount, randomPatternSolution, type Pattern } from './pattern'
 import { createRng, type Rng } from './prng'
 import { fillRegions, randomSolution, solutionCells } from './regions'
 import { solve, type Solution } from './solver'
 
+/** With a pattern: target queen placements tried per attempt before starting over. */
+const MAX_TARGET_DRAWS = 200
+
 export interface GenerateOptions {
   size: number
   seed: number
+  /** Regions painted by the owner, kept exactly as drawn (D-012). Its size must equal `size`. */
+  pattern?: Pattern
   /** Fresh starts (new queens, new regions) before giving up. Default 50. */
   maxAttempts?: number
   /** Repair moves per attempt before starting over. Default 10 × size. */
@@ -40,7 +46,12 @@ export type GenerateResult =
  *    neighbouring region, which breaks it; check again.
  * 4. Too many repair moves, or a check that hits the node cap: start over.
  *
- * Every limit counts steps, never time, so a (size, seed) pair always gives the same level.
+ * With a pattern (D-012), painted regions keep their ids (0..count-1) and never change: the
+ * target has one queen in each of them and at least one in each group of free cells; only the
+ * other regions grow, move or take cells. If the painted regions plus the single-cell free regions
+ * already allow a second solution, growing cannot fix it, so another target is drawn.
+ *
+ * Every limit counts steps, never time, so a (size, seed, pattern) triple always gives the same level.
  */
 export function generateLevel(options: GenerateOptions): GenerateResult {
   const { size, seed } = options
@@ -48,6 +59,9 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
   const maxMoves = options.maxMovesPerAttempt ?? 10 * size
   const nodeCap = options.solverNodeCap ?? 50_000
   const rng = createRng(seed)
+  const pattern = options.pattern
+  if (pattern && pattern.size !== size) throw new Error('generateLevel: pattern size differs from size')
+  const painted = pattern ? paintedCount(pattern) : 0
   let solverNodes = 0
   let checks = 0
 
@@ -60,14 +74,36 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
       return result
     }
 
-    const target = randomSolution(size, rng)
+    // 1. Target queens; each queen on a free cell starts a one-cell region.
+    const start = (target: Solution) => {
+      const regions = pattern ? [...pattern.cells] : new Array<number>(size * size).fill(-1)
+      let nextId = painted
+      for (const cell of solutionCells(target)) if (regions[cell] === -1) regions[cell] = nextId++
+      return regions
+    }
+    let target: Solution | null = null
+    let regions: number[] = []
+    if (!pattern) {
+      target = randomSolution(size, rng)
+      regions = start(target)
+    } else {
+      // A start with a second solution cannot be fixed by growing: draw again (cheap).
+      for (let draw = 0; draw < MAX_TARGET_DRAWS && !target; draw++) {
+        const candidate = randomPatternSolution(pattern, rng)
+        if (!candidate) break
+        regions = start(candidate)
+        const result = check(regions)
+        if (result.complete && result.solutions.length === 1) target = candidate
+      }
+      if (!target) continue
+    }
     const queenCells = solutionCells(target)
-    const isQueen = new Uint8Array(size * size)
-    const regions = new Array<number>(size * size).fill(-1)
-    queenCells.forEach((cell, id) => {
-      isQueen[cell] = 1
-      regions[cell] = id
+    // Cells that never move: target queens and painted cells.
+    const fixed = new Uint8Array(size * size)
+    regions.forEach((id, cell) => {
+      if (id >= 0 && id < painted) fixed[cell] = 1
     })
+    for (const cell of queenCells) fixed[cell] = 1
 
     // 2. Grow while keeping the solution unique.
     const refused = new Set<number>() // cell * size + region
@@ -81,7 +117,7 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
         }
       }
     }
-    for (const cell of queenCells) pushNeighbours(cell)
+    for (const cell of queenCells) if ((regions[cell] as number) >= painted) pushNeighbours(cell)
     while (frontier.length > 0) {
       const index = rng.int(frontier.length)
       const cell = frontier[index] as number
@@ -89,7 +125,7 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
       frontier.pop()
       inFrontier[cell] = 0
       const choices = rng.shuffle([
-        ...new Set(orthogonalNeighbours(size, cell).map((nb) => regions[nb] as number).filter((r) => r >= 0)),
+        ...new Set(orthogonalNeighbours(size, cell).map((nb) => regions[nb] as number).filter((r) => r >= painted)),
       ])
       for (const region of choices) {
         if (refused.has(cell * size + region)) continue
@@ -109,7 +145,7 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
     if (unassigned === 0) return { ok: true, level: { size, regions }, solution: target, attempts: attempt, checks, solverNodes }
 
     // 3. Assign the rest at random, then repair.
-    fillRegions(size, regions, rng)
+    if (!fillRegions(size, regions, rng, painted)) continue
     let solved = false
     for (let move = 0; move <= maxMoves; move++) {
       const result = check(regions)
@@ -120,7 +156,7 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
       }
       const other = result.solutions.find((s) => s.join() !== target.join())
       if (!other || move === maxMoves) break
-      if (!breakSolution(size, regions, isQueen, other, rng)) break
+      if (!breakSolution(size, regions, fixed, painted, other, rng)) break
     }
     if (solved) return { ok: true, level: { size, regions }, solution: target, attempts: attempt, checks, solverNodes }
   }
@@ -128,16 +164,23 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
 }
 
 /**
- * Breaks the second solution \`other\`: the only way is to move one of its queen cells
- * (not a target queen) into another region. Tries that directly; when every such cell is
+ * Breaks the second solution `other`: the only way is to move one of its queen cells
+ * (not a fixed cell: target queen or painted) into another, unpainted region. Tries that directly; when every such cell is
  * stuck (surrounded by its own region, or a cut point of it), moves instead the nearest
  * movable cell of that region, which brings the border closer for the next round.
  * Old regions always stay connected. Returns false when nothing can move.
  */
-function breakSolution(size: number, regions: number[], isQueen: Uint8Array, other: Solution, rng: Rng): boolean {
-  const candidates = rng.shuffle(solutionCells(other).filter((cell) => !isQueen[cell]))
+function breakSolution(
+  size: number,
+  regions: number[],
+  fixed: Uint8Array,
+  painted: number,
+  other: Solution,
+  rng: Rng,
+): boolean {
+  const candidates = rng.shuffle(solutionCells(other).filter((cell) => !fixed[cell]))
   for (const cell of candidates) {
-    if (tryMove(size, regions, cell, rng)) return true
+    if (tryMove(size, regions, cell, painted, rng)) return true
   }
   for (const start of candidates) {
     const region = regions[start] as number
@@ -154,7 +197,7 @@ function breakSolution(size: number, regions: number[], isQueen: Uint8Array, oth
         }
       }
       for (const cell of rng.shuffle(next)) {
-        if (!isQueen[cell] && tryMove(size, regions, cell, rng)) return true
+        if (!fixed[cell] && tryMove(size, regions, cell, painted, rng)) return true
       }
       layer = next
     }
@@ -162,11 +205,11 @@ function breakSolution(size: number, regions: number[], isQueen: Uint8Array, oth
   return false
 }
 
-/** Moves \`cell\` to a random neighbouring region if its own region stays connected. */
-function tryMove(size: number, regions: number[], cell: number, rng: Rng): boolean {
+/** Moves `cell` to a random neighbouring unpainted region if its own region stays connected. */
+function tryMove(size: number, regions: number[], cell: number, painted: number, rng: Rng): boolean {
   const from = regions[cell] as number
   const targets = rng.shuffle([
-    ...new Set(orthogonalNeighbours(size, cell).map((nb) => regions[nb] as number).filter((r) => r !== from)),
+    ...new Set(orthogonalNeighbours(size, cell).map((nb) => regions[nb] as number).filter((r) => r !== from && r >= painted)),
   ])
   for (const to of targets) {
     regions[cell] = to
