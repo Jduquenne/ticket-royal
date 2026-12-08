@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { randomPatternSolution, validatePattern } from '../engine/pattern'
-import { createRng } from '../engine/prng'
+import { randomPatternSolution, validatePattern } from './pattern'
+import { createRng } from './prng'
 import { MIN_SHAPE_SIZE, SHAPES, digitsTemplate, shapeTemplate } from './templates'
 
 describe('templates', () => {

@@ -1,5 +1,5 @@
-import { orthogonalNeighbours } from '../engine/level'
-import { validatePattern } from '../engine/pattern'
+import { orthogonalNeighbours } from './level'
+import { validatePattern } from './pattern'
 
 /**
  * Ready-made drawings for the editor (D-015), computed for the board size: zones (index per cell,
@@ -15,7 +15,7 @@ export const SHAPES: ShapeName[] = ['heart', 'star', 'egg', 'tree', 'face']
 /** Smallest board where the shape still reads and gives a valid drawing. */
 export const MIN_SHAPE_SIZE: Record<ShapeName, number> = { heart: 8, star: 8, egg: 8, tree: 8, face: 10 }
 
-// Style indexes (see ui/palette.ts).
+// Style indexes (see ui/palette.ts; engine only keeps the indexes).
 const AMBER = 0
 const BLUE = 1
 const PURPLE = 3
