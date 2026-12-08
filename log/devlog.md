@@ -2,6 +2,24 @@
 
 Newest on top.
 
+## 2026-12-08 — Playtest, stars and teaching (D-019)
+
+- Owner asked for a playtest of the campaign as a beginner, a normal and an expert player. Simulated with the logic solver (each profile limited to tiers 1, 1–2, 1–3; a hint when stuck), campaign levels 1–30, old rules (1 life in très difficile, no hint there):
+  - beginner: stuck from level 3 (first medium, 9 hints needed); 18 of 30 levels impossible without guessing;
+  - normal: medium fine, hard 1–2 hints, très difficile 2–5 hints with no hint allowed: 3 of 30 impossible;
+  - expert: only très difficile blocks (1–5 steps of tier 4): 3 of 30 impossible.
+  - Screen review: rules and gestures not explained in the campaign; F/M/D/TD and the disabled hint explained only on mouse hover.
+- Owner accepted every proposal and chose 3 lives everywhere plus stars (all lives, no hint = 3 stars); a currency is an open idea, not built.
+- Engine: `Run` (lives, red crosses, hints, stars lost) inside `Progress` with `stars`, `seenRules`, `seenTips`; `runWrongQueen`, `runHint` (free in palier 1), `starsFor`, `afterWin`, `afterReplayWin`. Old saves are read (level and streak kept, stars unknown).
+- UI: `? Comment jouer` panel (9 points, shown on the first visit), technique card on the first medium, hard and très difficile level, stars in the palier track and on win, `Niveaux réussis` list to replay a level (streak and current level untouched), hint label `offert, −1 ★` in palier 1, the reason for a disabled hint written under the buttons.
+- With the new rules, from the same simulation: palier 1 finishable by everyone (free hints); très difficile levels 10, 20, 30 need 3, 2, 5 hints for the normal profile and 1, 1, 5 for the expert: with 2 paid hints possible, level 30 still needs a guess for both (not re-simulated, computed from the table).
+- Browser check (headless Chrome): first visit shows the rules; level 1 free hint keeps 3 lives, stars 3 → 2, win `★★☆`; old save at level 3 read (2 lives, 1 red cross, levels 1–2 marked ✓), medium card shown then closed; replay of level 1 without hint → 3 stars, streak and level 3 unchanged; level 20 très difficile: 3 lives, a paid hint → 2. No page errors.
+
+### Still open
+- Very hard levels can still need more than 2 hints (level 30): to watch in real play.
+- Stars of levels won before this change are unknown (shown ✓, ☆☆☆ in the list until replayed).
+- Currency idea of the owner: not designed.
+
 ## 2026-12-08 — Campaign hints (D-018)
 
 - Owner was stuck on campaign level 8 (screenshot); the next step needed was a cell that would empty a region, then a group (rows 1, 3, 5 only in 3 regions). Owner asked for a hint button costing a life, that really unblocks.

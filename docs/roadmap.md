@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 7 — campaign mode (D-017) and hints (D-018) done, waiting for the owner to play it.
+Phase 7 — campaign mode (D-017), hints (D-018), stars and teaching (D-019) done, waiting for the owner to play it. A currency for another gameplay is an open idea of the owner.
 
 ## Phases
 

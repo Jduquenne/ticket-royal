@@ -83,6 +83,8 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-6A | Difficulty rating by human-like deductions (D-016) | must |
 | F-6B | Campaign: paliers of 10 levels, lives, red crosses, win streak, progress kept (D-017) | must |
 | F-6D | Campaign hint: next deduction from the player's board, explained, costs a life (never the last) (D-018) | must |
+| F-6E | Campaign stars (3 − wrong queens − hints, min 1), replay of won levels, 3 lives everywhere (D-019) | must |
+| F-6F | Campaign teaching: rules panel, technique cards, free hints in the first palier, visible reason for a disabled hint (D-019) | must |
 | F-6C | Campaign: level number drawn on every 5th level when it can be drawn (D-017) | must |
 
 ### Interface
