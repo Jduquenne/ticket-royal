@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 3 — game interface.
+Phase 4 — import / export.
 
 ## Phases
 
@@ -23,7 +23,7 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Seeded PRNG; attempt limits, not time limits; worker with progress and cancel.
 - **Done when**: tests show every generated level has exactly one solution and the same seed gives the same level; generation times per size are measured.
 
-### Phase 3 — Game interface
+### Phase 3 — Game interface ✅ (owner checks pending: colors by eye, real tablet)
 - Board with thick region borders, gesture D-005, drag-to-cross, conflicts, win, reset, undo/redo, optional timer, queen SVG component.
 - Colorblind mode with patterns, graph coloring above 12 regions, palette preview screen.
 - **Done when**: a generated level can be played to a win with mouse; touch is wired (tested by the owner on a tablet).

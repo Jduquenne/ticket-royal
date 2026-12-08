@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 3: game interface
+
+- Engine: `game.ts` (marks, conflicts, win), `coloring.ts` (unique style per region up to 12, greedy coloring above, tested: no two neighbours alike on 60 generated 13–16 levels).
+- UI: one SVG board (region colors, thin cell lines, thick region borders), gesture D-005 in `useGame` (double tap = one undo step, drag = one undo step), undo/redo/reset, conflicts shown by a dashed red frame **and** a "!" badge (not color alone), win message, optional timer (off by default), colorblind mode with 12 patterns (remembered in localStorage), palette preview screen ("Voir les 12 couleurs"). Queen = `Queen.tsx` only.
+- Checked in headless Chrome (puppeteer, outside the repo): levels 6, 9 and 12 played to "Bravo" by mouse (each confirmed unique by an independent brute force in the script); touch emulation on a tablet viewport: tap, double tap, tap on queen, drag all behave as D-005. 16×16 seed 42 generated in ~0.2 s through the worker. No page errors.
+- **Not verified**: a real tablet (owner); colors and patterns by eye (owner, palette screen).
+
+### Still open
+- Region sizes are uneven: 1-cell regions (a given queen) appear, and at 16×16 one region can be very large. Shapes/difficulty to discuss with the owner.
+- Design left for later, as asked.
+
 ## 2026-12-08 — Phase 2: generator
 
 - First version (grow regions, move cells while a 2nd solution exists) failed often from 10×10 (stuck cells) and took ~8.6 s per 16×16 level once fixed with a "shrink towards the stuck cell" move. A greedy "move the most frequent cell" variant was slower (randomness avoids loops); dropped.
