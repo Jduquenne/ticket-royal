@@ -38,7 +38,7 @@ Exported JSON contains the grid only, never the solution (no leaks). Levels are 
 
 Local only (`npm run dev`) for now.
 
-## D-009 — Solver (2026-12-08, provisional: owner to confirm)
+## D-009 — Solver (2026-12-08, confirmed by the owner)
 
 Measured on 20 random-region levels per size, question "0, 1 or ≥ 2 solutions?" (`npm run bench`):
 
@@ -53,7 +53,7 @@ Measured on 20 random-region levels per size, question "0, 1 or ≥ 2 solutions?
 
 To revisit if the generator measurements (phase 2) show the heavy tail hurts; options then: randomized restarts, or SAT as a fallback when the node cap is hit.
 
-## D-010 — Generator method (2026-12-08, provisional: owner to confirm)
+## D-010 — Generator method (2026-12-08, confirmed by the owner; custom patterns come in phase 5)
 
 The suggested method (grow random regions, then move cells while a second solution exists) was measured first: at 16×16 it took ~8.6 s per level on average and often went round in circles.
 
