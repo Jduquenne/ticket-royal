@@ -28,4 +28,5 @@ Local web app: React + TypeScript (strict) + Vite, no backend. The owner speaks 
 | Style, naming, tests | `docs/conventions.md` |
 | Phases, current focus, definition of done | `docs/roadmap.md` |
 | Validated decisions (D-xxx) | `docs/decisions.md` |
+| How many different levels per size | `docs/level-counts.md` |
 | Session journal | `log/devlog.md` |
