@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 7 — campaign mode (D-017) done, waiting for the owner to play it.
+Phase 7 — campaign mode (D-017) and hints (D-018) done, waiting for the owner to play it.
 
 ## Phases
 

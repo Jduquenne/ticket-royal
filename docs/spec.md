@@ -82,6 +82,7 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-5E | Feasibility line while drawing: Faisable / Difficile / Impossible (D-015) | must |
 | F-6A | Difficulty rating by human-like deductions (D-016) | must |
 | F-6B | Campaign: paliers of 10 levels, lives, red crosses, win streak, progress kept (D-017) | must |
+| F-6D | Campaign hint: next deduction from the player's board, explained, costs a life (never the last) (D-018) | must |
 | F-6C | Campaign: level number drawn on every 5th level when it can be drawn (D-017) | must |
 
 ### Interface

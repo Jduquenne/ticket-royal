@@ -2,6 +2,18 @@
 
 Newest on top.
 
+## 2026-12-08 — Campaign hints (D-018)
+
+- Owner was stuck on campaign level 8 (screenshot); the next step needed was a cell that would empty a region, then a group (rows 1, 3, 5 only in 3 regions). Owner asked for a hint button costing a life, that really unblocks.
+- `logicSolver.ts`: each technique now returns a described `Deduction`, then `applyDeduction`; `nextDeduction` exported. Same ratings and campaign grids as before (diff on 30 campaign levels and 120 ratings with step counts: identical).
+- `hint.ts`: `findHint(level, solution, marks)`: wrong cross first, else the next deduction from the player's board, else (not expected) the queen of the tightest row. Test: levels 6×6 to 14×14 solved by following hints only, no hint ever crosses a solution cell.
+- UI: `💡 Indice (−1 vie)`, disabled at 1 life and while a hint is shown; blue inner frames for the reason, orange dashed circles for the cells to act on, a sentence below the board. A first try with a blue wash over cells mixed with region colors into new-looking colors: replaced by frames.
+- Browser check (headless Chrome): owner's level 8 position replayed: hint 1 = "a queen on the circled cell would empty this region" (the same cell as the manual hint), 3 → 2 lives; after crossing it, hint 2 = "rows 1, 3 and 5 only have room in 3 regions" with 9 cells circled, 2 → 1 life, button then disabled; reload keeps 1 life. No page errors.
+
+### Still open
+- Not tried by the owner; sentences may need rewording after use.
+- Hints are not available in très difficile levels (1 life): by design of "never the last life", to confirm with the owner.
+
 ## 2026-12-08 — Fix: two regions looked like one (muted background)
 
 - Owner report (screenshot, campaign level 5, 9×9 with "5"): two separate regions shared the pale grey with dots, two others the pale cream with stripes; the board read as 7 regions instead of 9.

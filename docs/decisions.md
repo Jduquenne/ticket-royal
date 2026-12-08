@@ -130,3 +130,13 @@ A "Parcours" mode next to free play (free play and the editor stay as they are, 
 - The game knows the solution (from the generator) to detect wrong queens. Level files still never contain it (D-007); online, the check would be on a server.
 - **Every 5th level shows its number** (owner, same day), drawn with the digit template on the smallest board from the level's size up to 16×16 where it fits and queens can be placed (it may exceed the tier's size range). Seeds are capped at 20 for drawn levels (200 otherwise); if none gives the tier, the closest rating is kept. Numbers that cannot be drawn (loops of 0, 6, 8, 9 trapping cells, 4+ digits) give a plain level.
 - Implementation: `engine/campaign.ts` (levels, progress rules); the next level is searched in a worker while the current one is played. Drawing templates moved from `ui` to `engine` for this.
+
+## D-018 — Campaign hints at the cost of a life (2026-12-08)
+
+Owner request: a hint button in the campaign; a hint costs a life and must really unblock the player, not tick a random cell.
+
+- The hint is the **next deduction of the logic solver (D-016) from the player's own board**: the easiest one available (one possible cell left; a unit confined to another; a cell that would empty a unit; a group of 2–4 units; a cell leading to a contradiction). It is shown on the board (cells that explain it framed in blue, cells to act on circled in orange, shapes not color alone) with a sentence explaining why.
+- A cross the player put on a solution cell is pointed out first ("this cross is wrong").
+- Queens on the board are always right in the campaign (wrong ones are refused), so the player's board is a valid start for the solver.
+- Cost: one life, **never the last one** (button disabled at 1 life, so never in très difficile levels). The hint stays shown until the board changes; asking again needs a new life.
+- The logic solver now describes each deduction before applying it; ratings and campaign grids are unchanged (checked on 30 campaign levels and 120 ratings).
