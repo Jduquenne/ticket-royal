@@ -2,6 +2,27 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 6: logic solver and difficulty measurement (D-016)
+
+- Owner asked what makes a level hard and whether easy/medium/hard/very hard levels can be made; go for a logic solver and a measurement first.
+- `src/engine/logicSolver.ts`: solves step by step with the easiest deduction available (tier 1 singles; tier 2 confinement and cells that would empty a unit; tier 3 groups of 2–3 units; tier 4 groups of 4 and one-step hypothesis checked with tiers 1–3). Rating = hardest tier used; stuck = needs guessing. Test: on 48 generated levels (5×5 to 10×10) every solved level gives the true solution.
+- Measurement (`bench/difficulty.bench.test.ts`, 100 generated levels per size, current generator):
+
+| size | easy | medium | hard | expert | needs guessing | rating median / max ms | mean steps |
+|---|---|---|---|---|---|---|---|
+| 6 | 11 | 81 | 6 | 2 | 0 | 0 / 1 | 11 |
+| 8 | 3 | 79 | 15 | 3 | 0 | 0 / 3 | 15 |
+| 10 | 3 | 45 | 47 | 5 | 0 | 0 / 4 | 20 |
+| 12 | 0 | 37 | 53 | 10 | 0 | 1 / 13 | 24 |
+| 14 | 0 | 26 | 54 | 20 | 0 | 1 / 26 | 27 |
+| 16 | 0 | 15 | 48 | 37 | 0 | 2 / 663 | 33 |
+
+- Reading: no generated level needed guessing in 600; difficulty grows with size; "easy" (singles only) almost never happens past 8×8 and never past 10×10, so an easy big level cannot be had by drawing seeds, the generator would have to be steered. Rating is cheap (a few ms), so rating every generated level is affordable.
+
+### Still open
+- Owner to decide how to turn this into levels (tiers per size, combine with size and steps) and whether to steer the generator for easy big levels.
+- Tier thresholds are untested with players.
+
 ## 2026-12-08 — Drawing help in the editor (D-015)
 
 - Owner feedback: pixel art at 16×16 is hard (tried a face). All four helps chosen; plus "Tout effacer" must also delete zones.
