@@ -8,7 +8,8 @@ import { solve } from './solver'
  * { "format": "queens-level", "version": 2, "size": 8, "regions": [[0, 0, 1, ...], ...], "styles": [3, 7] }
  *
  * Version 2 adds the optional "styles": the owner's color+pattern (0..11) for regions 0, 1, …
- * (painted regions, D-012). Version 1 files (no styles) are still read.
+ * (painted regions, D-012), and the optional "background": "muted" (D-015). Version 1 files
+ * (neither) are still read.
  */
 export const FORMAT = 'queens-level'
 export const VERSION = 2
@@ -54,7 +55,7 @@ export function exportLevel(level: Level): { ok: true; text: string } | { ok: fa
   "size": ${level.size},
   "regions": [
 ${rows.join(',\n')}
-  ]${level.styles?.length ? `,\n  "styles": [${level.styles.join(', ')}]` : ''}
+  ]${level.styles?.length ? `,\n  "styles": [${level.styles.join(', ')}]` : ''}${level.background ? `,\n  "background": "${level.background}"` : ''}
 }
 `
   return { ok: true, text }
@@ -86,7 +87,13 @@ export function importLevel(text: string): { ok: true; level: Level } | { ok: fa
   if (styles !== undefined && (!Array.isArray(styles) || !styles.every((s) => typeof s === 'number'))) {
     return { ok: false, error: 'bad-styles' }
   }
-  const level: Level = styles?.length ? { size, regions: regions as number[], styles } : { size, regions: regions as number[] }
+  if (file.background !== undefined && file.background !== 'muted') return { ok: false, error: 'wrong-format' }
+  const level: Level = {
+    size,
+    regions: regions as number[],
+    ...(styles?.length ? { styles } : {}),
+    ...(file.background === 'muted' ? { background: 'muted' as const } : {}),
+  }
   const error = validateLevel(level) ?? stylesError(level) ?? checkUnique(level)
   if (error) return { ok: false, error }
   return { ok: true, level }

@@ -132,3 +132,23 @@ describe('regionStyles with chosen styles', () => {
     })
   })
 })
+
+describe('regionStyles with a muted background', () => {
+  it('gives the other regions muted styles, never alike between neighbours', () => {
+    for (const size of [6, 10, 16]) {
+      for (let seed = 1; seed <= 10; seed++) {
+        const result = generateLevel({ size, seed })
+        if (!result.ok) throw new Error('generation failed')
+        const level = { ...result.level, styles: [1, 3], background: 'muted' as const }
+        const styles = regionStyles(level)
+        expect(styles.slice(0, 2)).toEqual([1, 3])
+        const neighbours = regionNeighbours(level)
+        styles.forEach((s, r) => {
+          if (r < 2) return
+          expect(s, `size ${size} seed ${seed}`).toBeGreaterThanOrEqual(12)
+          for (const nb of neighbours[r]!) expect(styles[nb]).not.toBe(s)
+        })
+      }
+    }
+  })
+})

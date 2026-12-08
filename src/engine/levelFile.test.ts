@@ -32,6 +32,12 @@ describe('level files', () => {
     const v1 = JSON.stringify({ ...JSON.parse(exported.text), version: 1, styles: undefined })
     expect(importLevel(v1)).toEqual({ ok: true, level })
     expect(exportLevel({ ...level, styles: [12] })).toEqual({ ok: false, error: 'bad-styles' })
+    const muted = { ...styled, background: 'muted' as const }
+    const mutedText = exportLevel(muted)
+    if (!mutedText.ok) throw new Error(mutedText.error)
+    expect(mutedText.text).toContain('"background": "muted"')
+    expect(importLevel(mutedText.text)).toEqual({ ok: true, level: muted })
+    expect(importLevel(mutedText.text.replace('"muted"', '"loud"'))).toEqual({ ok: false, error: 'wrong-format' })
     expect(importLevel(exported.text.replace('[5, 11]', '"red"'))).toEqual({ ok: false, error: 'bad-styles' })
   })
 

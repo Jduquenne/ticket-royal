@@ -7,6 +7,8 @@ export interface Level {
    * as indexes into the 12 styles. Other regions are colored automatically.
    */
   readonly styles?: readonly number[]
+  /** 'muted': regions without a chosen style use pale background styles (D-015). */
+  readonly background?: 'muted'
 }
 
 export const MIN_SIZE = 4
