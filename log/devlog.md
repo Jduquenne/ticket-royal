@@ -2,6 +2,15 @@
 
 Newest on top.
 
+## 2026-12-08 — Editor work survives a reload (D-014)
+
+- Owner feedback: every dev-server reload lost the drawing; wanted a direct way to play the created level instead of export/import.
+- `ui/editorStorage.ts` (load with validation and uniqueness re-check, save); the editor saves on every change; screen kept in the URL hash; "Jouer ma grille créée" button on the game screen.
+- Browser check (headless Chrome, real reloads): drawing, zone color and preview survive a reload in the editor; after an edit the preview is gone (also after reload) but the created level stays; on the game screen, after a reload, "Jouer ma grille créée" loads the 10×10 motif level. Button disabled when nothing was created. No page errors.
+
+### Still open
+- A game in progress is not saved across reloads (owner to say if wanted).
+
 ## 2026-12-08 — Editor tries seeds by itself (D-013)
 
 - Owner feedback: the editor is good, but at 16×16 a seed sometimes gives no level and choosing seeds brings nothing. The seed field is gone from the editor; generation tries up to 20 random seeds in a row (progress shows "graine k sur 20"), then asks to retouch the drawing.

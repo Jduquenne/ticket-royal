@@ -87,3 +87,13 @@ For themed grids (a date, an Easter egg…) designed by the owner, who is the on
 ## D-013 — Editor picks the seed (2026-12-08)
 
 The owner sees no value in choosing seeds in the editor and hit "no level found" at 16×16. The editor has no seed field: "Générer autour du dessin" tries random seeds one after the other (up to 20) until one gives a level, with progress and cancel. The seed found is shown for information. "Générer une autre grille" gives another variant. If 20 seeds fail, the message asks to retouch the drawing. The game screen keeps its seed field (D-010).
+
+## D-014 — Editor work survives a reload (2026-12-08)
+
+Asked by the owner: a page reload (including the dev server reloading after a change) lost the drawing, and playing a created level needed an export then an import.
+
+- The editor saves its drawing (size, zones, colors) and the last created level in localStorage (`queens.editor`) on every change, and restores them on load. A damaged save is ignored; the saved level is re-proven unique before use.
+- The generated preview comes back only if the drawing has not changed since; the created level itself stays until the next generation.
+- The screen is kept in the URL hash (`#editeur`, `#couleurs`), so a reload stays on it.
+- The game screen has a "Jouer ma grille créée" button that plays the last created level directly.
+- Not saved: a game in progress (marks, timer).
