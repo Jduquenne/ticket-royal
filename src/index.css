@@ -30,7 +30,8 @@ h1 {
 
 .controls,
 .prefs,
-.actions {
+.actions,
+.files {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GenerateProgress } from '../engine/generator'
 import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
+import { exportLevel, importLevel, type LevelFileError } from '../engine/levelFile'
 import { seedFromText } from '../engine/prng'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board } from './Board'
@@ -34,13 +35,16 @@ export function App() {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
   const [failed, setFailed] = useState(false)
+  const [fileError, setFileError] = useState<LevelFileError | null>(null)
   const job = useRef<GenerationJob | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   const generate = useCallback(async (size: number, seedText: string) => {
     job.current?.cancel()
     const text = seedText.trim() || randomSeedText()
     setSeedText(text)
     setFailed(false)
+    setFileError(null)
     setProgress({ attempt: 1, maxAttempts: 0, checks: 0 })
     const current = startGeneration(size, toSeed(text), setProgress)
     job.current = current
@@ -55,6 +59,33 @@ export function App() {
     }
     setLoaded({ level: result.level, label: t('game.levelInfo', { size, seed: text }), startedAt: performance.now() })
   }, [t])
+
+  const download = (level: Level) => {
+    const exported = exportLevel(level)
+    if (!exported.ok) {
+      setFileError(exported.error)
+      return
+    }
+    const url = URL.createObjectURL(new Blob([exported.text], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `queens-${level.size}x${level.size}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const upload = async (file: File) => {
+    cancel()
+    const imported = importLevel(await file.text())
+    if (!imported.ok) {
+      setFileError(imported.error)
+      return
+    }
+    setFileError(null)
+    setFailed(false)
+    const size = imported.level.size
+    setLoaded({ level: imported.level, label: t('files.imported', { size }), startedAt: performance.now() })
+  }
 
   const cancel = () => {
     job.current?.cancel()
@@ -113,7 +144,31 @@ export function App() {
           {t('controls.failed')}
         </p>
       )}
+      {fileError && (
+        <p className="status error" role="alert">
+          {t(`files.errors.${fileError}`)}
+        </p>
+      )}
       {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} />}
+      <div className="files">
+        <button type="button" disabled={!loaded} onClick={() => loaded && download(loaded.level)}>
+          {t('files.export')}
+        </button>
+        <button type="button" onClick={() => fileInput.current?.click()}>
+          {t('files.import')}
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void upload(file)
+          }}
+        />
+      </div>
       <div className="prefs">
         <label>
           <input type="checkbox" checked={prefs.colorblind} onChange={(e) => setPrefs({ colorblind: e.target.checked })} />
