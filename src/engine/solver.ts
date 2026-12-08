@@ -32,6 +32,9 @@ export interface SolveResult {
  * the row is empty"). Bitsets make it cheap.
  *
  * Search: branch on the open unit with the fewest candidates.
+ *
+ * A negative region id marks an unassigned cell (used while the generator builds a level):
+ * it can never hold a queen.
  */
 export function solve(level: Level, options: SolveOptions = {}): SolveResult {
   const limit = options.limit ?? 2
@@ -50,10 +53,10 @@ export function solve(level: Level, options: SolveOptions = {}): SolveResult {
     const region = level.regions[cell] as number
     unitOf[cell * 3] = row
     unitOf[cell * 3 + 1] = n + col
-    unitOf[cell * 3 + 2] = 2 * n + region
+    unitOf[cell * 3 + 2] = region >= 0 ? 2 * n + region : -1
     unitCellsList[row]!.push(cell)
     unitCellsList[n + col]!.push(cell)
-    unitCellsList[2 * n + region]!.push(cell)
+    if (region >= 0) unitCellsList[2 * n + region]!.push(cell)
   }
   const unitCells = unitCellsList.map((cells) => Int32Array.from(cells))
   // Bitsets: attacks[cell] = cells attacked by a queen on `cell` (itself included);
@@ -64,6 +67,7 @@ export function solve(level: Level, options: SolveOptions = {}): SolveResult {
   }
   for (let cell = 0; cell < cellCount; cell++) {
     const base = cell * words
+    if ((unitOf[cell * 3 + 2] as number) < 0) continue // unassigned cells never hold a queen
     for (let k = 0; k < 3; k++) {
       for (const other of unitCells[unitOf[cell * 3 + k] as number] as Int32Array) setBit(attacks, base, other)
     }
@@ -77,11 +81,14 @@ export function solve(level: Level, options: SolveOptions = {}): SolveResult {
   }
 
   // Dynamic state.
-  const available = new Uint8Array(cellCount).fill(1)
+  const available = new Uint8Array(cellCount)
+  for (let cell = 0; cell < cellCount; cell++) available[cell] = (level.regions[cell] as number) >= 0 ? 1 : 0
   const availBits = new Uint32Array(words)
-  for (let cell = 0; cell < cellCount; cell++) setBit(availBits, 0, cell)
+  for (let cell = 0; cell < cellCount; cell++) if (available[cell]) setBit(availBits, 0, cell)
   const count = new Int32Array(unitCount)
-  for (let u = 0; u < unitCount; u++) count[u] = (unitCells[u] as Int32Array).length
+  for (let u = 0; u < unitCount; u++) {
+    for (const cell of unitCells[u] as Int32Array) if (available[cell]) count[u]!++
+  }
   const done = new Uint8Array(unitCount)
   const trail = new Int32Array(cellCount) // removed cells, undone on backtrack
   let trailTop = 0
@@ -151,8 +158,80 @@ export function solve(level: Level, options: SolveOptions = {}): SolveResult {
         }
         changed = true
       }
+      if (!changed && usePigeonhole) {
+        const result = confine()
+        if (result < 0) return false
+        changed = result > 0
+      }
     }
     return true
+  }
+
+  // Pigeonhole rule, for each pair of unit kinds (rows, columns, regions): if k open units of
+  // kind S have all their candidates inside the same k units of kind T, those k queens fill
+  // the k T-units, so every other candidate of those T-units goes. More than k: contradiction.
+  // Groups are seeded from single units and overlapping pairs, which catches the common cases cheaply.
+  // Masks hold one bit per unit, so this needs size <= 31.
+  const usePigeonhole = n <= 31
+  // Groups of up to 4 units: larger caps cost more per node without fewer nodes (measured, D-010).
+  const MAX_GROUP = 4
+  const kindMasks = new Int32Array(9 * n)
+  const confine = (): number => {
+    kindMasks.fill(0)
+    for (let cell = 0; cell < cellCount; cell++) {
+      if (!available[cell]) continue
+      for (let s = 0; s < 3; s++) {
+        const si = (unitOf[cell * 3 + s] as number) - s * n
+        for (let t = 0; t < 3; t++) {
+          if (t === s) continue
+          kindMasks[(s * 3 + t) * n + si]! |= 1 << ((unitOf[cell * 3 + t] as number) - t * n)
+        }
+      }
+    }
+    let changed = 0
+    for (let s = 0; s < 3; s++) {
+      for (let t = 0; t < 3; t++) {
+        if (t === s) continue
+        const base = (s * 3 + t) * n
+        for (let i = 0; i < n; i++) {
+          if (done[s * n + i]) continue
+          for (let j = i; j < n; j++) {
+            if (done[s * n + j]) continue
+            const mi = kindMasks[base + i] as number
+            const mj = kindMasks[base + j] as number
+            if (i !== j && (mi & mj) === 0) continue
+            const m = mi | mj
+            const slots = popcount(m)
+            if (slots > MAX_GROUP) continue
+            let group = 0
+            let size = 0
+            for (let k = 0; k < n; k++) {
+              if (done[s * n + k]) continue
+              if (((kindMasks[base + k] as number) & ~m) === 0) {
+                group |= 1 << k
+                size++
+              }
+            }
+            if (size > slots) return -1
+            if (size < slots) continue
+            let bits = m
+            while (bits !== 0) {
+              const low = bits & -bits
+              bits ^= low
+              const cells = unitCells[t * n + (31 - Math.clz32(low))] as Int32Array
+              for (let c = 0; c < cells.length; c++) {
+                const cell = cells[c] as number
+                if (!available[cell]) continue
+                if (group & (1 << ((unitOf[cell * 3 + s] as number) - s * n))) continue
+                remove(cell)
+                changed = 1
+              }
+            }
+          }
+        }
+      }
+    }
+    return changed
   }
 
   const search = (placed: number): boolean => {
@@ -222,4 +301,10 @@ export function solve(level: Level, options: SolveOptions = {}): SolveResult {
 export function uniqueSolution(level: Level): Solution | null {
   const result = solve(level, { limit: 2 })
   return result.solutions.length === 1 ? (result.solutions[0] as Solution) : null
+}
+
+function popcount(x: number): number {
+  let v = x - ((x >>> 1) & 0x55555555)
+  v = (v & 0x33333333) + ((v >>> 2) & 0x33333333)
+  return (Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24)
 }

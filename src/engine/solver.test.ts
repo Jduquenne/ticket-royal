@@ -75,6 +75,19 @@ describe('solve', () => {
     expect(solve(level, { limit: 1000, maxNodes: 3 }).complete).toBe(false)
   })
 
+  it('never places a queen on an unassigned cell (region -1)', () => {
+    const level = randomLevel(6, 99)
+    const all = solve(level, { limit: 1_000_000 }).solutions
+    expect(all.length).toBeGreaterThan(0)
+    const first = all[0] as Solution
+    // Unassign one queen cell of the first solution: that solution must disappear.
+    const regions = [...level.regions]
+    regions[solutionCells(first)[0] as number] = -1
+    const rest = solve({ size: 6, regions }, { limit: 1_000_000 }).solutions
+    expect(rest.map(key)).not.toContain(key(first))
+    for (const s of rest) expect(all.map(key)).toContain(key(s))
+  })
+
   it('agrees with brute force on a hand-made level', () => {
     // Solution rows→cols: [1, 3, 0, 2]. Each queen sits in its own region shaped so no other placement works.
     const level: Level = {
