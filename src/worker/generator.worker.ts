@@ -10,11 +10,12 @@ const scope = self as unknown as {
 const PROGRESS_EVERY = 20 // checks between progress messages
 
 scope.onmessage = (event) => {
-  const { size, seed, pattern } = event.data
+  const { size, seed, pattern, maxAttempts } = event.data
   const result = generateLevel({
     size,
     seed,
     pattern,
+    maxAttempts,
     onProgress: (progress) => {
       if (progress.checks % PROGRESS_EVERY === 0) scope.postMessage({ type: 'progress', progress })
     },

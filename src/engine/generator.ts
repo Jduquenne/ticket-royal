@@ -31,7 +31,14 @@ export interface GenerateProgress {
 
 export type GenerateResult =
   | { ok: true; level: Level; solution: Solution; attempts: number; checks: number; solverNodes: number }
-  | { ok: false; reason: 'attempts-exhausted'; attempts: number; checks: number; solverNodes: number }
+  | {
+      ok: false
+      /** no-queen-placement: the drawing leaves no way to put one queen per row, column and painted zone. */
+      reason: 'attempts-exhausted' | 'no-queen-placement'
+      attempts: number
+      checks: number
+      solverNodes: number
+    }
 
 /**
  * Builds a level with exactly one solution.
@@ -90,7 +97,11 @@ export function generateLevel(options: GenerateOptions): GenerateResult {
       // A start with a second solution cannot be fixed by growing: draw again (cheap).
       for (let draw = 0; draw < MAX_TARGET_DRAWS && !target; draw++) {
         const candidate = randomPatternSolution(pattern, rng)
-        if (!candidate) break
+        if (!candidate) {
+          // Found none at all on the first try: the drawing itself rules them out, stop here.
+          if (attempt === 1 && draw === 0) return { ok: false, reason: 'no-queen-placement', attempts: 1, checks, solverNodes }
+          break
+        }
         regions = start(candidate)
         const result = check(regions)
         if (result.complete && result.solutions.length === 1) target = candidate

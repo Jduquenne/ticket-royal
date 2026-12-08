@@ -14,6 +14,7 @@ export function startGeneration(
   seed: number,
   onProgress?: (p: GenerateProgress) => void,
   pattern?: Pattern,
+  maxAttempts?: number,
 ): GenerationJob {
   const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })
   let settle: (value: GenerateResult | null) => void = () => {}
@@ -33,7 +34,7 @@ export function startGeneration(
       reject(new Error(event.message))
     }
   })
-  const request: GenerateRequest = { type: 'generate', size, seed, pattern }
+  const request: GenerateRequest = { type: 'generate', size, seed, pattern, maxAttempts }
   worker.postMessage(request)
   return {
     result,

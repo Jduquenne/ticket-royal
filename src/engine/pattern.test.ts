@@ -95,3 +95,12 @@ describe('generateLevel with a pattern', () => {
     expect(result.ok && result.level.regions).toEqual(level.level.regions)
   })
 })
+
+describe('generateLevel on an impossible drawing', () => {
+  it('stops at once when no queen placement exists', () => {
+    // Two one-cell zones in the same row: their queens would share it.
+    const pattern = draw(['0.1...', '......', '......', '......', '......', '......'])
+    const result = generateLevel({ size: 6, seed: 1, pattern })
+    expect(result).toMatchObject({ ok: false, reason: 'no-queen-placement', attempts: 1 })
+  })
+})

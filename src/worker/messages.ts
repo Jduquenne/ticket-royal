@@ -6,6 +6,7 @@ export interface GenerateRequest {
   size: number
   seed: number
   pattern?: Pattern
+  maxAttempts?: number
 }
 
 export type GenerateResponse =
