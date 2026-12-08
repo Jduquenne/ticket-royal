@@ -22,6 +22,8 @@ Mechanics of the star-puzzle genre are free to use; the name, world, art and cha
 
 **Owner**: the piece icon. Options: one generic ride icon (simplest); the icon changes per world (carousel in world 1, coaster car in world 3…); one icon per plot color (richer, more art).
 
+**Tried (D-022)**: an entrance pavilion with a pyramid roof in its plot's color, on an isometric board offered as an option next to the flat board.
+
 ## 3. The meta: building the park
 
 The genre's strongest loop: stars earned in levels are spent to build something the player cares about.

@@ -167,3 +167,15 @@ Owner: stars need a goal. Options shown (gate, medals, stars as currency); owner
 ## D-021 — Amusement park theme (2026-12-08)
 
 The owner wants the game to be their own, not a themeless copy of Queens: the theme is **an amusement park** (their passion; the "rollercoaster theme" idea F-32 from phase 0). After an analysis of star-progression puzzle games, the proposal is in `docs/game-design.md`: themed pieces, a park-building meta paid with tickets earned from stars, one new rule per zone of the park, healthy pacing without energy. Every detail there is still for the owner to decide.
+
+## D-022 — Isometric board as an option (2026-12-08)
+
+The owner wanted to see the park theme in the style of isometric park management games (pixel art, buildings on tiles), without copying any existing game's art. Three views were tried on the owner's phone (Xiaomi Mi 9T, about 393 CSS px wide):
+
+- **Isometric**: ground drawn as the flat grid under one isometric matrix (colorblind patterns stay centred), each queen an entrance pavilion in volume (walls below one tile height, roof apex inside the cell behind, so only neighbour cells are covered: a neighbour of a queen never holds one), touching a pavilion targets its own cell. In portrait a diamond has a quarter of a flat cell's area (44 × 22 px at 8×8, 22 × 11 px at 16×16): wrong cells were easy to hit. In landscape with a fullscreen button (status, address and navigation bars hidden, landscape locked) the owner found it playable.
+- **3/4 view** (square cells, pixel-art pavilion seen from the front): as precise as the flat board, but little volume. **Dropped.**
+
+Decision:
+- The isometric board stays as an **option**, next to the flat board, because it will not please every player. For now a "Vue" select in the free play preferences, marked "(essai)"; it moves to the settings menu in the art direction and UI/UX phase.
+- On a phone held in landscape, the isometric board takes the whole height; a floating button switches to fullscreen and locks landscape.
+- The flat board stays the default.

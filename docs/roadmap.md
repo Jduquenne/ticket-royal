@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 7 — campaign mode (D-017), hints (D-018), stars and teaching (D-019) done, waiting for the owner to play it. A currency for another gameplay is an open idea of the owner.
+Phase 7 — campaign mode (D-017), hints (D-018), stars and teaching (D-019), palier gate and medals (D-020) done. Theme chosen: amusement park (D-021, proposal in `docs/game-design.md`); isometric board kept as an option (D-022). Next: the owner decides the game design points, then the art direction and UI/UX phase (settings menu with the view option, phone layout, park look).
 
 ## Phases
 
@@ -46,4 +46,5 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - **Done when**: progress rules tested, a level played to a win and a loss in the browser, search times measured.
 
 ### Later
-- Generate by difficulty; batch export; rollercoaster theme; 32×32 and 64×64 with zoom and pan.
+- Generate by difficulty; batch export; 32×32 and 64×64 with zoom and pan.
+- Art direction and UI/UX: settings menu (board view, colorblind, timer, auto crosses), phone layout (the board is small, the controls take most of the screen), park look; installable app (PWA, needs hosting with https) for a real fullscreen.

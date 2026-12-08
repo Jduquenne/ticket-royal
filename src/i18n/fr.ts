@@ -6,6 +6,10 @@ export const fr = {
   board: {
     label: 'Grille de {{size}} × {{size}}',
   },
+  fullscreen: {
+    enter: 'Plein écran',
+    exit: 'Quitter le plein écran',
+  },
   controls: {
     size: 'Taille',
     seed: 'Graine',
@@ -20,6 +24,8 @@ export const fr = {
     colorblind: 'Mode daltonien',
     timer: 'Chrono',
     autoCross: 'Croix automatiques autour des reines',
+    view: 'Vue',
+    views: { flat: 'À plat', iso: 'Isométrique (essai)' },
     palette: 'Voir les couleurs',
   },
   game: {

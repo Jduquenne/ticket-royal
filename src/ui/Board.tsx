@@ -4,6 +4,8 @@ import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
 import { Cross } from './Cross'
+import { FullscreenButton } from './FullscreenButton'
+import { IsoBoard } from './IsoBoard'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
@@ -21,13 +23,28 @@ interface BoardProps {
   blocked?: ReadonlySet<number>
   /** Hint (D-018): cells that explain it (blue) and cells to act on (circled). */
   hint?: { focus: readonly number[]; targets: readonly number[] }
+  /** Flat grid with crowns, or isometric park board (D-022). */
+  view?: BoardView
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
 
+export type BoardView = 'flat' | 'iso'
+
+/** The grid, flat or isometric (experiment). */
+export function Board(props: BoardProps) {
+  if (props.view !== 'iso') return <FlatBoard {...props} />
+  return (
+    <>
+      <IsoBoard {...props} />
+      <FullscreenButton />
+    </>
+  )
+}
+
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-export function Board({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
+function FlatBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -68,11 +85,11 @@ export function Board({ level, marks, conflicts, dead, colorblind, disabled, blo
   }, [size, extent])
 
   const cellAt = (event: PointerEvent<SVGSVGElement>): number => {
-    const svg = svgRef.current
-    if (!svg) return -1
-    const box = svg.getBoundingClientRect()
-    const col = Math.floor(((event.clientX - box.left) / box.width) * size)
-    const row = Math.floor(((event.clientY - box.top) / box.height) * size)
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return -1
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    const col = Math.floor(p.x / CELL)
+    const row = Math.floor(p.y / CELL)
     if (row < 0 || row >= size || col < 0 || col >= size) return -1
     return row * size + col
   }

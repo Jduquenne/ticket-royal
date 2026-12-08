@@ -1,18 +1,24 @@
 import { useCallback, useState } from 'react'
+import type { BoardView } from './Board'
 
 export interface Prefs {
   colorblind: boolean
   timer: boolean
   autoCross: boolean
+  /** Experiment (D-021): how the board is drawn. */
+  view: BoardView
 }
 
 const KEY = 'queens.prefs'
-const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false }
+const DEFAULTS: Prefs = { colorblind: false, timer: false, autoCross: false, view: 'flat' }
 
 function load(): Prefs {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) } : DEFAULTS
+    if (!raw) return DEFAULTS
+    const prefs = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) }
+    // A view that no longer exists (the 3/4 experiment) falls back to the flat board.
+    return prefs.view === 'iso' ? prefs : { ...prefs, view: 'flat' }
   } catch {
     return DEFAULTS
   }

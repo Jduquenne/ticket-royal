@@ -4,7 +4,7 @@ import type { GenerateProgress } from '../engine/generator'
 import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
 import { importLevel, type LevelFileError } from '../engine/levelFile'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
-import { Board } from './Board'
+import { Board, type BoardView } from './Board'
 import { Campaign } from './Campaign'
 import { downloadLevel } from './download'
 import { Editor } from './Editor'
@@ -15,6 +15,7 @@ import { Timer } from './Timer'
 import { useGame } from './useGame'
 import { usePrefs } from './usePrefs'
 
+const VIEWS: readonly BoardView[] = ['flat', 'iso']
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
 
 interface Loaded {
@@ -172,7 +173,7 @@ export function App() {
           {t(`files.errors.${fileError}`)}
         </p>
       )}
-      {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} />}
+      {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} view={prefs.view} />}
       <div className="files">
         <button
           type="button"
@@ -212,6 +213,16 @@ export function App() {
           <input type="checkbox" checked={prefs.autoCross} onChange={(e) => setPrefs({ autoCross: e.target.checked })} />
           {t('controls.autoCross')}
         </label>
+        <label>
+          {t('controls.view')}
+          <select value={prefs.view} onChange={(e) => setPrefs({ view: e.target.value as BoardView })}>
+            {VIEWS.map((v) => (
+              <option key={v} value={v}>
+                {t(`controls.views.${v}`)}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="button" onClick={() => setView('palette')}>
           {t('controls.palette')}
         </button>
@@ -228,9 +239,10 @@ interface GameProps {
   colorblind: boolean
   showTimer: boolean
   autoCross: boolean
+  view: BoardView
 }
 
-function Game({ loaded, colorblind, showTimer, autoCross }: GameProps) {
+function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
   const { t } = useTranslation()
   const game = useGame(loaded.level, autoCross)
 
@@ -251,6 +263,7 @@ function Game({ loaded, colorblind, showTimer, autoCross }: GameProps) {
         conflicts={game.conflicts}
         dead={game.dead}
         colorblind={colorblind}
+        view={view}
         disabled={game.won}
         onPress={game.press}
         onDragOver={game.dragOver}

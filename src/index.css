@@ -290,3 +290,41 @@ h1 {
 .locked h2 {
   margin: 0 0 0.5rem;
 }
+
+/* Experiment (D-021): the isometric board is twice as wide as tall. */
+.board.iso-board {
+  width: min(100%, 920px);
+}
+
+/* Experiment (D-021): fullscreen button, floating so it stays reachable over the board. */
+.fullscreen-toggle {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 10;
+  opacity: 0.9;
+}
+
+/*
+ * Experiment (D-021): on a phone held in landscape, the isometric board takes the whole screen
+ * height and comes first; title, options and buttons move below it (scroll to reach them).
+ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .app:has(.iso-board) {
+    max-width: none;
+    padding: 0 0.5rem 1rem;
+  }
+  .app:has(.iso-board) > .game {
+    order: -1;
+  }
+  .game:has(.iso-board) > .iso-board {
+    order: -1;
+    align-self: center;
+  }
+  .board.iso-board {
+    width: auto;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
