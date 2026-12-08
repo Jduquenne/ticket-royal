@@ -1,0 +1,71 @@
+# Specification
+
+## Game rules
+
+An N×N grid is split into N connected regions. The player places N queens:
+
+- exactly one per row, one per column and one per region;
+- two queens never touch, not even diagonally.
+
+A level is valid only if it has **exactly one** solution, proven by the solver.
+
+## Features
+
+Priority: **must** (needed for a playable tool), **should** (planned soon), **later** (not scheduled).
+
+### Engine
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-01 | Solver that finds a solution and proves uniqueness (stops at 2 solutions) | must |
+| F-02 | Generator for sizes 4×4 to 16×16 (32 and 64 deferred, see D-004) | must |
+| F-03 | Seed: the same size + seed reproduces the same level | must |
+| F-04 | Varied region shapes | must |
+| F-05 | Generation runs in a Web Worker, with progress and cancel | must |
+| F-06 | Generation limits count attempts, never wall-clock time (keeps seeds reproducible) | must |
+| F-07 | Solver benchmark: bitmask backtracking + propagation vs a JS SAT solver | must |
+| F-08 | Locked painted regions (heart, spiral, letter...): the generator completes the rest or says clearly it failed | should |
+| F-09 | Logic solver: levels solvable without guessing, difficulty rating | later |
+| F-10 | Batch export | later |
+| F-11 | Sizes 32×32 and 64×64 | later |
+
+### Game
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-20 | Tap/click: empty → cross; second tap within ~250 ms → queen; tap on cross or queen → empty (D-005) | must |
+| F-21 | Drag from an empty cell crosses every empty cell the pointer passes over | must |
+| F-22 | Mouse and touch; plays well on a tablet | must |
+| F-23 | Conflicts highlighted (row, column, region, touching queens) | must |
+| F-24 | Win detected | must |
+| F-25 | Reset the board | must |
+| F-26 | Undo / redo | must |
+| F-27 | Thick borders between regions | must |
+| F-28 | Queen drawn by a single swappable SVG component | must |
+| F-29 | Timer, off by default, the player turns it on (D-006) | should |
+| F-30 | No automatic crosses (D-006) | must |
+| F-31 | Zoom and pan for large grids | later |
+| F-32 | Rollercoaster theme | later |
+
+### Colorblind mode
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-40 | Toggle in one click, choice remembered (localStorage) | must |
+| F-41 | Each color also has its own pattern; no pattern looks like the cross or the queen | must |
+| F-42 | Palette varies lightness, not only hue | must |
+| F-43 | Up to 12 regions: unique color+pattern pairs; above 12, pairs are reused but never on two neighbouring regions (graph coloring) | must |
+| F-44 | Preview screen showing the 12 pairs side by side, for the owner's visual check | must |
+
+### Import / export
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-50 | Export a level as JSON: grid only, no solution (D-007) | must |
+| F-51 | Import JSON: format checked, uniqueness re-proven before play | must |
+
+### Interface
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-60 | French UI, every string through i18next (D-003) | must |
