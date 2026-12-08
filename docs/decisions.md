@@ -106,3 +106,14 @@ The owner found pixel art at 16×16 hard (tried a face). Constraints explained: 
 - **Tools**: brush, paint bucket (fill), rectangle, left-right mirror (the mirror paints the same zone). "Tout effacer" resets the cells and the zones (owner request).
 - **Templates**, computed for the board size and checked to allow a queen placement at every size: digits (typed text, as large as fits), heart, star, egg (3 bands), tree, face (from 10×10; head as an outline, eyes two rows tall).
 - **"Faisable ?"**: 0.7 s after the drawing rests, one trial generation (seed 1, 15 attempts) in a worker, cancelled when the drawing changes: "Faisable", "Difficile" or "Impossible" (no queen placement at all; generation also stops at once in that case).
+
+## D-016 — Difficulty from human-like deductions (2026-12-08)
+
+Owner go for a logic solver and a measurement first. Difficulty of a level = the hardest deduction a player needs, solving step by step without guessing:
+
+1. **Facile**: a row, column or region with one possible cell gets the queen; a queen rules out its row, column, region and touching cells.
+2. **Moyen**: a unit whose possible cells all lie in one unit of another kind (a region inside one row, a row inside one region…) clears the rest of that unit; a cell whose queen would leave some unit with no possible cell is ruled out.
+3. **Difficile**: 2 or 3 units of one kind whose possible cells lie within 2 or 3 units of another kind clear the rest of those.
+4. **Très difficile**: groups of 4, or one step of hypothesis: a cell whose queen leads, by tiers 1–3, to a unit with no possible cell is ruled out.
+
+A level that these do not solve needs guessing: no rating ("hors niveau"). Size and number of steps also matter; how to combine them is decided after the measurement.

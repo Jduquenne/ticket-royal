@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Nothing started. Next candidates for the owner to pick: region sizes (1-cell regions), owner checks (palette, real tablet, lighter automatic crosses), the later list.
+Phase 6 — difficulty: logic solver and measurement (owner go 2026-12-08). Generating by difficulty waits for the measurement and the owner.
 
 ## Phases
 
@@ -36,5 +36,10 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Paint and lock regions; the generator completes the rest or reports failure.
 - **Done when**: a drawn "16" can be generated, played and exported with its colors; success rates for sample drawings are measured.
 
+### Phase 6 — Difficulty (D-016)
+- Human-like logic solver: techniques in four tiers, rating = hardest tier needed; no-guess check.
+- Measure the tier distribution and rating time per size.
+- **Done when**: the solver is tested against the search solver, and the distribution table is in the devlog. Generating by difficulty is a later step, after the owner sees the numbers.
+
 ### Later
-- Logic solver, difficulty, no-guess levels; batch export; rollercoaster theme; 32×32 and 64×64 with zoom and pan.
+- Generate by difficulty; batch export; rollercoaster theme; 32×32 and 64×64 with zoom and pan.
