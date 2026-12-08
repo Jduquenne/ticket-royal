@@ -28,8 +28,17 @@ const SLIDE_PALIERS = 10
 const MAX_SEEDS = 200
 /** Same with the number drawn: a drawing leaves fewer grids of the wanted tier, so give up sooner. */
 const MAX_DRAWN_SEEDS = 20
+/** Drawn très difficile levels: grids with few tier-4 deductions are rarer (about 1 in 12 seeds for "30"). */
+const MAX_DRAWN_EXPERT_SEEDS = 60
+/** A drawing that gives no grid at all in this many seeds is dropped for a plain level. */
+const DRAWN_GIVE_UP = 10
 /** Generator attempts per seed when the level number is drawn (a failing seed is skipped quickly). */
 const DRAWN_ATTEMPTS = 15
+/**
+ * Très difficile levels: at most this many tier-4 deductions (thinking moves ahead). Playtest
+ * (D-019): level 30 needed 5 and forced every player to guess; the others needed 1.
+ */
+const MAX_EXPERT_STEPS = 2
 
 export interface CampaignStep {
   /** Level number, from 1. */
@@ -101,8 +110,9 @@ export function drawingFor(number: number): { size: number; template: Template }
 
 /**
  * Finds the grid of level `number`: seeds in a fixed order until the rating matches the tier;
- * after MAX_SEEDS (MAX_DRAWN_SEEDS with a drawing), the closest rating found. A drawing that gives
- * no grid at all falls back to a plain level.
+ * after MAX_SEEDS (fewer with a drawing), the closest rating found, a très difficile grid with too
+ * many tier-4 deductions counting as one tier off. A drawing that gives no grid at all (or none in
+ * its first DRAWN_GIVE_UP seeds) falls back to a plain level.
  */
 export function campaignLevel(number: number): CampaignLevel {
   const step = campaignStep(number)
@@ -112,10 +122,13 @@ export function campaignLevel(number: number): CampaignLevel {
 
   for (const draw of tries) {
     const size = draw ? draw.size : step.size
-    const maxSeeds = draw ? MAX_DRAWN_SEEDS : MAX_SEEDS
+    const maxSeeds = !draw ? MAX_SEEDS : step.tier === 'expert' ? MAX_DRAWN_EXPERT_SEEDS : MAX_DRAWN_SEEDS
+    let generated = 0
     const shown: CampaignStep = { ...step, size, text: draw ? step.text : null }
     let best: Omit<CampaignLevel, 'step' | 'tries'> | null = null
+    let bestGap = Infinity
     for (let tried = 1; tried <= maxSeeds; tried++) {
+      if (draw && tried > DRAWN_GIVE_UP && generated === 0) break
       const seed = (firstSeed(number) + tried - 1) >>> 0
       const result = generateLevel(
         draw ? { size, seed, pattern: { size, cells: draw.template.cells }, maxAttempts: DRAWN_ATTEMPTS } : { size, seed },
@@ -124,13 +137,19 @@ export function campaignLevel(number: number): CampaignLevel {
         if (result.reason === 'no-queen-placement') break
         continue
       }
-      const rating = solveLogically(result.level).tier
+      generated++
+      const logic = solveLogically(result.level)
+      const rating = logic.tier
       if (rating === null) continue
       const level: Level = draw ? { ...result.level, styles: draw.template.zoneStyles, background: 'muted' } : result.level
       const found = { level, solution: result.solution, tier: rating, seed }
-      if (rating === step.tier) return { step: shown, tries: tried, ...found }
-      const gap = Math.abs(TIERS.indexOf(rating) - want)
-      if (!best || gap < Math.abs(TIERS.indexOf(best.tier) - want)) best = found
+      const tooHard = logic.steps.expert > MAX_EXPERT_STEPS
+      if (rating === step.tier && !tooHard) return { step: shown, tries: tried, ...found }
+      const gap = Math.abs(TIERS.indexOf(rating) - want) + (tooHard ? 1 : 0)
+      if (!best || gap < bestGap) {
+        best = found
+        bestGap = gap
+      }
     }
     if (best) return { step: shown, tries: maxSeeds, ...best }
   }
