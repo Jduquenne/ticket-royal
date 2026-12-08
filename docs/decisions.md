@@ -141,3 +141,15 @@ Owner request: a hint button in the campaign; a hint costs a life and must reall
 - Cost: one life, **never the last one** (button disabled at 1 life, so never in très difficile levels). The hint stays shown until the board changes; asking again needs a new life.
 - **Owner's tests only**: with the dev server (`npm run dev`) hints are free and available at 1 life, button "Indice (gratuit en test)". A build always charges a life (`import.meta.env.DEV` is false there; checked that the build only uses the paid label).
 - The logic solver now describes each deduction before applying it; ratings and campaign grids are unchanged (checked on 30 campaign levels and 120 ratings).
+
+## D-019 — Stars, 3 lives everywhere, rules and teaching (2026-12-08)
+
+After a simulated playtest (three player profiles on levels 1–30: a beginner is stuck from the first medium level; even an expert must guess in très difficile with 1 life and no hint), the owner accepted all proposals and chose:
+
+- **3 lives on every level**, très difficile included (replaces "1 life" of D-017). Hints still cost a life and never the last one.
+- **Stars per level**: 3 minus one per wrong queen and one per hint, at least 1 for a win. All lives and no hint = 3 stars. The best stars of each level are kept; a level already won can be **replayed** to improve them; a replay does not change the streak or the current level.
+- A currency for another gameplay is considered by the owner but not decided: nothing built; stars are kept per level so they can feed it later.
+- **"Comment jouer"** panel: rules, gestures, F/M/D/TD, lives, hints, stars; shown on the first visit of the campaign, then with a "?" button.
+- **First palier = learning**: hints are free there (no life lost) but still cost a star.
+- **Technique cards**: the first time a player meets a medium, hard and très difficile level, a short card explains the new kind of reasoning.
+- Why the hint button is disabled is written on screen (not only on mouse hover).
