@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { generateLevel } from '../src/engine/generator'
 import { validatePattern, type Pattern } from '../src/engine/pattern'
+import { SHAPES, shapeTemplate } from '../src/ui/templates'
 import { digitsPattern, eggPattern } from './patternShapes'
 
 // Run with `npm run bench`. Pattern generation (D-012): success rate and time per drawing over
@@ -18,6 +19,11 @@ CASES.push([`"16" ×2 16×16`, digitsPattern(16, '16', 2)])
 for (const size of [8, 12, 16]) {
   CASES.push([`egg ${size}×${size}`, eggPattern(size, 1)])
   CASES.push([`egg 3 bands ${size}×${size}`, eggPattern(size, 3)])
+}
+
+// The editor templates (D-015).
+for (const size of [10, 12, 16]) {
+  for (const shape of SHAPES) CASES.push([`template ${shape} ${size}×${size}`, { size, cells: shapeTemplate(size, shape)!.cells }])
 }
 
 describe('pattern generator benchmark', () => {
