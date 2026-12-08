@@ -8,6 +8,7 @@ import { validatePattern, type Pattern } from '../engine/pattern'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board, CELL } from './Board'
 import { downloadLevel } from './download'
+import { createdMatchesDrawing, emptyDraft, loadDraft, saveDraft } from './editorStorage'
 import { REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { randomSeedText, toSeed } from './seed'
@@ -33,23 +34,30 @@ interface Generated {
 
 /**
  * Pattern editor (D-012): paint regions with a brush, pick their color+pattern, generate a level
- * around the drawing (seeds are tried automatically, D-013), play it or export it. Zones are numbered in creation order; empty zones are
- * dropped and the rest renumbered when generating.
+ * around the drawing (seeds are tried automatically, D-013), play it or export it. Zones are
+ * numbered in creation order; empty zones are dropped and the rest renumbered when generating.
+ * The drawing and the last created level are saved on every change (D-014).
  */
 export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const { t } = useTranslation()
-  const [size, setSize] = useState(10)
-  const [cells, setCells] = useState<number[]>(() => new Array<number>(100).fill(-1))
-  const [zoneStyles, setZoneStyles] = useState<number[]>([0])
+  const [draft] = useState(() => loadDraft() ?? emptyDraft())
+  const [size, setSize] = useState(draft.size)
+  const [cells, setCells] = useState<number[]>(draft.cells)
+  const [zoneStyles, setZoneStyles] = useState<number[]>(draft.zoneStyles)
   const [brush, setBrush] = useState(0)
   const [seedTry, setSeedTry] = useState(0)
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
-  const [generated, setGenerated] = useState<Generated | null>(null)
+  /** Preview of the level generated from the current drawing (cleared when the drawing changes). */
+  const [generated, setGenerated] = useState<Generated | null>(() => (createdMatchesDrawing(draft) ? draft.created : null))
+  /** Last level created, kept until the next generation: what "Jouer ma grille créée" plays. */
+  const [created, setCreated] = useState<Generated | null>(draft.created)
   const [failed, setFailed] = useState(false)
   const [fileError, setFileError] = useState<LevelFileError | null>(null)
   const job = useRef<GenerationJob | null>(null)
 
   useEffect(() => () => job.current?.cancel(), [])
+  // Saving syncs with an external store (localStorage), hence the effect.
+  useEffect(() => saveDraft({ size, cells, zoneStyles, created }), [size, cells, zoneStyles, created])
 
   // Pattern as the generator sees it: zones without cells dropped, ids renumbered in order.
   const compact = useMemo(() => {
@@ -95,7 +103,11 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const setStyle = (zone: number, style: number) => {
     setZoneStyles(zoneStyles.map((s, z) => (z === zone ? style : s)))
     // Colors do not change the grid: keep the generated level, only recolor it.
-    setGenerated((g) => (g ? { ...g, level: { ...g.level, styles: compactStyles(zone, style) } } : g))
+    if (generated) {
+      const recolored = { ...generated, level: { ...generated.level, styles: compactStyles(zone, style) } }
+      setGenerated(recolored)
+      setCreated(recolored)
+    }
   }
   const compactStyles = (zone: number, style: number) =>
     zoneStyles
@@ -127,6 +139,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
         setProgress(null)
         const level: Level = compact.styles.length ? { ...result.level, styles: compact.styles } : result.level
         setGenerated({ level, seed })
+        setCreated({ level, seed })
         return
       }
     }

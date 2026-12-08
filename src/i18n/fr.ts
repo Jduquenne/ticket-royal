@@ -65,6 +65,7 @@ export const fr = {
     failed: 'Aucune grille à solution unique trouvée avec ce dessin après {{maxSeeds}} graines. Retouche le dessin : des zones plus petites ou moins collées aident.',
     result: 'Résultat : {{size}} × {{size}}, graine {{seed}}',
     play: 'Jouer cette grille',
+    playCreated: 'Jouer ma grille créée',
     levelLabel: '{{size}} × {{size}} — motif, graine {{seed}}',
     errors: {
       'size-out-of-range': 'Taille non prise en charge (de 4 à 16).',

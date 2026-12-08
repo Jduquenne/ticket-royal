@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GenerateProgress } from '../engine/generator'
 import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
@@ -7,6 +7,7 @@ import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board } from './Board'
 import { downloadLevel } from './download'
 import { Editor } from './Editor'
+import { loadDraft } from './editorStorage'
 import { PalettePreview } from './PalettePreview'
 import { randomSeedText, toSeed } from './seed'
 import { Timer } from './Timer'
@@ -21,10 +22,20 @@ interface Loaded {
   startedAt: number
 }
 
+type View = 'game' | 'palette' | 'editor'
+
+/** The screen lives in the URL hash, so a page reload stays on it (D-014). */
+const HASHES: Record<View, string> = { game: '', palette: '#couleurs', editor: '#editeur' }
+const viewFromHash = (): View => (Object.keys(HASHES) as View[]).find((v) => v !== 'game' && HASHES[v] === location.hash) ?? 'game'
+
 export function App() {
   const { t } = useTranslation()
   const [prefs, setPrefs] = usePrefs()
-  const [view, setView] = useState<'game' | 'palette' | 'editor'>('game')
+  const [view, setViewState] = useState<View>(viewFromHash)
+  const setView = (next: View) => {
+    setViewState(next)
+    history.replaceState(null, '', HASHES[next] || location.pathname + location.search)
+  }
   const [size, setSize] = useState(8)
   const [seedText, setSeedText] = useState('')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -56,6 +67,17 @@ export function App() {
   }, [t])
 
   const download = (level: Level) => setFileError(downloadLevel(level))
+
+  // Last level created in the editor, read again each time the game screen shows.
+  const created = useMemo(() => (view === 'game' ? (loadDraft()?.created ?? null) : null), [view])
+
+  const play = (level: Level, label: string) => {
+    cancel()
+    setFailed(false)
+    setFileError(null)
+    setLoaded({ level, label, startedAt: performance.now() })
+    setView('game')
+  }
 
   const upload = async (file: File) => {
     cancel()
@@ -90,13 +112,7 @@ export function App() {
         <Editor
           colorblind={prefs.colorblind}
           onClose={() => setView('game')}
-          onPlay={(level, label) => {
-            cancel()
-            setFailed(false)
-            setFileError(null)
-            setLoaded({ level, label, startedAt: performance.now() })
-            setView('game')
-          }}
+          onPlay={play}
         />
       </main>
     )
@@ -151,6 +167,13 @@ export function App() {
       )}
       {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} />}
       <div className="files">
+        <button
+          type="button"
+          disabled={!created}
+          onClick={() => created && play(created.level, t('editor.levelLabel', { size: created.level.size, seed: created.seed }))}
+        >
+          {t('editor.playCreated')}
+        </button>
         <button type="button" disabled={!loaded} onClick={() => loaded && download(loaded.level)}>
           {t('files.export')}
         </button>
