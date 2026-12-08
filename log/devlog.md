@@ -5,8 +5,8 @@ Newest on top.
 ## 2026-12-08 — Drawing help in the editor (D-015)
 
 - Owner feedback: pixel art at 16×16 is hard (tried a face). All four helps chosen; plus "Tout effacer" must also delete zones.
-- Muted background (6 pale styles + patterns, file field ), fill/rectangle/mirror tools, split zone named in the error, templates (digits, heart, star, egg, tree, face), feasibility line, full reset.
-- Engine: queen placement now checks that every painted zone still has a free column on a remaining row (the old "last row" check let the random search waste its budget: a tree at 11×11 found nothing in 200k nodes, a placement exists); generation stops at once with  when no placement exists (it used to run its 50 attempts).
+- Muted background (6 pale styles + patterns, file field `background`), fill/rectangle/mirror tools, split zone named in the error, templates (digits, heart, star, egg, tree, face), feasibility line, full reset.
+- Engine: queen placement now checks that every painted zone still has a free column on a remaining row (the old "last row" check let the random search waste its budget: a tree at 11×11 found nothing in 200k nodes, a placement exists); generation stops at once with `no-queen-placement` when no placement exists (it used to run its 50 attempts).
 - Bug found by the browser check: editing during a generation did not cancel it, so its result (or failure) landed on the new drawing. Editing now cancels it.
 - Template generation, 10 seeds each (ok / median ms):
 
