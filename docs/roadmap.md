@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 1 — solver and benchmark.
+Phase 2 — generator.
 
 ## Phases
 
@@ -13,7 +13,7 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Vite skeleton with strict TS, Vitest, oxlint, i18next.
 - **Done when**: `npm run check` passes on the skeleton.
 
-### Phase 1 — Solver + benchmark
+### Phase 1 — Solver + benchmark ✅
 - Bitmask backtracking solver with propagation; counts solutions up to a limit (2 = uniqueness proof).
 - Comparison with a JS SAT solver on the same instances.
 - **Done when**: tests prove correctness on known levels; a benchmark table (sizes 8, 12, 16; 32 for information) is in the devlog; the recommendation is recorded.

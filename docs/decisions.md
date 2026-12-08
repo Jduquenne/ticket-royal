@@ -37,3 +37,18 @@ Exported JSON contains the grid only, never the solution (no leaks). Levels are 
 ## D-008 — Deployment (2026-12-08)
 
 Local only (`npm run dev`) for now.
+
+## D-009 — Solver (2026-12-08, provisional: owner to confirm)
+
+Measured on 20 random-region levels per size, question "0, 1 or ≥ 2 solutions?" (`npm run bench`):
+
+| size | propagation (MRV) median / max | SAT (logic-solver) median / max | row bitmask median / max (capped at 200k nodes) |
+|---|---|---|---|
+| 8 | 0.28 / 1.15 ms | 5.6 / 94 ms | 0.01 / 0.18 ms |
+| 12 | 0.37 / 1.01 ms | 8.4 / 10.8 ms | 0.03 / 2.7 ms |
+| 16 | 0.78 / 178 ms | 12.3 / 14.5 ms | 2.5 / 4.9 ms, **12/20 gave up** |
+| 24 | 1.33 / 1509 ms, 7/20 gave up | — | — |
+
+**Chosen: propagation solver (MRV + "attacks a whole unit" elimination)**, in `src/engine/solver.ts`. It is 15× faster than SAT at the median up to 16×16 and has no dependency. SAT is steadier (no heavy tail) but pays ~10 ms of setup per call. The row bitmask baseline is fast but cannot finish half the 16×16 instances. `logic-solver` stays a dev dependency for the benchmark only.
+
+To revisit if the generator measurements (phase 2) show the heavy tail hurts; options then: randomized restarts, or SAT as a fallback when the node cap is hit.
