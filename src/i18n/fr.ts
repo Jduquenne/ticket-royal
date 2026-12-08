@@ -25,7 +25,7 @@ export const fr = {
     timer: 'Chrono',
     autoCross: 'Croix automatiques autour des reines',
     view: 'Vue',
-    views: { flat: 'À plat', iso: 'Isométrique (essai)', top: '3/4 avec pavillons (essai)' },
+    views: { flat: 'À plat', iso: 'Isométrique (essai)' },
     palette: 'Voir les couleurs',
   },
   game: {

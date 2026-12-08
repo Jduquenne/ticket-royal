@@ -15,7 +15,7 @@ import { Timer } from './Timer'
 import { useGame } from './useGame'
 import { usePrefs } from './usePrefs'
 
-const VIEWS: readonly BoardView[] = ['flat', 'iso', 'top']
+const VIEWS: readonly BoardView[] = ['flat', 'iso']
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
 
 interface Loaded {

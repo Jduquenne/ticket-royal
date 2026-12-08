@@ -2,6 +2,21 @@
 
 Newest on top.
 
+## 2026-12-08 — Park theme and isometric board (D-021, D-022)
+
+- Owner wants the game to be their own: analysis of star-progression puzzle games, theme chosen: amusement park. Proposal in `docs/game-design.md` (park-building meta with tickets, one new rule per zone, healthy pacing).
+- Isometric mockup on a canvas, then an experiment in the app: `IsoBoard` (ground under one isometric matrix, colorblind patterns kept, entrance pavilions in volume with a hit test on the building, back-to-front drawing).
+- Owner tested on their phone over the local network (`npx vite --host`; in PowerShell `npm run dev -- --host` loses the `--`). Portrait: board too small, wrong cells easy to hit (a diamond is a quarter of a flat cell). A 3/4 view with square cells was tried, then dropped. Landscape with the board first and a fullscreen button (hides the bars, locks landscape): playable.
+- Decision D-022: isometric board as an option ("Vue" select, flat by default); the 3/4 view removed, a saved "top" view falls back to flat.
+- Checked in headless Chrome: 8×8, 16×16, colorblind, campaign, touch taps on cells and on a pavilion roof, no page errors. Fullscreen and orientation lock only checked by the owner on their phone.
+
+### Still open
+- Phone layout: board small, controls take most of the screen (art direction and UI/UX phase).
+- In landscape the campaign hearts and hint button are below the board (scroll to reach them).
+- Colorblind patterns look busy on the isometric board on a small screen.
+- The fullscreen button floats over the board corner; no real menu yet.
+- `public/image.png` (owner's screenshot) must not ship: delete it.
+
 ## 2026-12-08 — Palier gate and medals (D-020)
 
 - Engine: `palierStars`, `medalFor` (20/25/30), `lockedBy` (first level of a palier from 3 on, previous palier under 20 stars). Tests for sums, medals and the gate.
