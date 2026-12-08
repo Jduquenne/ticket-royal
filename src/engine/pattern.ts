@@ -81,11 +81,9 @@ export function randomPatternSolution(pattern: Pattern, rng: Rng, maxNodes = 200
   // Units that must get a queen: painted regions (exactly one), then free groups (at least one).
   const unitOf = cells.map((id, cell) => (id >= 0 ? id : painted + (group[cell] as number)))
   const units = painted + groups
-  // Last row of each unit: past it, a unit still without a queen can no longer get one.
-  const lastRow = new Array<number>(units).fill(-1)
-  unitOf.forEach((unit, cell) => {
-    lastRow[unit] = Math.max(lastRow[unit] as number, Math.floor(cell / size))
-  })
+  // Cells of each unit, to check that a unit still without a queen can get one.
+  const unitCells: number[][] = Array.from({ length: units }, () => [])
+  unitOf.forEach((unit, cell) => unitCells[unit]!.push(cell))
   const cols = new Array<number>(size).fill(-1)
   const usedCol = new Uint8Array(size)
   const queensIn = new Uint8Array(units)
@@ -98,7 +96,8 @@ export function randomPatternSolution(pattern: Pattern, rng: Rng, maxNodes = 200
     let missingGroups = 0
     for (let unit = 0; unit < units; unit++) {
       if (queensIn[unit]) continue
-      if ((lastRow[unit] as number) < row) return false
+      // Dead end if none of its cells is on a row still to fill, in a column still free.
+      if (!unitCells[unit]!.some((cell) => cell >= row * size && !usedCol[cell % size])) return false
       if (unit < painted) missingPainted++
       else missingGroups++
     }
