@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 5 — pattern editor (waiting for the owner: design questions first).
+Nothing started. Next candidates for the owner to pick: region sizes (1-cell regions), owner checks (palette, real tablet, lighter automatic crosses), the later list.
 
 ## Phases
 
@@ -32,8 +32,9 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - JSON grid-only format, versioned; import re-proves uniqueness.
 - **Done when**: export → import round-trip test passes; invalid files show a clear error.
 
-### Phase 5 — Pattern editor
+### Phase 5 — Pattern editor ✅ (D-012)
 - Paint and lock regions; the generator completes the rest or reports failure.
+- **Done when**: a drawn "16" can be generated, played and exported with its colors; success rates for sample drawings are measured.
 
 ### Later
 - Logic solver, difficulty, no-guess levels; batch export; rollercoaster theme; 32×32 and 64×64 with zoom and pan.

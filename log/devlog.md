@@ -2,6 +2,29 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 5: pattern editor (D-012)
+
+- Owner confirmed D-009 and D-010, then asked for themed grids (a "16" on December 16, an Easter egg) drawn by hand. Decisions in D-012.
+- Engine: `pattern.ts` (validation, free groups, target queens with one per painted region and at least one per group of free cells); `generateLevel({ pattern })` keeps painted regions as ids 0..k-1 and never changes them; a target whose start already has a second solution is redrawn (up to 200 times per attempt). Without a pattern the generator gives exactly the same levels as before (65 size/seed pairs compared).
+- File format version 2: optional `styles` (owner's colors for the painted regions); version 1 still read. `regionStyles` keeps chosen styles.
+- UI: "Éditeur de motifs" screen (brush, eraser, zones, 12 swatches always showing their pattern, live validation message, generate with seed/🎲/cancel, preview, play, export).
+- Benchmark (`bench/patterns.bench.test.ts`, 20 seeds, default limits):
+
+| drawing | ok | median ms | max ms |
+|---|---|---|---|
+| "16" 10×10 / 12×12 / 14×14 / 16×16 | 20/20 each | 8 / 50 / 140 / 557 | 52 / 127 / 301 / 1753 |
+| "25" 10×10 → 16×16 | 20/20 each | 14 → 802 | 120 → 2337 |
+| "16" doubled, 16×16 (80 painted cells) | 16/20 | 2230 | 4937 |
+| egg 8 / 12 / 16 | 20/20 each | 3 / 44 / 146 | 21 / 205 / 1502 |
+| egg in 3 bands 8 / 12 / 16 | 20/20, 20/20, 19/20 | 9 / 77 / 876 | 45 / 304 / 5699 |
+
+- Two causes of failure found and fixed before that table: an enclosed free pocket (the hole of a "6") that no free region could reach, and starts with a second solution (horizontal bands).
+- Browser check (headless Chrome): draw a "16" in 10×10, a stray cell shows "Une zone est coupée en morceaux", eraser clears it, color picked for zone 2, generated in 56 ms with seed 1612, drawing kept exactly, export contains `"styles": [0, 5]`, "Jouer cette grille" opens it in the game. No page errors. Fixed on the way: choosing the eraser hid the color row and made the canvas jump.
+
+### Still open
+- A pocket enclosed by a drawing becomes a 1-cell region (a given queen); paint it to avoid that. Region sizes in general are still uneven.
+- Not checked by the owner yet: the editor itself, on PC and tablet.
+
 ## 2026-12-08 — Automatic crosses and dead units (D-011)
 
 - Owner feedback after playing every size by mouse: all fine; asked for optional automatic crosses around a queen, and whether a wrong queen misleads the player.

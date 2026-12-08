@@ -64,6 +64,18 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 |---|---|---|
 | F-50 | Export a level as JSON: grid only, no solution (D-007) | must |
 | F-51 | Import JSON: format checked, uniqueness re-proven before play | must |
+| F-52 | Files keep the owner's chosen region styles (format version 2, version 1 still read) | must |
+
+### Pattern editor (D-012)
+
+| ID | Feature | Priority |
+|---|---|---|
+| F-55 | Paint regions with a brush (click or drag), eraser, add/delete zones, clear | must |
+| F-56 | Pick the color+pattern of each painted region among the 12 | must |
+| F-57 | Generate around the drawing (drawing kept exactly, one queen per painted region), with seed, progress, cancel, clear failure message | must |
+| F-58 | Invalid drawings explained before generating (split zone, too many zones, isolated free cells) | must |
+| F-59 | Play or export the generated level from the editor | must |
+| F-5A | Ready-made digits | later |
 
 ### Interface
 
