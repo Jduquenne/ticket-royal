@@ -67,6 +67,13 @@ export const fr = {
     replayWon: 'Niveau {{number}} rejoué : {{stars}} (ton meilleur : {{best}})',
     backToLevel: 'Retour au niveau {{number}}',
     levelsSummary: 'Niveaux réussis : {{stars}} ★ sur {{max}} (touche un niveau pour le rejouer)',
+    palierStars: 'Palier {{palier}} : {{stars}} ★ sur 30',
+    gateGoal: 'objectif {{gate}} ★ pour ouvrir le palier {{next}}',
+    medals: { bronze: '🥉 bronze', silver: '🥈 argent', gold: '🥇 or' },
+    locked: {
+      title: 'Palier {{next}} verrouillé',
+      text: 'Il faut {{gate}} ★ au palier {{palier}} pour continuer : tu en as {{stars}}. Rejoue des niveaux du palier {{palier}} sans erreur ni indice pour gagner des étoiles.',
+    },
     replayLabel: 'Rejouer le niveau {{number}}',
     freeHintNote: 'Premier palier : les indices ne coûtent pas de vie, seulement une étoile.',
     rules: {
@@ -79,7 +86,7 @@ export const fr = {
       paliers: 'Les niveaux vont par paliers de 10 : F facile, M moyen, D difficile, TD très difficile. Après chaque très difficile, on repart sur du facile.',
       lives: '3 vies par niveau. Une reine au mauvais endroit coûte une vie et sa case est barrée en rouge. À 0 vie, le niveau recommence et ta série de victoires retombe à 0.',
       hints: 'Bloqué ? Le bouton Indice montre la prochaine déduction sur ton plateau et explique pourquoi. Il coûte une vie, jamais la dernière. Au premier palier, il est offert.',
-      stars: 'Étoiles : 3 si tu finis sans erreur ni indice, une de moins par erreur ou par indice. Tu peux rejouer un niveau réussi pour gagner plus d’étoiles.',
+      stars: 'Étoiles : 3 si tu finis sans erreur ni indice, une de moins par erreur ou par indice. Il faut 20 ★ sur 30 dans un palier pour ouvrir le suivant (sauf après le premier). Médailles par palier : bronze à 20 ★, argent à 25, or à 30. Tu peux rejouer un niveau réussi pour gagner plus d’étoiles.',
       frame: 'Cadre rouge en pointillés : une ligne, une colonne ou une zone n’a plus aucune place pour sa reine. Une de tes croix est fausse.',
       close: 'C’est parti !',
     },

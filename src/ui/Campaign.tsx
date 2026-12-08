@@ -9,6 +9,10 @@ import {
   afterWin,
   canHint,
   hintsAreFree,
+  GATE_STARS,
+  lockedBy,
+  medalFor,
+  palierStars,
   isWrongQueen,
   newRun,
   runHint,
@@ -125,6 +129,20 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
       </main>
     )
   }
+  const locked = replay ? null : lockedBy(progress)
+  if (locked !== null && (!shown || shown.step.number === progress.level)) {
+    const stars = palierStars(progress.stars, locked)
+    return (
+      <main className="app">
+        {header}
+        <section className="tip locked" role="alert">
+          <h2>{t('campaign.locked.title', { next: locked + 1 })}</h2>
+          <p>{t('campaign.locked.text', { gate: GATE_STARS, palier: locked, stars })}</p>
+        </section>
+        <LevelList progress={progress} only={locked} current={null} onReplay={(n) => show({ number: n, run: newRun() })} />
+      </main>
+    )
+  }
   if (!shown) {
     return (
       <main className="app">
@@ -165,6 +183,7 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
         streak={progress.streak}
         best={progress.best}
         starsOf={(n) => progress.stars[n - 1] ?? 0}
+        palierTotal={palierStars(progress.stars, step.palier)}
         reached={progress.level}
         prefs={prefs}
         onRun={(next) => (replay ? setReplay({ ...replay, run: next }) : save(withRun(progress, next)))}
@@ -190,23 +209,57 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
       {progress.level > 1 && (
         <details className="levels">
           <summary>{t('campaign.levelsSummary', { stars: totalStars, max: (progress.level - 1) * MAX_STARS })}</summary>
-          <div className="level-grid">
-            {Array.from({ length: progress.level - 1 }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-label={t('campaign.replayLabel', { number: n })}
-                className={replay?.number === n ? 'current' : undefined}
-                onClick={() => show({ number: n, run: newRun() })}
-              >
-                <span>{n}</span>
-                <span className="stars">{starText(progress.stars[n - 1] ?? 0)}</span>
-              </button>
-            ))}
-          </div>
+          <LevelList progress={progress} only={null} current={replay?.number ?? null} onReplay={(n) => show({ number: n, run: newRun() })} />
         </details>
       )}
     </main>
+  )
+}
+
+interface LevelListProps {
+  progress: Progress
+  /** Show one palier only, or every palier reached. */
+  only: number | null
+  current: number | null
+  onReplay(number: number): void
+}
+
+/** Levels won, by palier, with stars and medals; a level can be replayed for more stars. */
+function LevelList({ progress, only, current, onReplay }: LevelListProps) {
+  const { t } = useTranslation()
+  const lastWon = progress.level - 1
+  const paliers = only ? [only] : Array.from({ length: Math.ceil(lastWon / PALIER.length) }, (_, i) => i + 1)
+  return (
+    <div className="level-list">
+      {paliers.map((palier) => {
+        const total = palierStars(progress.stars, palier)
+        const medal = medalFor(total)
+        const first = (palier - 1) * PALIER.length + 1
+        const numbers = Array.from({ length: PALIER.length }, (_, i) => first + i).filter((n) => n <= lastWon)
+        return (
+          <section key={palier}>
+            <h3>
+              {t('campaign.palierStars', { palier, stars: total })}
+              {medal && <> — {t(`campaign.medals.${medal}`)}</>}
+            </h3>
+            <div className="level-grid">
+              {numbers.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={t('campaign.replayLabel', { number: n })}
+                  className={current === n ? 'current' : undefined}
+                  onClick={() => onReplay(n)}
+                >
+                  <span>{n}</span>
+                  <span className="stars">{starText(progress.stars[n - 1] ?? 0)}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )
+      })}
+    </div>
   )
 }
 
@@ -237,6 +290,8 @@ interface CampaignGameProps {
   best: number
   /** Best stars of a level won (0 if none). */
   starsOf(number: number): number
+  /** Stars won so far in this level's palier. */
+  palierTotal: number
   /** Levels below this one are won. */
   reached: number
   prefs: Prefs
@@ -250,11 +305,12 @@ interface CampaignGameProps {
 }
 
 function CampaignGame(props: CampaignGameProps) {
-  const { found, run, active, streak, best, starsOf, reached, prefs, onRun, onWon, wonText, nextText, onRestart, onNext } = props
+  const { found, run, active, streak, best, starsOf, palierTotal, reached, prefs, onRun, onWon, wonText, nextText, onRestart, onNext } = props
   const { t } = useTranslation()
   const { step, level, solution } = found
   const [startedAt] = useState(() => performance.now())
   const out = active && run.lives === 0
+  const medal = medalFor(palierTotal)
   const free = FREE_HINTS || hintsAreFree(step)
   const blocked = useMemo(() => new Set(run.blocked), [run.blocked])
   const guard = useMemo<QueenGuard>(
@@ -305,6 +361,11 @@ function CampaignGame(props: CampaignGameProps) {
           )
         })}
       </ol>
+      <p className="palier-stars">
+        {t('campaign.palierStars', { palier: step.palier, stars: palierTotal })}
+        {medal && <> — {t(`campaign.medals.${medal}`)}</>}
+        {step.palier >= 2 && palierTotal < GATE_STARS && <> — {t('campaign.gateGoal', { gate: GATE_STARS, next: step.palier + 1 })}</>}
+      </p>
       <p className="campaign-stats">
         {active && (
           <span className="lives" aria-label={t('campaign.lives', { count: run.lives })}>
