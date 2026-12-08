@@ -67,6 +67,7 @@ export const fr = {
   },
   hint: {
     button: '💡 Indice (−1 vie)',
+    buttonFree: '💡 Indice (gratuit en test)',
     needLives: 'Un indice coûte une vie : il en faut au moins 2.',
     row: 'la ligne {{n}}',
     col: 'la colonne {{n}}',

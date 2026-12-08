@@ -22,6 +22,9 @@ import { Timer } from './Timer'
 import { useGame, type QueenGuard } from './useGame'
 import type { Prefs } from './usePrefs'
 
+/** Owner's tests only: hints cost nothing with the dev server (`npm run dev`); never in a build. */
+const FREE_HINTS = import.meta.env.DEV
+
 interface CampaignProps {
   prefs: Prefs
   onClose(): void
@@ -146,7 +149,7 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
   const shownHint = hint && hint.marks === game.marks ? hint.hint : null
   const askHint = () => {
     setHint({ hint: findHint(level, solution, game.marks), marks: game.marks })
-    onHint()
+    if (!FREE_HINTS) onHint()
   }
 
   // Saving the win is a side effect of the board reaching the solution.
@@ -226,10 +229,10 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHin
         <button
           type="button"
           onClick={askHint}
-          disabled={!playing || game.won || out || shownHint !== null || !canBuyHint(progress)}
-          title={canBuyHint(progress) ? undefined : t('hint.needLives')}
+          disabled={!playing || game.won || out || shownHint !== null || !(FREE_HINTS || canBuyHint(progress))}
+          title={FREE_HINTS || canBuyHint(progress) ? undefined : t('hint.needLives')}
         >
-          {t('hint.button')}
+          {t(FREE_HINTS ? 'hint.buttonFree' : 'hint.button')}
         </button>
         <button type="button" onClick={game.undo} disabled={!game.canUndo || out}>
           {t('controls.undo')}
