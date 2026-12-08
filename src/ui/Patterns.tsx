@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { REGION_STYLES, patternId, type PatternKind } from './palette'
+import { ALL_STYLES, patternId, type PatternKind } from './palette'
 
 /** Pattern tile size in board units (a cell is CELL = 40 units). */
 const T = 10
@@ -11,7 +11,7 @@ const T = 10
 export function PatternDefs() {
   return (
     <defs>
-      {REGION_STYLES.map((style, index) => (
+      {ALL_STYLES.map((style, index) => (
         <pattern key={index} id={patternId(index)} width={T} height={T} patternUnits="userSpaceOnUse">
           <g stroke={style.ink} fill="none" strokeWidth={1.2}>
             {shape(style.pattern, style.ink)}

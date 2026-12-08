@@ -20,7 +20,7 @@ export const fr = {
     colorblind: 'Mode daltonien',
     timer: 'Chrono',
     autoCross: 'Croix automatiques autour des reines',
-    palette: 'Voir les 12 couleurs',
+    palette: 'Voir les couleurs',
   },
   game: {
     levelInfo: '{{size}} × {{size}} — graine {{seed}}',
@@ -58,6 +58,7 @@ export const fr = {
     eraser: 'Gomme',
     style: 'Couleur de la zone {{n}} :',
     deleteZone: 'Supprimer cette zone',
+    muted: 'Fond discret (zones générées en teintes pâles, ton dessin ressort)',
     canvas: 'Dessin de {{size}} × {{size}}',
     generate: 'Générer autour du dessin',
     generateAnother: 'Générer une autre grille',
@@ -80,7 +81,7 @@ export const fr = {
   palette: {
     title: 'Couleurs et motifs',
     close: 'Retour au jeu',
-    help: 'Chaque case montre la couleur seule à gauche, avec son motif à droite, ainsi qu’une croix et une reine pour vérifier qu’elles restent lisibles.',
+    help: 'Chaque case montre la couleur seule à gauche, avec son motif à droite, ainsi qu’une croix et une reine pour vérifier qu’elles restent lisibles. Les 12 premières servent aux zones, les 6 « Fond » au fond discret autour d’un dessin.',
   },
   colors: {
     amber: 'Ambre',
@@ -95,6 +96,12 @@ export const fr = {
     brown: 'Brun',
     lightGrey: 'Gris clair',
     teal: 'Sarcelle',
+    mutedGrey: 'Fond gris',
+    mutedCream: 'Fond crème',
+    mutedBlue: 'Fond bleuté',
+    mutedGreen: 'Fond vert d’eau',
+    mutedPink: 'Fond rosé',
+    mutedLilac: 'Fond lilas',
   },
   patterns: {
     diagonalUp: 'rayures montantes',

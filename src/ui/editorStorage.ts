@@ -11,13 +11,15 @@ export interface EditorDraft {
   cells: number[]
   /** Style per zone. */
   zoneStyles: number[]
+  /** Muted background around the drawing (D-015). */
+  muted: boolean
   created: { level: Level; seed: string } | null
 }
 
 const KEY = 'queens.editor'
 
 export function emptyDraft(size = 10): EditorDraft {
-  return { size, cells: new Array<number>(size * size).fill(-1), zoneStyles: [0], created: null }
+  return { size, cells: new Array<number>(size * size).fill(-1), zoneStyles: [0], muted: true, created: null }
 }
 
 const isInt = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max
@@ -38,7 +40,7 @@ export function loadDraft(): EditorDraft | null {
     if (level && typeof data.created?.seed === 'string' && !validateLevel(level) && !checkUnique(level)) {
       created = { level, seed: data.created.seed }
     }
-    return { size: n, cells, zoneStyles, created }
+    return { size: n, cells, zoneStyles, muted: data.muted !== false, created }
   } catch {
     return null
   }

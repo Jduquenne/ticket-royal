@@ -44,6 +44,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const [size, setSize] = useState(draft.size)
   const [cells, setCells] = useState<number[]>(draft.cells)
   const [zoneStyles, setZoneStyles] = useState<number[]>(draft.zoneStyles)
+  const [muted, setMuted] = useState(draft.muted)
   const [brush, setBrush] = useState(0)
   const [seedTry, setSeedTry] = useState(0)
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
@@ -57,7 +58,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
 
   useEffect(() => () => job.current?.cancel(), [])
   // Saving syncs with an external store (localStorage), hence the effect.
-  useEffect(() => saveDraft({ size, cells, zoneStyles, created }), [size, cells, zoneStyles, created])
+  useEffect(() => saveDraft({ size, cells, zoneStyles, muted, created }), [size, cells, zoneStyles, muted, created])
 
   // Pattern as the generator sees it: zones without cells dropped, ids renumbered in order.
   const compact = useMemo(() => {
@@ -100,14 +101,22 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     edited()
   }
 
+  /** Colors only: the grid stays, the preview and the created level are recolored. */
+  const recolor = (change: Partial<Level>) => {
+    if (!generated) return
+    const recolored = { ...generated, level: withLook({ ...generated.level, ...change }) }
+    setGenerated(recolored)
+    setCreated(recolored)
+  }
+
+  const toggleMuted = (on: boolean) => {
+    setMuted(on)
+    recolor({ background: on ? 'muted' : undefined })
+  }
+
   const setStyle = (zone: number, style: number) => {
     setZoneStyles(zoneStyles.map((s, z) => (z === zone ? style : s)))
-    // Colors do not change the grid: keep the generated level, only recolor it.
-    if (generated) {
-      const recolored = { ...generated, level: { ...generated.level, styles: compactStyles(zone, style) } }
-      setGenerated(recolored)
-      setCreated(recolored)
-    }
+    recolor({ styles: compactStyles(zone, style) })
   }
   const compactStyles = (zone: number, style: number) =>
     zoneStyles
@@ -137,7 +146,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
       if (!result) return
       if (result.ok) {
         setProgress(null)
-        const level: Level = compact.styles.length ? { ...result.level, styles: compact.styles } : result.level
+        const level = withLook({ ...result.level, styles: compact.styles, background: muted ? 'muted' : undefined })
         setGenerated({ level, seed })
         setCreated({ level, seed })
         return
@@ -225,6 +234,10 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
           </button>
         </div>
       )}
+      <label className="prefs">
+        <input type="checkbox" checked={muted} onChange={(e) => toggleMuted(e.target.checked)} />
+        {t('editor.muted')}
+      </label>
       <Canvas size={size} cells={cells} zoneStyles={zoneStyles} colorblind={colorblind} onPaint={paint} />
       {patternError && (
         <p className="status error" role="alert">
@@ -378,4 +391,10 @@ function Canvas({ size, cells, zoneStyles, colorblind, onPaint }: CanvasProps) {
       <rect x={0} y={0} width={extent} height={extent} stroke="#161616" strokeWidth={5} fill="none" />
     </svg>
   )
+}
+
+/** Drops empty look fields, so a level without chosen colors or muted background stays minimal. */
+function withLook(level: Level): Level {
+  const { styles, background, ...rest } = level
+  return { ...rest, ...(styles?.length ? { styles } : {}), ...(background ? { background } : {}) }
 }

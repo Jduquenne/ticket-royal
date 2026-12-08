@@ -4,7 +4,7 @@ import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
 import { Cross } from './Cross'
-import { REGION_STYLES, patternId } from './palette'
+import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
 
@@ -113,7 +113,7 @@ export function Board({ level, marks, conflicts, dead, colorblind, disabled, onP
         const style = styles[region] as number
         return (
           <g key={cell}>
-            <rect x={x} y={y} width={CELL} height={CELL} fill={REGION_STYLES[style]?.color} data-region={region} />
+            <rect x={x} y={y} width={CELL} height={CELL} fill={ALL_STYLES[style]?.color} data-region={region} />
             {colorblind && <rect x={x} y={y} width={CELL} height={CELL} fill={`url(#${patternId(style)})`} />}
           </g>
         )

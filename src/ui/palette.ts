@@ -38,6 +38,12 @@ export type ColorName =
   | 'brown'
   | 'lightGrey'
   | 'teal'
+  | 'mutedGrey'
+  | 'mutedCream'
+  | 'mutedBlue'
+  | 'mutedGreen'
+  | 'mutedPink'
+  | 'mutedLilac'
 
 export const patternId = (style: number) => `region-pattern-${style}`
 
@@ -58,3 +64,22 @@ export const REGION_STYLES: readonly RegionStyle[] = [
   { name: 'lightGrey', color: '#d8d8d8', ink: DARK_INK, pattern: 'triangles' }, // light grey, light
   { name: 'teal', color: '#2b8a8a', ink: LIGHT_INK, pattern: 'bricks' }, // teal, dark
 ]
+
+const MUTED_INK = 'rgba(0, 0, 0, 0.22)'
+
+/**
+ * Muted background styles (D-015): pale tints for the regions around an owner's drawing, so the
+ * drawing stands out. Same order as the engine's indexes 12..17. Neighbours never share one; in
+ * colorblind mode their patterns tell them apart.
+ */
+export const BACKGROUND_STYLES: readonly RegionStyle[] = [
+  { name: 'mutedGrey', color: '#e6e6e6', ink: MUTED_INK, pattern: 'dots' },
+  { name: 'mutedCream', color: '#f4ecd6', ink: MUTED_INK, pattern: 'diagonalUp' },
+  { name: 'mutedBlue', color: '#dfe9f4', ink: MUTED_INK, pattern: 'horizontal' },
+  { name: 'mutedGreen', color: '#e2efdd', ink: MUTED_INK, pattern: 'grid' },
+  { name: 'mutedPink', color: '#f5e3e8', ink: MUTED_INK, pattern: 'rings' },
+  { name: 'mutedLilac', color: '#e9e2f3', ink: MUTED_INK, pattern: 'vertical' },
+]
+
+/** Every style by engine index: the 12 vivid ones, then the 6 muted ones. */
+export const ALL_STYLES: readonly RegionStyle[] = [...REGION_STYLES, ...BACKGROUND_STYLES]

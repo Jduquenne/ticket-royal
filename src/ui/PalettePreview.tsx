@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CELL } from './Board'
 import { Cross } from './Cross'
-import { REGION_STYLES, patternId } from './palette'
+import { ALL_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
 
@@ -19,7 +19,7 @@ export function PalettePreview({ onClose }: { onClose(): void }) {
       </header>
       <p>{t('palette.help')}</p>
       <div className="palette-grid">
-        {REGION_STYLES.map((style, index) => (
+        {ALL_STYLES.map((style, index) => (
           <figure key={index} className="palette-item">
             <svg viewBox={`0 0 ${w} ${CELL * 2}`} role="img" aria-label={t(`patterns.${style.pattern}`)}>
               <PatternDefs />
