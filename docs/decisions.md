@@ -72,3 +72,14 @@ Replaces the "no automatic crosses" part of D-006, at the owner's request after 
 - Removing a queen removes the automatic crosses no remaining queen rules out; the player's own crosses always stay. Undo removes a queen and its crosses in one step.
 - A row, column or region with every cell crossed and no queen is marked (dashed red outline and "!" badge), **whether the option is on or off**. It tells the player a cross or a queen is wrong without revealing the solution.
 - A queen on a wrong cell that breaks no rule is not flagged: checking it would need the solution (D-007, no leaks).
+
+## D-012 — Pattern editor (2026-12-08)
+
+For themed grids (a date, an Easter egg…) designed by the owner, who is the only one generating levels.
+
+- **Free brush**: pick a region number, click or drag to paint cells, eraser to clear. No ready-made digits for now.
+- Each painted region must be connected; a "16" is two regions ("1" and "6").
+- **The generator places the queens**: exactly one queen in each painted region, then grows the other regions around the remaining queens until the solution is unique (D-010). The seed gives variants of the same drawing.
+- **The owner picks the color+pattern** of each painted region among the 12; other regions keep the automatic coloring (no two neighbours alike).
+- **Editor is a screen in the app** (an "Éditeur" button next to the game): draw, generate, play-test, export the JSON.
+- A drawing that cannot lead to a unique solution is reported as such after a bounded number of attempts, never searched forever.
