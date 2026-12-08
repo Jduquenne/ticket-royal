@@ -83,3 +83,7 @@ For themed grids (a date, an Easter egg…) designed by the owner, who is the on
 - **The owner picks the color+pattern** of each painted region among the 12; other regions keep the automatic coloring (no two neighbours alike).
 - **Editor is a screen in the app** (an "Éditeur" button next to the game): draw, generate, play-test, export the JSON.
 - A drawing that cannot lead to a unique solution is reported as such after a bounded number of attempts, never searched forever.
+
+## D-013 — Editor picks the seed (2026-12-08)
+
+The owner sees no value in choosing seeds in the editor and hit "no level found" at 16×16. The editor has no seed field: "Générer autour du dessin" tries random seeds one after the other (up to 20) until one gives a level, with progress and cancel. The seed found is shown for information. "Générer une autre grille" gives another variant. If 20 seeds fail, the message asks to retouch the drawing. The game screen keeps its seed field (D-010).

@@ -72,7 +72,7 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 |---|---|---|
 | F-55 | Paint regions with a brush (click or drag), eraser, add/delete zones, clear | must |
 | F-56 | Pick the color+pattern of each painted region among the 12 | must |
-| F-57 | Generate around the drawing (drawing kept exactly, one queen per painted region), with seed, progress, cancel, clear failure message | must |
+| F-57 | Generate around the drawing (drawing kept exactly, one queen per painted region); seeds tried automatically (D-013), progress, cancel, clear failure message | must |
 | F-58 | Invalid drawings explained before generating (split zone, too many zones, isolated free cells) | must |
 | F-59 | Play or export the generated level from the editor | must |
 | F-5A | Ready-made digits | later |

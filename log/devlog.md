@@ -2,6 +2,14 @@
 
 Newest on top.
 
+## 2026-12-08 — Editor tries seeds by itself (D-013)
+
+- Owner feedback: the editor is good, but at 16×16 a seed sometimes gives no level and choosing seeds brings nothing. The seed field is gone from the editor; generation tries up to 20 random seeds in a row (progress shows "graine k sur 20"), then asks to retouch the drawing.
+- Browser check: the "16" in 10×10 generates on the first seed, the button becomes "Générer une autre grille", export and play unchanged. No page errors.
+
+### Still open
+- The 20-seed path on a hard 16×16 drawing was not run in the browser: per the benchmark, the hardest sample (doubled "16", 16/20 seeds) would fail 20 seeds in a row with a probability around 1e-14, at about 2–5 s per failed seed.
+
 ## 2026-12-08 — Phase 5: pattern editor (D-012)
 
 - Owner confirmed D-009 and D-010, then asked for themed grids (a "16" on December 16, an Easter egg) drawn by hand. Decisions in D-012.
