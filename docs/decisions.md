@@ -200,3 +200,14 @@ The owner validated the second mockup (branch `mockup/park-ui`): "the layout is 
 - **Kept on purpose**: the 12 region colors and the colorblind patterns (validated for color vision deficiency); the plot grounds of the mockup are not used in the game.
 - **Drawings are replaceable**: every drawing lives in `src/ui/park/` (and `Queen.tsx`), apart from layout and logic; `docs/art-guide.md` lists them with their sizes for an artist.
 - Still for the owner: Land names and themes; whether an artist redraws the sprites (and in which format: our pixel grids, or PNG images); the rest of the mockup (victory screen, settings menu, mascot, tickets).
+
+## D-025 — Screens laid out as in the mockup (2026-12-08)
+
+The owner compared the game with the mockup: the level screen kept the old layout (title, buttons, palier strip "levels shown at the top", text lines), there was no settings screen and no victory screen. They chose to bring the mockup's layout in, **with the mascot, without tickets** (tickets have no use yet).
+
+- **Every screen** starts with the same bar: round back button, title, gear for the settings. The Land select also shows the total stars.
+- **Level**: bar "← Level N ⚙", hearts and stars as pills (timer pill if on), the board between its paths, sized so the whole level fits a phone screen, then the mascot with a speech bubble, then a big Hint button (with its cost) and icon buttons (undo, redo, empty the board). The palier strip and the text lines are gone: the grid shows the palier; tips, hints, mistakes, the tier and size, the palier goal and the replay note are said by the mascot. Out of lives: one big "restart the level" button.
+- **Settings**: a screen drawn over the current one (a level in progress stays as it is): flat or isometric board with a small picture of each, switches for colorblind mode, auto crosses, timer. From the campaign: the rules. From free play: play my created grid, export, import, colors, pattern editor (moved there from the page).
+- **Victory** (campaign): drawn over the level after the visitors cheered (1.4 s): stars popping in, fireworks, confetti, visitors with arms up, mascot, streak (or best stars of a replayed level), "replay this level" and "next level".
+- **Mascot**: the mockup's living ticket, a placeholder drawing in `src/ui/park/Mascot.tsx`; same mood as the visitors.
+- Sound, vibration and "confirm before closing" switches of the mockup are not shown: they do not exist in the game. The fullscreen button moved to the bottom corner (the gear holds the top one).

@@ -48,6 +48,7 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-31 | Zoom and pan for large grids | later |
 | F-32 | Amusement park theme (D-021, D-023, D-024): park skin, kiosk queens, visitors reacting around the board | done (first version) |
 | F-35 | Campaign by Lands of 50 levels: Land select and level grid with stars, medals and replay (D-023, D-024) | done |
+| F-36 | Screens laid out as in the mockup: top bar with settings, level with mascot and big buttons, settings screen, victory screen (D-025) | done |
 | F-34 | Isometric board as an option, entrance pavilions as queens, landscape fullscreen on phones (D-022) | should |
 
 ### Colorblind mode

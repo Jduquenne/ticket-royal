@@ -19,6 +19,9 @@ Every drawing of the park theme can be redrawn by an artist without touching the
 | Land scenes (fair, mine, ghost, space, water) | `src/ui/park/LandScenes.tsx` | 96 × 32 pixels | Shown on the Land cards; a few parts move |
 | Land colors | `src/ui/park/lands.ts` | — | Background, dark shade, accent per Land |
 | Star, medal, padlock | `src/ui/park/icons.tsx` | 11 × 11, 9 × 10, 9 × 9 pixels | |
+| Mascot (living ticket, 4 moods) | `src/ui/park/Mascot.tsx` | 64 × 64 units | Placeholder drawing; idle, talk, happy, oops |
+| Heart, button icons (gear, back, bulb, undo, redo, restart, play) | `src/ui/park/icons.tsx` | 9 × 8 pixels; 24 × 24 units | Line icons take the text color |
+| Victory screen (rays, confetti, fireworks) | `src/ui/Victory.tsx`, `src/index.css` | — | Colors and timings in the CSS |
 | Path above and below the board | `src/ui/park/ParkPath.tsx` | 360 × 76 units | Visitors stand on it |
 
 ## How to redraw

@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-08 — Screens laid out as in the mockup (D-025)
+
+- Owner: "it is not the same as the mockup; where are the settings; why are the levels shown at the top". Brought in the mockup layout with the mascot, without tickets.
+- Shared top bar (back, title, gear); level with hearts and stars pills, mascot bubble (tips, hints, mistakes, tier, palier goal, replay note), big Hint button and icon buttons; palier strip and text lines removed. Settings screen over the current one (view with pictures, switches, rules or free play tools). Victory screen. The flat board shrinks so the level fits a phone screen. Fullscreen button moved to the bottom corner.
+- Checked: `npm run check` (50 tests). Headless Chrome at 393 × 780: free play, Lands, grid, level 1, settings over the level, switch to isometric and back, level 1 solved through the free hints up to the victory screen, next level; no page errors. Not tested on the owner's phone.
+
+### Still open
+- Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
+- Free play page: size and seed controls still take three lines on a phone.
+- Isometric view: no path all around the diamond (mockup only); landscape fullscreen hides the paths.
+
 ## 2026-12-08 — Park style in the game (D-024)
 
 - Mockup v2 on `mockup/park-ui`: Land select with animated pixel scenes, 50-level grid by paliers, pixel visitors with 8 emotes around the board (isometric and top view, on paths), pixel font. Owner: "the layout is right; the drawings can be improved later by an artist". Then, in the game (master):
