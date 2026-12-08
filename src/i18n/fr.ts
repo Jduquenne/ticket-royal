@@ -6,6 +6,10 @@ export const fr = {
   board: {
     label: 'Grille de {{size}} × {{size}}',
   },
+  fullscreen: {
+    enter: 'Plein écran',
+    exit: 'Quitter le plein écran',
+  },
   controls: {
     size: 'Taille',
     seed: 'Graine',

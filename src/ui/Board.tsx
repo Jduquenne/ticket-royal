@@ -4,6 +4,7 @@ import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
 import { Cross } from './Cross'
+import { FullscreenButton } from './FullscreenButton'
 import { IsoBoard } from './IsoBoard'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
@@ -34,7 +35,13 @@ export type BoardView = 'flat' | 'iso' | 'top'
 
 /** The grid, flat or isometric (experiment). */
 export function Board(props: BoardProps) {
-  return props.view === 'iso' ? <IsoBoard {...props} /> : <FlatBoard {...props} />
+  if (props.view !== 'iso') return <FlatBoard {...props} />
+  return (
+    <>
+      <IsoBoard {...props} />
+      <FullscreenButton />
+    </>
+  )
 }
 
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
