@@ -14,6 +14,8 @@ import { randomSeedText, toSeed } from './seed'
 
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
 const ERASER = -1
+/** Seeds tried one after the other before reporting that the drawing gives no level. */
+const MAX_SEEDS = 20
 const NO_DEAD = { rows: [], cols: [], regions: [] }
 const NO_CONFLICTS = new Set<number>()
 const noop = () => {}
@@ -31,7 +33,7 @@ interface Generated {
 
 /**
  * Pattern editor (D-012): paint regions with a brush, pick their color+pattern, generate a level
- * around the drawing, play it or export it. Zones are numbered in creation order; empty zones are
+ * around the drawing (seeds are tried automatically, D-013), play it or export it. Zones are numbered in creation order; empty zones are
  * dropped and the rest renumbered when generating.
  */
 export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
@@ -40,7 +42,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const [cells, setCells] = useState<number[]>(() => new Array<number>(100).fill(-1))
   const [zoneStyles, setZoneStyles] = useState<number[]>([0])
   const [brush, setBrush] = useState(0)
-  const [seedText, setSeedText] = useState('')
+  const [seedTry, setSeedTry] = useState(0)
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
   const [generated, setGenerated] = useState<Generated | null>(null)
   const [failed, setFailed] = useState(false)
@@ -106,26 +108,30 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     setProgress(null)
   }
 
-  const generate = async (text: string) => {
+  /** Tries random seeds until one gives a level (the seed has no value for the owner here). */
+  const generate = async () => {
     if (patternError) return
     cancel()
-    const seed = text.trim() || randomSeedText()
-    setSeedText(seed)
     edited()
-    setProgress({ attempt: 1, maxAttempts: 0, checks: 0 })
-    const current = startGeneration(size, toSeed(seed), setProgress, compact.pattern)
-    job.current = current
-    const result = await current.result
-    if (job.current !== current) return
-    job.current = null
-    setProgress(null)
-    if (!result) return
-    if (!result.ok) {
-      setFailed(true)
-      return
+    for (let seedTry = 1; seedTry <= MAX_SEEDS; seedTry++) {
+      const seed = randomSeedText()
+      setSeedTry(seedTry)
+      setProgress({ attempt: 1, maxAttempts: 0, checks: 0 })
+      const current = startGeneration(size, toSeed(seed), setProgress, compact.pattern)
+      job.current = current
+      const result = await current.result
+      if (job.current !== current) return // cancelled or superseded
+      job.current = null
+      if (!result) return
+      if (result.ok) {
+        setProgress(null)
+        const level: Level = compact.styles.length ? { ...result.level, styles: compact.styles } : result.level
+        setGenerated({ level, seed })
+        return
+      }
     }
-    const level: Level = compact.styles.length ? { ...result.level, styles: compact.styles } : result.level
-    setGenerated({ level, seed })
+    setProgress(null)
+    setFailed(true)
   }
 
   // With the eraser, the style row stays in place (hidden) so the canvas does not jump.
@@ -212,27 +218,14 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
           {t(`editor.errors.${patternError}`, { size })}
         </p>
       )}
-      <form
-        className="controls"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void generate(seedText)
-        }}
-      >
-        <label>
-          {t('controls.seed')}
-          <input value={seedText} placeholder={t('controls.seedPlaceholder')} onChange={(e) => setSeedText(e.target.value)} />
-        </label>
-        <button type="submit" disabled={patternError !== null}>
-          {t('editor.generate')}
+      <div className="controls">
+        <button type="button" disabled={patternError !== null || progress !== null} onClick={() => void generate()}>
+          {generated ? t('editor.generateAnother') : t('editor.generate')}
         </button>
-        <button type="button" disabled={patternError !== null} onClick={() => void generate('')}>
-          🎲
-        </button>
-      </form>
+      </div>
       {progress && (
         <p className="status" role="status">
-          {t('controls.generating', { attempt: progress.attempt, checks: progress.checks })}{' '}
+          {t('editor.searching', { seedTry, maxSeeds: MAX_SEEDS, attempt: progress.attempt, checks: progress.checks })}{' '}
           <button type="button" onClick={cancel}>
             {t('controls.cancel')}
           </button>
@@ -240,7 +233,7 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
       )}
       {failed && (
         <p className="status error" role="alert">
-          {t('editor.failed')}
+          {t('editor.failed', { maxSeeds: MAX_SEEDS })}
         </p>
       )}
       {fileError && (
