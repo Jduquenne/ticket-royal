@@ -179,3 +179,12 @@ Decision:
 - The isometric board stays as an **option**, next to the flat board, because it will not please every player. For now a "Vue" select in the free play preferences, marked "(essai)"; it moves to the settings menu in the art direction and UI/UX phase.
 - On a phone held in landscape, the isometric board takes the whole height; a floating button switches to fullscreen and locks landscape.
 - The flat board stays the default.
+
+## D-023 — Lands of 50 levels, level grid, old-school cartoon pixel art (2026-12-08)
+
+After playing the animated mockup (branch `mockup/park-ui`, `#maquette`) on their phone, the owner found it clean but without soul: generic "cute mobile game", the average of AI images. Decisions:
+
+- **Lands**: the campaign is split into themed worlds called "Lands", **50 levels each** (5 paliers of 10; the palier gate D-020 and medals stay). Finishing a Land opens the next one, with its own color and park theme.
+- **Level choice**: no drawn map (every new zone would need a new illustration). A **Land select screen** (cards with color, small scene, stars, progress, locked Lands) and, inside a Land, a **grid of level tiles** grouped by paliers. It stays animated (tiles, visitors walking around, emotes).
+- **Art direction**: the owner's own taste, the late-1990s PC isometric theme park management genre: hand-placed cartoon pixel art, chunky outlines, fairground colors, **tiny visitors with exaggerated emotes and humour** (sick and throwing up after a ride, arms up screaming on a coaster, dizzy, heart eyes, angry, hungry, sleepy). It is a genre, not a copy: no sprite, interface, character or logo of RollerCoaster Tycoon or any other game; prompts for image AIs never name a game.
+- Still open: the owner's answers on soul (favourite park memory, era and tone, palette, characters, drawing some sprites themselves), the Land names and themes, sound.

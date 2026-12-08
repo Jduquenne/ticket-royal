@@ -2,6 +2,16 @@
 
 Newest on top.
 
+## 2026-12-08 — Art direction mockup and Lands (D-023)
+
+- Owner generated concept images (ChatGPT, Gemini) into `moodboard/` (git-ignored, never shipped). Mockup built from both on branch `mockup/park-ui`, route `#maquette`: island map with zones and animated path, 6×6 isometric park board from the real generator (one ground per plot, kiosks that drop and bounce, mascot reacting, hearts breaking), victory (stars, fireworks, confetti, tickets, cheering visitors), settings with the view choice. Checked in headless Chrome at phone size, a level solved through hints, no page errors.
+- Owner played it on their phone: clean but no soul, "a project made by AI". Direction given: Lands of 50 levels chosen from a grid (no drawn map), old-school cartoon pixel art of the late-1990s park management genre, visitors with funny emotes. Recorded as D-023; new image prompts given (no game named).
+
+### Still open
+- Owner's answers on soul (park memories, era, tone, palette, characters, drawing sprites), Land names and themes, sound.
+- Second mockup in the new style after the owner's new concept images.
+- Branch `mockup/park-ui` is not merged: it is a mockup, not game code.
+
 ## 2026-12-08 — Park theme and isometric board (D-021, D-022)
 
 - Owner wants the game to be their own: analysis of star-progression puzzle games, theme chosen: amusement park. Proposal in `docs/game-design.md` (park-building meta with tickets, one new rule per zone, healthy pacing).

@@ -30,13 +30,15 @@ The genre's strongest loop: stars earned in levels are spent to build something 
 
 - **Stars stay a score** (they open paliers, D-020, and give medals). Spending never lowers them.
 - **Tickets are the currency**: every star earned also gives tickets (proposal: 1 star = 10 tickets; a gold medal gives a bonus). Tickets buy rides and decorations.
-- **The park map is the campaign screen**: each palier is a plot of land. Winning the palier opens the plot; the player picks which ride to build there from a small catalogue (carousel, Ferris wheel, log flume, coaster…), each with a ticket price.
+- ~~The park map is the campaign screen~~ (replaced by D-023: Land select and level grid). Where the player builds rides with tickets is open again: for example in the small scene of each Land card, which grows as rides are bought.
 - Rides only decorate and grow a **visitor count** (a cosmetic score). No ride changes the puzzle rules, so no "pay to win".
 - Later, the owner's other gameplay idea can spend the same tickets.
 
 **Owner**: currency name (tickets?), exchange rate, ride catalogue and prices, whether a ride can be upgraded.
 
-## 4. Worlds: one new mechanic per zone of the park
+## 4. Lands: one new mechanic per Land
+
+D-023: the campaign is made of **Lands of 50 levels** (5 paliers of 10). The table below was written for zones of a map; read "Land" for "zone". Land names and themes are still for the owner.
 
 Genre lesson: long campaigns stay fresh by adding one new rule per world, introduced gently (a technique card, a first easy level), then mixed with the others. Each variant must keep a unique solution reachable by logic, so the generator, both solvers and the hint must learn it.
 
@@ -52,6 +54,13 @@ Genre lesson: long campaigns stay fresh by adding one new rule per world, introd
 Recommended order: by engine effort (blocked cells, given pieces, double plot), each measured like the campaign (difficulty spread, generation time) before the next.
 
 **Owner**: zone names, order, which variants at all.
+
+## 4b. Art direction (D-023)
+
+- Old-school cartoon pixel art of the late-1990s PC isometric theme park management genre: hand-placed pixels, chunky outlines, bright fairground colors, slightly cheeky humour.
+- Tiny visitors (12–16 px) with exaggerated emotes in bubbles: sick and throwing up, screaming with arms up on a ride, dizzy, heart eyes, angry, hungry, sleepy, laughing.
+- Original sprites, interface and characters only; never a copy of an existing game.
+- Soul comes from the owner: their park memories, an era and a tone, a palette, characters, maybe sprites they draw themselves.
 
 ## 5. Drawn levels
 
