@@ -19,13 +19,15 @@ interface BoardProps {
   disabled: boolean
   /** Cells where a wrong queen was played (campaign, D-017). */
   blocked?: ReadonlySet<number>
+  /** Hint (D-018): cells that explain it (blue) and cells to act on (circled). */
+  hint?: { focus: readonly number[]; targets: readonly number[] }
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
 
 /** The grid as one SVG: region colors (+ patterns), thin cell lines, thick region borders, marks. */
-export function Board({ level, marks, conflicts, dead, colorblind, disabled, blocked, onPress, onDragOver, onRelease }: BoardProps) {
+export function Board({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: BoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -138,6 +140,18 @@ export function Board({ level, marks, conflicts, dead, colorblind, disabled, blo
           </g>
         )
       })}
+      {hint?.focus.map((cell) => (
+        <g key={`focus-${cell}`} aria-hidden="true" data-hint="focus">
+          <rect x={(cell % size) * CELL + 5} y={Math.floor(cell / size) * CELL + 5} width={CELL - 10} height={CELL - 10} rx={3} fill="none" stroke="#fff" strokeWidth={7} />
+          <rect x={(cell % size) * CELL + 5} y={Math.floor(cell / size) * CELL + 5} width={CELL - 10} height={CELL - 10} rx={3} fill="none" stroke="#0047d6" strokeWidth={4} />
+        </g>
+      ))}
+      {hint?.targets.map((cell) => (
+        <g key={`target-${cell}`} aria-hidden="true" data-hint="target">
+          <circle cx={(cell % size) * CELL + CELL / 2} cy={Math.floor(cell / size) * CELL + CELL / 2} r={16} fill="none" stroke="#fff" strokeWidth={7} />
+          <circle cx={(cell % size) * CELL + CELL / 2} cy={Math.floor(cell / size) * CELL + CELL / 2} r={16} fill="none" stroke="#e05a00" strokeWidth={4} strokeDasharray="6 3" />
+        </g>
+      ))}
       {deadCells.map((cells) => (
         <DeadMarker key={cells.join(',')} cells={cells} size={size} />
       ))}

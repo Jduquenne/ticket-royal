@@ -2,17 +2,22 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PALIER,
+  afterHint,
   afterRestart,
   afterWin,
   afterWrongQueen,
   campaignStep,
+  canBuyHint,
   isWrongQueen,
   type CampaignLevel,
   type Progress,
 } from '../engine/campaign'
+import type { Marks } from '../engine/game'
+import { findHint, type Hint } from '../engine/hint'
 import { campaignLevelCached } from '../worker/campaignClient'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'
+import { hintText } from './hintText'
 import { Timer } from './Timer'
 import { useGame, type QueenGuard } from './useGame'
 import type { Prefs } from './usePrefs'
@@ -99,6 +104,7 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
         blocked={blocked}
         prefs={prefs}
         onWrong={(cell) => save(afterWrongQueen(progress, cell))}
+        onHint={() => save(afterHint(progress))}
         onWon={() => save(afterWin(progress))}
         onRestart={() => {
           save(afterRestart(progress))
@@ -118,12 +124,14 @@ interface CampaignGameProps {
   blocked: ReadonlySet<number>
   prefs: Prefs
   onWrong(cell: number): void
+  /** A hint was shown: costs a life. */
+  onHint(): void
   onWon(): void
   onRestart(): void
   onNext(): void
 }
 
-function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onWon, onRestart, onNext }: CampaignGameProps) {
+function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onHint, onWon, onRestart, onNext }: CampaignGameProps) {
   const { t } = useTranslation()
   const { step, level, solution } = found
   const [startedAt] = useState(() => performance.now())
@@ -133,6 +141,13 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onWon
     [level.size, solution, blocked, onWrong],
   )
   const game = useGame(level, prefs.autoCross, guard)
+  /** The hint shown, for the board it was asked on: any change to the board hides it. */
+  const [hint, setHint] = useState<{ hint: Hint; marks: Marks } | null>(null)
+  const shownHint = hint && hint.marks === game.marks ? hint.hint : null
+  const askHint = () => {
+    setHint({ hint: findHint(level, solution, game.marks), marks: game.marks })
+    onHint()
+  }
 
   // Saving the win is a side effect of the board reaching the solution.
   useEffect(() => {
@@ -181,6 +196,7 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onWon
         colorblind={prefs.colorblind}
         disabled={game.won || out}
         blocked={blocked}
+        hint={shownHint ?? undefined}
         onPress={game.press}
         onDragOver={game.dragOver}
         onRelease={game.release}
@@ -201,7 +217,20 @@ function CampaignGame({ found, progress, playing, blocked, prefs, onWrong, onWon
           </button>
         </div>
       )}
+      {shownHint && (
+        <p className="hint" role="status">
+          {hintText(t, shownHint)}
+        </p>
+      )}
       <div className="actions">
+        <button
+          type="button"
+          onClick={askHint}
+          disabled={!playing || game.won || out || shownHint !== null || !canBuyHint(progress)}
+          title={canBuyHint(progress) ? undefined : t('hint.needLives')}
+        >
+          {t('hint.button')}
+        </button>
         <button type="button" onClick={game.undo} disabled={!game.canUndo || out}>
           {t('controls.undo')}
         </button>
