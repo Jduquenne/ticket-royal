@@ -72,7 +72,6 @@ export const fr = {
     replaying: 'Tu rejoues le niveau {{number}} pour gagner des étoiles : ta série et ton niveau en cours ne changent pas.',
     replayWon: 'Niveau {{number}} rejoué : {{stars}} (ton meilleur : {{best}})',
     backToLevel: 'Retour au niveau {{number}}',
-    levelsSummary: 'Niveaux réussis : {{stars}} ★ sur {{max}} (touche un niveau pour le rejouer)',
     palierStars: 'Palier {{palier}} : {{stars}} ★ sur 30',
     gateGoal: 'objectif {{gate}} ★ pour ouvrir le palier {{next}}',
     medals: { bronze: '🥉 bronze', silver: '🥈 argent', gold: '🥇 or' },
@@ -81,6 +80,29 @@ export const fr = {
       text: 'Il faut {{gate}} ★ au palier {{palier}} pour continuer : tu en as {{stars}}. Rejoue des niveaux du palier {{palier}} sans erreur ni indice pour gagner des étoiles.',
     },
     replayLabel: 'Rejouer le niveau {{number}}',
+    lands: {
+      title: 'Choisis ton Land',
+      locked: 'Fermé',
+      progress: '{{stars}} ★ sur {{max}}',
+      names: {
+        fair: 'Fête foraine',
+        mine: 'Ville minière',
+        ghost: 'Train fantôme',
+        space: 'Base spatiale',
+        water: 'Parc aquatique',
+      },
+      /** Lands after the fifth reuse the themes, with a number. */
+      again: '{{name}} {{round}}',
+    },
+    grid: {
+      back: '← Lands',
+      backLabel: 'Retour aux Lands',
+      toGrid: 'Niveaux',
+      palier: 'Palier',
+      play: 'Jouer le niveau {{number}}',
+      lockedLevel: 'Niveau {{number}} pas encore ouvert',
+      gateLocked: 'Niveau {{number}} : il faut d’abord {{gate}} ★ au palier précédent',
+    },
     freeHintNote: 'Premier palier : les indices ne coûtent pas de vie, seulement une étoile.',
     rules: {
       open: '? Comment jouer',

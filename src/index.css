@@ -7,6 +7,8 @@
   --button: #fff1d6;
   --yellow: #ffc93c;
   --pixel-font: 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
+  /* The pixel font's 5 reads like an S: numbers that matter use a plain bold font. */
+  --number-font: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
@@ -489,5 +491,330 @@ h1 {
   }
   .park-frame-b {
     display: none;
+  }
+}
+
+/* Land select and level grid of the campaign (D-023). */
+.num,
+.land-stars,
+.grid-palier-stars,
+.grid-tile-number {
+  font-family: var(--number-font);
+  font-weight: 800;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pixel-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.lands {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  max-width: 30rem;
+}
+
+.lands-banner {
+  align-self: center;
+  margin: 0;
+  padding: 0.25rem 1.1rem;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.land-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.4rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.land-item {
+  position: relative;
+  animation: park-slide-in 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+/* A card is a big button: no padding, its own border color, the same pressed effect. */
+.land-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-width: 4px;
+  border-radius: 0;
+  box-shadow: 0 5px 0 var(--ink);
+  text-align: left;
+}
+
+.land-card:disabled {
+  opacity: 1;
+}
+
+.land-card-locked .park-scene,
+.land-card-locked .land-info {
+  filter: grayscale(0.75) brightness(0.85);
+}
+
+.park-scene {
+  display: block;
+  width: 100%;
+  height: 7rem;
+  border-bottom: 3px solid var(--ink);
+}
+
+.land-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.4rem 3rem 0.5rem 0.6rem;
+}
+
+.land-name {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: -1.4rem;
+  padding: 0.2rem 0.75rem;
+  border: 3px solid var(--ink);
+  color: #fff;
+  font-size: 1.1rem;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.land-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 1.05rem;
+}
+
+.land-bar {
+  height: 0.75rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+}
+
+.land-bar > span {
+  display: block;
+  height: 100%;
+  animation: park-grow 1s ease-out both;
+}
+
+.land-lock {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem 0.1rem 0.25rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+}
+
+.land-visitor {
+  position: absolute;
+  bottom: -0.5rem;
+  pointer-events: none;
+}
+
+.land-visitor-right {
+  right: -0.4rem;
+}
+
+.land-visitor-left {
+  left: -0.6rem;
+}
+
+.level-grid-screen {
+  max-width: 30rem;
+  padding: 0.6rem;
+  border-radius: 16px;
+}
+
+.grid-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.grid-top h2 {
+  margin: 0;
+}
+
+.grid-tent {
+  position: relative;
+  padding: 2.2rem 0.6rem 0.75rem;
+  background: var(--panel);
+  border: 4px solid;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.grid-awning {
+  position: absolute;
+  inset: -4px -4px auto;
+  height: 1.6rem;
+  border: 4px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--stripe) 0 18px, var(--panel) 18px 36px);
+}
+
+.grid-palier + .grid-palier {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 3px dashed rgba(74, 46, 26, 0.3);
+}
+
+.grid-palier-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+}
+
+.grid-palier-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.grid-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.grid-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: 0 3px 0 var(--ink);
+  animation: park-pop-in 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+
+.grid-tile-number {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.grid-tile-done {
+  background: #ffe7a3;
+}
+
+.grid-tile-stars {
+  display: flex;
+  margin-top: 0.15rem;
+}
+
+.grid-tile-current {
+  background: var(--yellow);
+  animation: park-pop-in 0.35s both, park-bounce 0.9s ease-in-out 0.4s infinite;
+}
+
+.grid-tile-replaying {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.grid-tile-locked:disabled {
+  opacity: 1;
+  background: #d6ccbb;
+  border-color: #8c7a66;
+  box-shadow: 0 3px 0 #8c7a66;
+}
+
+.grid-visitor {
+  position: absolute;
+  pointer-events: none;
+}
+
+.grid-visitor-a {
+  top: 9rem;
+  right: -1.4rem;
+}
+
+.grid-visitor-b {
+  bottom: 4rem;
+  left: -1.5rem;
+}
+
+/* Moving parts of the Land scenes. */
+.park-spin { animation: park-spin 9s linear infinite; }
+.park-cart { animation: park-cart 5s ease-in-out infinite alternate; }
+.park-flicker { animation: park-flicker 2.4s steps(1) infinite; }
+.park-hover { animation: park-hover 2s ease-in-out infinite alternate; }
+.park-twinkle { animation: park-blink 1.6s steps(1) infinite; }
+.park-wave { animation: park-wave 1.6s steps(2) infinite alternate; }
+
+@keyframes park-slide-in {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes park-grow {
+  from { width: 0; }
+}
+
+@keyframes park-bounce {
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes park-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes park-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes park-cart {
+  from { transform: translateX(-50px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes park-flicker {
+  0%, 40%, 46%, 100% { opacity: 1; }
+  42%, 48% { opacity: 0.2; }
+}
+
+@keyframes park-hover {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes park-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lands *,
+  .level-grid-screen * {
+    animation: none !important;
   }
 }

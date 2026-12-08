@@ -14,6 +14,7 @@ import {
   medalFor,
   palierStars,
   isWrongQueen,
+  landOf,
   newRun,
   runHint,
   runWrongQueen,
@@ -30,6 +31,8 @@ import { campaignLevelCached } from '../worker/campaignClient'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'
 import { hintText } from './hintText'
+import { LandSelect } from './LandSelect'
+import { LevelGrid } from './LevelGrid'
 import { ParkStage } from './park/ParkStage'
 import { Timer } from './Timer'
 import { useGame, type QueenGuard } from './useGame'
@@ -64,6 +67,9 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
   /** Stars of the win on screen. */
   const [wonStars, setWonStars] = useState<number | null>(null)
   const [rulesOpen, setRulesOpen] = useState(!progress.seenRules)
+  /** Land select, then a Land's level grid, then the level (D-023). */
+  const [screen, setScreen] = useState<'lands' | 'grid' | 'level'>('lands')
+  const [land, setLand] = useState(() => landOf(progress.level))
 
   const save = (next: Progress) => {
     setProgress(next)
@@ -103,6 +109,17 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
   const header = (
     <div className="campaign-top">
       <h1>{t('campaign.title')}</h1>
+      {screen === 'level' && (
+        <button
+          type="button"
+          onClick={() => {
+            setLand(landOf(shown?.step.number ?? wanted))
+            setScreen('grid')
+          }}
+        >
+          {t('campaign.grid.toGrid')}
+        </button>
+      )}
       <button type="button" onClick={() => setRulesOpen(true)}>
         {t('campaign.rules.open')}
       </button>
@@ -117,6 +134,36 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
       <main className="app">
         {header}
         <Rules onClose={closeRules} />
+      </main>
+    )
+  }
+  if (screen === 'lands') {
+    return (
+      <main className="app">
+        {header}
+        <LandSelect
+          progress={progress}
+          onOpen={(next) => {
+            setLand(next)
+            setScreen('grid')
+          }}
+        />
+      </main>
+    )
+  }
+  if (screen === 'grid') {
+    return (
+      <main className="app">
+        <LevelGrid
+          land={land}
+          progress={progress}
+          replaying={replay?.number ?? null}
+          onBack={() => setScreen('lands')}
+          onPlay={(number) => {
+            show(number === progress.level ? null : { number, run: newRun() })
+            setScreen('level')
+          }}
+        />
       </main>
     )
   }
@@ -160,7 +207,6 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
   const run = replay ? replay.run : progress.run
   const tip: Tier | null =
     !replay && step.tier !== 'easy' && !progress.seenTips.includes(step.tier) ? step.tier : null
-  const totalStars = progress.stars.reduce((a, b) => a + b, 0)
 
   return (
     <main className="app">
@@ -207,12 +253,6 @@ export function Campaign({ prefs, onClose }: CampaignProps) {
         }}
         onNext={() => show(null)}
       />
-      {progress.level > 1 && (
-        <details className="levels">
-          <summary>{t('campaign.levelsSummary', { stars: totalStars, max: (progress.level - 1) * MAX_STARS })}</summary>
-          <LevelList progress={progress} only={null} current={replay?.number ?? null} onReplay={(n) => show({ number: n, run: newRun() })} />
-        </details>
-      )}
     </main>
   )
 }
