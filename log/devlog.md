@@ -2,6 +2,15 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 4: import / export
+
+- `src/engine/levelFile.ts`: format `{ format: "queens-level", version: 1, size, regions: rows }`. No solution, no seed (a seed regenerates the solution), file name without seed. Export and import both prove uniqueness (node cap 2M; error `too-hard` if hit). Each failure has a code and a French message.
+- Tests: round trip, broken JSON, wrong format/version/cell count, several solutions (import and export), no solution.
+- Browser check: export downloads `queens-8x8.json`, re-import after generating another level restores the same grid, a 6×6 striped file is refused with "Cette grille a plusieurs solutions." No page errors.
+
+### Still open
+- Phase 5 (pattern editor) needs owner decisions before starting (see the end-of-night summary).
+
 ## 2026-12-08 — Phase 3: game interface
 
 - Engine: `game.ts` (marks, conflicts, win), `coloring.ts` (unique style per region up to 12, greedy coloring above, tested: no two neighbours alike on 60 generated 13–16 levels).

@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 4 — import / export.
+Phase 5 — pattern editor (waiting for the owner: design questions first).
 
 ## Phases
 
@@ -28,7 +28,7 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Colorblind mode with patterns, graph coloring above 12 regions, palette preview screen.
 - **Done when**: a generated level can be played to a win with mouse; touch is wired (tested by the owner on a tablet).
 
-### Phase 4 — Import / export
+### Phase 4 — Import / export ✅
 - JSON grid-only format, versioned; import re-proves uniqueness.
 - **Done when**: export → import round-trip test passes; invalid files show a clear error.
 
