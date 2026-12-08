@@ -1,9 +1,11 @@
 import type { GenerateProgress, GenerateResult } from '../engine/generator'
+import type { Pattern } from '../engine/pattern'
 
 export interface GenerateRequest {
   type: 'generate'
   size: number
   seed: number
+  pattern?: Pattern
 }
 
 export type GenerateResponse =

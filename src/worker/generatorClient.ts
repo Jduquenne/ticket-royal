@@ -1,4 +1,5 @@
 import type { GenerateProgress, GenerateResult } from '../engine/generator'
+import type { Pattern } from '../engine/pattern'
 import type { GenerateRequest, GenerateResponse } from './messages'
 
 export interface GenerationJob {
@@ -8,7 +9,12 @@ export interface GenerationJob {
 }
 
 /** Runs one generation in a fresh worker. Cancelling terminates the worker at once. */
-export function startGeneration(size: number, seed: number, onProgress?: (p: GenerateProgress) => void): GenerationJob {
+export function startGeneration(
+  size: number,
+  seed: number,
+  onProgress?: (p: GenerateProgress) => void,
+  pattern?: Pattern,
+): GenerationJob {
   const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })
   let settle: (value: GenerateResult | null) => void = () => {}
   const result = new Promise<GenerateResult | null>((resolve, reject) => {
@@ -27,7 +33,7 @@ export function startGeneration(size: number, seed: number, onProgress?: (p: Gen
       reject(new Error(event.message))
     }
   })
-  const request: GenerateRequest = { type: 'generate', size, seed }
+  const request: GenerateRequest = { type: 'generate', size, seed, pattern }
   worker.postMessage(request)
   return {
     result,
