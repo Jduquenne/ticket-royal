@@ -177,3 +177,10 @@ export function afterWin(p: Progress): Progress {
 export function afterRestart(p: Progress): Progress {
   return { ...p, lives: campaignStep(p.level).lives, blocked: [] }
 }
+
+/** A hint costs a life (D-018); never the last one, so a hint cannot lose the level. */
+export const canBuyHint = (p: Progress): boolean => p.lives >= 2
+
+export function afterHint(p: Progress): Progress {
+  return canBuyHint(p) ? { ...p, lives: p.lives - 1 } : p
+}

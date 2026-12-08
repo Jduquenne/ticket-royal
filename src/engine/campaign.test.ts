@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   PALIER,
   SIZE_RANGE,
+  afterHint,
   afterRestart,
   afterWin,
   afterWrongQueen,
   campaignLevel,
   campaignStep,
+  canBuyHint,
   drawingFor,
   isWrongQueen,
   startProgress,
@@ -84,5 +86,16 @@ describe('campaign progress', () => {
     expect(p).toMatchObject({ level: 10, streak: 9, best: 9, lives: 1 })
     p = afterWin(p)
     expect(p).toMatchObject({ level: 11, lives: 3, streak: 10 })
+  })
+})
+
+describe('hints', () => {
+  it('cost a life, never the last one', () => {
+    let p = startProgress()
+    expect(canBuyHint(p)).toBe(true)
+    p = afterHint(afterHint(p))
+    expect(p.lives).toBe(1)
+    expect(canBuyHint(p)).toBe(false)
+    expect(afterHint(p)).toBe(p)
   })
 })
