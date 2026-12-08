@@ -2,6 +2,20 @@
 
 Newest on top.
 
+## 2026-12-08 — Phase 7: campaign mode (D-017)
+
+- Owner design: paliers of 10, difficulty not a ramp (easy again after each très difficile), 3 lives per level and 1 for très difficile, wrong queen removed with a red cross, 0 lives = restart and lost streak, sizes sliding up over paliers; and the level number drawn every 5th level.
+- `engine/campaign.ts`: `campaignStep` (tier, size, lives, text), `drawingFor`, `campaignLevel` (seeds in a fixed order until the logic rating matches), progress rules (`afterWrongQueen`, `afterWin`, `afterRestart`). Templates moved to the engine.
+- UI: `#parcours` screen with level, palier track (F/M/D/TD, done ✓), hearts, streak and record; `useGame` takes a queen guard; blocked cells drawn as a red framed cross; progress in localStorage `queens.campaign` (lives and red crosses too, so a reload does not give lives back).
+- Search time per level (`bench/campaign.bench.test.ts`, Node): levels 1–20 mostly under 0.3 s; level 20 (drawn "20", TD 13×13) 4 s; drawn TD levels 100 and 210 found no TD grid in 40 seeds (25–33 s) and fell back to difficile, so drawn levels are now capped at 20 seeds (not re-measured after the cap); level 105 could not be drawn at 11×11, now drawn at 12×12. The next level is searched while the current one is played.
+- Numbers drawable (digits fit and queens can be placed): 17 of 19 multiples of 5 below 100, 136 of 180 from 100 to 995, 36 of 201 from 1000 to 2000.
+- Browser check (headless Chrome, built app): level 1 (6×6) 3 wrong queens → hearts 2 then 0, red crosses, same blocked cell costs nothing, "Plus de vies" then restart with 3 hearts; solved → "Niveau 1 réussi", streak 1; reload → level 2, streak kept; levels 5 and 10 show "5" and "10" (about 1 s to prepare); level 10 one wrong queen → 0 lives, streak 0. No page errors.
+
+### Still open
+- Not played by the owner; tier thresholds and sizes untested with players.
+- Drawn TD levels at 15–16 may be rated difficile instead (fallback); worst search time with the 20-seed cap not measured.
+- 4-digit levels are rarely drawn (36 of 201).
+
 ## 2026-12-08 — Phase 6: logic solver and difficulty measurement (D-016)
 
 - Owner asked what makes a level hard and whether easy/medium/hard/very hard levels can be made; go for a logic solver and a measurement first.

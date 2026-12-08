@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 6 — difficulty: logic solver and measurement done; waiting for the owner to choose how to generate by difficulty.
+Phase 7 — campaign mode (D-017) done, waiting for the owner to play it.
 
 ## Phases
 
@@ -40,6 +40,10 @@ Each phase ends with `npm run check` green, the devlog updated and a commit.
 - Human-like logic solver: techniques in four tiers, rating = hardest tier needed; no-guess check.
 - Measure the tier distribution and rating time per size.
 - **Done when**: the solver is tested against the search solver, and the distribution table is in the devlog. Generating by difficulty is a later step, after the owner sees the numbers.
+
+### Phase 7 — Campaign (D-017) ✅
+- Paliers of 10 (F F M F M F M D D TD), sizes per tier sliding up, lives (3, 1 for TD), red crosses, restart and lost streak at 0 lives, number drawn every 5th level, progress in the browser, next level prepared ahead.
+- **Done when**: progress rules tested, a level played to a win and a loss in the browser, search times measured.
 
 ### Later
 - Generate by difficulty; batch export; rollercoaster theme; 32×32 and 64×64 with zoom and pan.
