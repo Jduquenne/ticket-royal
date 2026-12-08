@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { regionNeighbours, regionStyles } from './coloring'
-import { CROSS, EMPTY, QUEEN, conflictingQueens, emptyMarks, isWon, type Mark } from './game'
+import {
+  AUTO_CROSS,
+  CROSS,
+  EMPTY,
+  QUEEN,
+  addAutoCrosses,
+  conflictingQueens,
+  deadUnits,
+  emptyMarks,
+  isWon,
+  pruneAutoCrosses,
+  type Mark,
+} from './game'
 import { generateLevel } from './generator'
 import type { Level } from './level'
 
@@ -27,6 +39,55 @@ describe('conflictingQueens', () => {
     expect(isWon(result.level, marks)).toBe(true)
     marks[result.solution[0] as number] = EMPTY
     expect(isWon(result.level, marks)).toBe(false)
+  })
+})
+
+describe('auto-crosses', () => {
+  it('crosses the empty cells a new queen rules out, keeping marks already there', () => {
+    const level = stripes(5) // region = row
+    const marks = emptyMarks(level)
+    marks[2] = CROSS // row 0, set by the player
+    marks[12] = QUEEN // row 2 col 2
+    const next = addAutoCrosses(level, marks, 12)
+    const auto = next.flatMap((m, cell) => (m === AUTO_CROSS ? [cell] : []))
+    // Row 2, column 2, and the touching cells of rows 1 and 3.
+    expect(auto).toEqual([6, 7, 8, 10, 11, 13, 14, 16, 17, 18, 22].sort((a, b) => a - b))
+    expect(next[2]).toBe(CROSS)
+    expect(next[12]).toBe(QUEEN)
+  })
+
+  it('removes with a queen only the auto-crosses no other queen rules out', () => {
+    const level = stripes(5)
+    let marks: Mark[] = emptyMarks(level)
+    marks[0] = QUEEN // row 0 col 0
+    marks = addAutoCrosses(level, marks, 0)
+    marks[13] = QUEEN // row 2 col 3
+    marks = addAutoCrosses(level, marks, 13)
+    marks[24] = CROSS // player's own cross, ruled out by nobody
+    marks[13] = EMPTY
+    const next = pruneAutoCrosses(level, marks)
+    expect(next[11]).toBe(EMPTY) // row 2: only the removed queen ruled it out
+    expect(next[10]).toBe(AUTO_CROSS) // row 2 but also column 0, still ruled out by the queen on 0
+    expect(next[18]).toBe(EMPTY) // column 3, row 3
+    expect(next[5]).toBe(AUTO_CROSS) // column 0: still ruled out by the queen on 0
+    expect(next[6]).toBe(AUTO_CROSS) // touches the queen on 0
+    expect(next[24]).toBe(CROSS)
+  })
+})
+
+describe('deadUnits', () => {
+  it('reports rows, columns and regions with every cell crossed', () => {
+    const level: Level = { size: 4, regions: [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 3, 3] }
+    const marks: Mark[] = emptyMarks(level)
+    for (const cell of [0, 1, 2, 3]) marks[cell] = CROSS // row 0
+    marks[4] = AUTO_CROSS // with 0 and 1 left: region 0 needs cell 5 too
+    marks[5] = AUTO_CROSS
+    expect(deadUnits(level, marks)).toEqual({ rows: [0], cols: [], regions: [0] })
+    marks[8] = CROSS
+    marks[12] = CROSS // column 0 now fully crossed
+    expect(deadUnits(level, marks).cols).toEqual([0])
+    marks[12] = QUEEN // a queen keeps its column alive
+    expect(deadUnits(level, marks).cols).toEqual([])
   })
 })
 
