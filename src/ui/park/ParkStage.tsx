@@ -2,16 +2,23 @@ import type { ReactNode } from 'react'
 import type { CrowdMood } from './Crowd'
 import { ParkPath } from './ParkPath'
 
+interface ParkStageProps {
+  mood: CrowdMood
+  /** Straight paths above and below (flat board). The isometric board draws its own path around the diamond. */
+  paths: boolean
+  children: ReactNode
+}
+
 /**
- * The board between two park paths, with visitors reacting to the game (D-023). The mood comes
- * from `useCrowdReactions`, shared with the mascot.
+ * The board with park paths and visitors reacting to the game (D-023, D-025). The mood comes from
+ * `useCrowdReactions`, shared with the mascot.
  */
-export function ParkStage({ mood, children }: { mood: CrowdMood; children: ReactNode }) {
+export function ParkStage({ mood, paths, children }: ParkStageProps) {
   return (
     <div className="park-stage">
-      <ParkPath mood={mood} side="top" />
+      {paths && <ParkPath mood={mood} side="top" />}
       {children}
-      <ParkPath mood={mood} side="bottom" />
+      {paths && <ParkPath mood={mood} side="bottom" />}
     </div>
   )
 }

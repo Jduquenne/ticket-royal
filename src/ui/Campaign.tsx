@@ -376,7 +376,7 @@ function CampaignGame(props: CampaignGameProps) {
         )}
         <StarsPill stars={active ? starsFor(run) : (victory?.stars ?? 0)} max={MAX_STARS} />
       </div>
-      <ParkStage mood={mood}>
+      <ParkStage mood={mood} paths={prefs.view !== 'iso'}>
         <Board
           level={level}
           marks={game.marks}
@@ -384,6 +384,7 @@ function CampaignGame(props: CampaignGameProps) {
           dead={game.dead}
           colorblind={prefs.colorblind}
           view={prefs.view}
+          mood={mood}
           disabled={game.won || out}
           blocked={blocked}
           hint={shownHint ?? undefined}

@@ -8,10 +8,12 @@ Newest on top.
 - Shared top bar (back, title, gear); level with hearts and stars pills, mascot bubble (tips, hints, mistakes, tier, palier goal, replay note), big Hint button and icon buttons; palier strip and text lines removed. Settings screen over the current one (view with pictures, switches, rules or free play tools). Victory screen. The flat board shrinks so the level fits a phone screen. Fullscreen button moved to the bottom corner.
 - Checked: `npm run check` (50 tests). Headless Chrome at 393 × 780: free play, Lands, grid, level 1, settings over the level, switch to isometric and back, level 1 solved through the free hints up to the victory screen, next level; no page errors. Not tested on the owner's phone.
 
+- Owner's follow-up on PC: top bar and content not aligned (content was 30rem, the bar 720 px); wider on a computer; always the window height; the board first, smaller visitors; in isometric, the path on the diagonal sides. Done: 100dvh screens with a sticky bar and a size container for the board; 46rem column with mouse and a wide window (Lands two by two, levels 10 per row); visitors about 35 % smaller; sandy path around the diamond, visitors on the back sides. Measured in headless Chrome at 393 × 780, 360 × 640, 1280 × 720, 1920 × 1040: page height = window height, level without scroll in flat and iso, bar and content aligned; flow up to the victory again without page errors.
+
 ### Still open
 - Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
-- Free play page: size and seed controls still take three lines on a phone.
-- Isometric view: no path all around the diamond (mockup only); landscape fullscreen hides the paths.
+- Fullscreen button (iso, bottom right) covers the end of the small note under the buttons on a phone.
+- On a small phone (360 × 640) the flat board is 200 px wide: playable for 6 × 6 and 8 × 8, not measured for big boards.
 
 ## 2026-12-08 — Park style in the game (D-024)
 

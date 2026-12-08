@@ -6,6 +6,7 @@ import type { Level } from '../engine/level'
 import { Cross } from './Cross'
 import { FullscreenButton } from './FullscreenButton'
 import { IsoBoard } from './IsoBoard'
+import type { CrowdMood } from './park/Crowd'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 import { Queen } from './Queen'
@@ -25,6 +26,8 @@ interface BoardProps {
   hint?: { focus: readonly number[]; targets: readonly number[] }
   /** Flat grid with crowns, or isometric park board (D-022). */
   view?: BoardView
+  /** Isometric view: visitors on a path around the diamond, in this mood (D-025). */
+  mood?: CrowdMood
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void

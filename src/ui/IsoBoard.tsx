@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { regionStyles } from '../engine/coloring'
 import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/game'
 import type { Level } from '../engine/level'
+import { Crowd, type CrowdMood, type Spot } from './park/Crowd'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 
@@ -38,10 +39,20 @@ interface IsoBoardProps {
   disabled: boolean
   blocked?: ReadonlySet<number>
   hint?: { focus: readonly number[]; targets: readonly number[] }
+  /** Set: a park path runs along the four sides of the diamond, with visitors in this mood (D-025). */
+  mood?: CrowdMood
   onPress(cell: number): void
   onDragOver(cell: number): void
   onRelease(): void
 }
+
+/* Park ground around the board, in cells away from its edges: grass, then the sandy path. */
+const GRASS = 0.6
+const SAND = 1.4
+const WALK = 1.05 // where the visitors stand
+const VISITOR_PX = 1.25 // small visitors: the board matters most
+const PARK_TOP = 64 // room above the back path for the visitors and their emotes
+const PARK_SIDE = 24
 
 type Pt = readonly [number, number]
 const pts = (list: readonly Pt[]) => list.map(([x, y]) => `${x},${y}`).join(' ')
@@ -69,7 +80,7 @@ function shade(hex: string, k: number): string {
   return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`
 }
 
-export function IsoBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, onPress, onDragOver, onRelease }: IsoBoardProps) {
+export function IsoBoard({ level, marks, conflicts, dead, colorblind, disabled, blocked, hint, mood, onPress, onDragOver, onRelease }: IsoBoardProps) {
   const { t } = useTranslation()
   const { size, regions } = level
   const svgRef = useRef<SVGSVGElement>(null)
@@ -175,11 +186,28 @@ export function IsoBoard({ level, marks, conflicts, dead, colorblind, disabled, 
     return parts.join(' ')
   })()
 
+  // With the park: the view grows upward for the back visitors and down to the path's front tip;
+  // the path's left and right corners are cut by the view.
+  const park = mood !== undefined
+  const top = park ? PARK_TOP : WALL + ROOF
+  const side = park ? PARK_SIDE : 6
+  const bottom = park ? ((2 * size + 2 * SAND) * TH) / 2 + 2 : height + 6
+  const ring = (d: number) => pts([iso(-d, -d), iso(size + d, -d), iso(size + d, size + d), iso(-d, size + d)])
+  // Two visitors on each back side, away from the corners the view cuts: behind the board they never
+  // hide a cell. Left side walks down-left, right side down-right.
+  const spot = (x: number, y: number, left: boolean): Spot => {
+    const [sx, sy] = iso(x, y)
+    return { x: sx - 7 * VISITOR_PX, y: sy, dx: left ? -16 : 16, dy: 8 }
+  }
+  const near = 1
+  const far = Math.max(near + 1.2, size - 2)
+  const backSpots = [spot(-WALK, near, true), spot(-WALK, far, true), spot(near, -WALK, false), spot(far, -WALK, false)]
+
   return (
     <svg
       ref={svgRef}
       className="board iso-board"
-      viewBox={`-6 ${-WALL - ROOF} ${width + 12} ${height + WALL + ROOF + 6}`}
+      viewBox={`${-side} ${-top} ${width + 2 * side} ${bottom + top}`}
       role="grid"
       aria-label={t('board.label', { size })}
       onPointerDown={handleDown}
@@ -188,6 +216,14 @@ export function IsoBoard({ level, marks, conflicts, dead, colorblind, disabled, 
       onPointerCancel={handleUp}
       onContextMenu={(event) => event.preventDefault()}
     >
+      {park && (
+        <g aria-hidden="true">
+          <polygon points={ring(SAND)} fill="#ead7ae" />
+          <polygon points={ring((GRASS + SAND) / 2)} fill="none" stroke="#d6bf8f" strokeWidth={2} strokeDasharray="6 8" />
+          <polygon points={ring(GRASS)} fill="#8fcf5f" stroke="#6cb04a" strokeWidth={2} />
+          <Crowd spots={backSpots} mood={mood} px={VISITOR_PX} />
+        </g>
+      )}
       <IsoGround level={level} styles={styles} colorblind={colorblind} />
       {deadOutline && (
         <g aria-hidden="true" data-dead="true">

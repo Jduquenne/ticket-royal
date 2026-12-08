@@ -80,13 +80,19 @@ input[type='checkbox'] {
   height: 1.1rem;
 }
 
+/* One centered column the width of the mockup's phone, so the top bar and the content line up.
+ * The pattern editor keeps a wider page. */
 .app {
-  max-width: 720px;
+  max-width: 30rem;
   margin: 0 auto;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.app.app-wide {
+  max-width: 720px;
 }
 
 h1 {
@@ -282,13 +288,15 @@ h1 {
     order: -1;
     align-self: center;
   }
-  /* No room for the park paths here: the board takes the screen height. */
-  .park-stage:has(.iso-board) > .park-path {
-    display: none;
+  /* `.app` raises the weight above the 100dvh layout rules further down. */
+  .app .game > .park-stage {
+    flex: none;
+    container-type: normal;
   }
-  .board.iso-board {
+  .app .park-stage > .board.iso-board {
     width: auto;
     max-width: 100%;
+    max-height: none;
     height: 100vh;
     height: 100dvh;
   }
@@ -311,10 +319,6 @@ h1 {
 
 .park-path-top {
   margin-bottom: -0.4rem;
-}
-
-.park-stage:has(.iso-board) > .park-path {
-  width: min(100%, 680px);
 }
 
 /* The kiosk (queen) pops in when placed. */
@@ -414,7 +418,6 @@ h1 {
   flex-direction: column;
   align-items: stretch;
   gap: 0.75rem;
-  max-width: 30rem;
 }
 
 .lands-banner {
@@ -536,7 +539,6 @@ h1 {
 }
 
 .level-grid-screen {
-  max-width: 30rem;
   padding: 0.6rem;
   border-radius: 16px;
 }
@@ -704,13 +706,56 @@ h1 {
 
 /* The flat board and its paths shrink so that the whole level (bar, hearts, board, mascot, buttons)
  * fits on a phone screen without scrolling, as in the mockup. */
-.park-stage {
-  --stage-width: min(100%, max(15rem, 100dvh - 29rem), 680px);
+/*
+ * Every screen is exactly the window height (100dvh): the top bar stays, the rest scrolls inside
+ * when it is longer (Lands, grid). On a level, the board and its paths take the height left by
+ * the bar, the pills, the mascot and the buttons, measured with a size container.
+ */
+.app {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding-top: 0;
 }
 
+/* The bar's own top padding replaces the page's, so nothing scrolls above it. */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: none;
+  padding: 1rem 0 0.4rem;
+  background: var(--cream);
+}
+
+.app > *,
+.game > * {
+  flex: none;
+}
+
+.app > .game {
+  flex: 1 0 auto;
+  min-height: 22rem;
+}
+
+.game > .park-stage {
+  flex: 1 1 0;
+  min-height: 12rem;
+  container-type: size;
+  justify-content: center;
+}
+
+/* A path is 560 × 76: both together are 0.27 of the board width, less the top overlap. */
 .park-stage > .board:not(.iso-board),
 .park-stage:not(:has(.iso-board)) > .park-path {
-  width: var(--stage-width);
+  width: min(100cqw, 100cqh / 1.27, 680px);
+}
+
+/* The isometric board draws its own path around the diamond. */
+.park-stage > .board.iso-board {
+  width: min(100cqw, 920px);
+  max-height: 100cqh;
 }
 .top-bar {
   display: flex;
@@ -1131,4 +1176,38 @@ input.switch:checked::before {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* On a computer (mouse, wide window) the column is wider. */
+@media (min-width: 900px) and (pointer: fine) {
+  .app {
+    max-width: 46rem;
+  }
+  .overlay {
+    padding-inline: max(1rem, calc((100vw - 46rem) / 2));
+  }
+  /* Land cards two by two, a palier's 10 levels on one row. */
+  .land-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-tiles {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+
+/* Free play: size, seed and buttons on one row; the labels stay for screen readers. */
+.free-controls {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.free-controls .seed {
+  flex: 1;
+  min-width: 0;
+}
+
+.free-controls .seed input {
+  width: 100%;
+  box-sizing: border-box;
 }

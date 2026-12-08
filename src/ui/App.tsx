@@ -117,7 +117,7 @@ export function App() {
   if (view === 'palette') return <PalettePreview onClose={() => setView('game')} />
   if (view === 'editor') {
     return (
-      <main className="app">
+      <main className="app app-wide">
         <Editor
           colorblind={prefs.colorblind}
           onClose={() => setView('game')}
@@ -135,14 +135,14 @@ export function App() {
         <span>{t('campaign.open')}</span>
       </button>
       <form
-        className="controls"
+        className="controls free-controls"
         onSubmit={(event) => {
           event.preventDefault()
           void generate(size, seedText)
         }}
       >
         <label>
-          {t('controls.size')}
+          <span className="visually-hidden">{t('controls.size')}</span>
           <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
             {SIZES.map((s) => (
               <option key={s} value={s}>
@@ -151,12 +151,12 @@ export function App() {
             ))}
           </select>
         </label>
-        <label>
-          {t('controls.seed')}
+        <label className="seed">
+          <span className="visually-hidden">{t('controls.seed')}</span>
           <input value={seedText} placeholder={t('controls.seedPlaceholder')} onChange={(e) => setSeedText(e.target.value)} />
         </label>
         <button type="submit">{t('controls.generate')}</button>
-        <button type="button" onClick={() => void generate(size, '')}>
+        <button type="button" onClick={() => void generate(size, '')} aria-label={t('controls.random')}>
           🎲
         </button>
       </form>
@@ -265,7 +265,7 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
       ? t('game.say.oops')
       : mood === 'happy'
         ? t('game.say.good')
-        : `${loaded.label}. ${t('game.say.hello')}`
+        : `${loaded.label}. ${t('game.help')}`
 
   return (
     <section className="game">
@@ -276,7 +276,7 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
           </div>
         </div>
       )}
-      <ParkStage mood={mood}>
+      <ParkStage mood={mood} paths={view !== 'iso'}>
         <Board
           level={loaded.level}
           marks={game.marks}
@@ -284,6 +284,7 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
           dead={game.dead}
           colorblind={colorblind}
           view={view}
+          mood={mood}
           disabled={game.won}
           onPress={game.press}
           onDragOver={game.dragOver}
@@ -302,7 +303,6 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
           <RestartIcon />
         </button>
       </div>
-      <p className="small-note">{t('game.help')}</p>
     </section>
   )
 }

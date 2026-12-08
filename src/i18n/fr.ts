@@ -28,6 +28,7 @@ export const fr = {
     seed: 'Graine',
     seedPlaceholder: 'aléatoire',
     generate: 'Générer',
+    random: 'Grille au hasard',
     cancel: 'Annuler la génération',
     generating: 'Génération… essai {{attempt}}, {{checks}} vérifications',
     failed: 'Échec : aucune grille à solution unique trouvée dans la limite d’essais. Essaie une autre graine.',
@@ -40,7 +41,6 @@ export const fr = {
     levelInfo: '{{size}} × {{size}} — graine {{seed}}',
     won: 'Bravo, grille résolue !',
     say: {
-      hello: 'Une reine par ligne, par colonne et par zone, et elles ne se touchent jamais !',
       oops: 'Attention : deux reines se gênent (en rouge).',
       good: 'Bien joué !',
     },

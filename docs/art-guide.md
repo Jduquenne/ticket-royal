@@ -22,7 +22,8 @@ Every drawing of the park theme can be redrawn by an artist without touching the
 | Mascot (living ticket, 4 moods) | `src/ui/park/Mascot.tsx` | 64 × 64 units | Placeholder drawing; idle, talk, happy, oops |
 | Heart, button icons (gear, back, bulb, undo, redo, restart, play) | `src/ui/park/icons.tsx` | 9 × 8 pixels; 24 × 24 units | Line icons take the text color |
 | Victory screen (rays, confetti, fireworks) | `src/ui/Victory.tsx`, `src/index.css` | — | Colors and timings in the CSS |
-| Path above and below the board | `src/ui/park/ParkPath.tsx` | 360 × 76 units | Visitors stand on it |
+| Path above and below the flat board | `src/ui/park/ParkPath.tsx` | 560 × 76 units | Visitors stand on it; wide and low so they stay small |
+| Path around the isometric board | `src/ui/IsoBoard.tsx` (`GRASS`, `SAND`, `WALK`) | in cells | Grass, then sand; visitors on the back sides only |
 
 ## How to redraw
 

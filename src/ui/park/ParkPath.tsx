@@ -5,7 +5,8 @@ import { Crowd, type CrowdMood, type Spot } from './Crowd'
  * Purely decorative: hidden from assistive technology, never catches a touch.
  */
 
-const W = 360
+/** Wide and low so the visitors stay small: the board matters most (owner, D-025). */
+const W = 560
 const H = 76
 const PATH_TOP = 48
 /** Where the visitors stand, as a share of the width; they stroll back and forth. */
