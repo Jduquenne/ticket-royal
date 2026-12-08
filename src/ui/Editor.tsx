@@ -1,0 +1,375 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { emptyMarks } from '../engine/game'
+import type { GenerateProgress } from '../engine/generator'
+import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
+import type { LevelFileError } from '../engine/levelFile'
+import { validatePattern, type Pattern } from '../engine/pattern'
+import { startGeneration, type GenerationJob } from '../worker/generatorClient'
+import { Board, CELL } from './Board'
+import { downloadLevel } from './download'
+import { REGION_STYLES, patternId } from './palette'
+import { PatternDefs } from './Patterns'
+import { randomSeedText, toSeed } from './seed'
+
+const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
+const ERASER = -1
+const NO_DEAD = { rows: [], cols: [], regions: [] }
+const NO_CONFLICTS = new Set<number>()
+const noop = () => {}
+
+interface EditorProps {
+  colorblind: boolean
+  onPlay(level: Level, label: string): void
+  onClose(): void
+}
+
+interface Generated {
+  level: Level
+  seed: string
+}
+
+/**
+ * Pattern editor (D-012): paint regions with a brush, pick their color+pattern, generate a level
+ * around the drawing, play it or export it. Zones are numbered in creation order; empty zones are
+ * dropped and the rest renumbered when generating.
+ */
+export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
+  const { t } = useTranslation()
+  const [size, setSize] = useState(10)
+  const [cells, setCells] = useState<number[]>(() => new Array<number>(100).fill(-1))
+  const [zoneStyles, setZoneStyles] = useState<number[]>([0])
+  const [brush, setBrush] = useState(0)
+  const [seedText, setSeedText] = useState('')
+  const [progress, setProgress] = useState<GenerateProgress | null>(null)
+  const [generated, setGenerated] = useState<Generated | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [fileError, setFileError] = useState<LevelFileError | null>(null)
+  const job = useRef<GenerationJob | null>(null)
+
+  useEffect(() => () => job.current?.cancel(), [])
+
+  // Pattern as the generator sees it: zones without cells dropped, ids renumbered in order.
+  const compact = useMemo(() => {
+    const used = zoneStyles.map((_, zone) => zone).filter((zone) => cells.includes(zone))
+    const newId = new Map(used.map((zone, id) => [zone, id]))
+    const pattern: Pattern = { size, cells: cells.map((zone) => (zone < 0 ? -1 : (newId.get(zone) as number))) }
+    return { pattern, styles: used.map((zone) => zoneStyles[zone] as number) }
+  }, [size, cells, zoneStyles])
+  const patternError = validatePattern(compact.pattern)
+
+  const edited = () => {
+    setGenerated(null)
+    setFailed(false)
+    setFileError(null)
+  }
+
+  const paint = (cell: number) => {
+    if (cells[cell] === brush) return
+    setCells((current) => current.map((zone, i) => (i === cell ? brush : zone)))
+    edited()
+  }
+
+  const resize = (next: number) => {
+    setSize(next)
+    setCells(new Array<number>(next * next).fill(-1))
+    edited()
+  }
+
+  const addZone = () => {
+    const used = new Set(zoneStyles)
+    const style = REGION_STYLES.findIndex((_, s) => !used.has(s))
+    setZoneStyles([...zoneStyles, style < 0 ? zoneStyles.length % REGION_STYLES.length : style])
+    setBrush(zoneStyles.length)
+  }
+
+  const deleteZone = (zone: number) => {
+    setCells(cells.map((id) => (id === zone ? -1 : id > zone ? id - 1 : id)))
+    setZoneStyles(zoneStyles.filter((_, z) => z !== zone))
+    setBrush(ERASER)
+    edited()
+  }
+
+  const setStyle = (zone: number, style: number) => {
+    setZoneStyles(zoneStyles.map((s, z) => (z === zone ? style : s)))
+    // Colors do not change the grid: keep the generated level, only recolor it.
+    setGenerated((g) => (g ? { ...g, level: { ...g.level, styles: compactStyles(zone, style) } } : g))
+  }
+  const compactStyles = (zone: number, style: number) =>
+    zoneStyles
+      .map((s, z) => (z === zone ? style : s))
+      .filter((_, z) => cells.includes(z))
+
+  const cancel = () => {
+    job.current?.cancel()
+    job.current = null
+    setProgress(null)
+  }
+
+  const generate = async (text: string) => {
+    if (patternError) return
+    cancel()
+    const seed = text.trim() || randomSeedText()
+    setSeedText(seed)
+    edited()
+    setProgress({ attempt: 1, maxAttempts: 0, checks: 0 })
+    const current = startGeneration(size, toSeed(seed), setProgress, compact.pattern)
+    job.current = current
+    const result = await current.result
+    if (job.current !== current) return
+    job.current = null
+    setProgress(null)
+    if (!result) return
+    if (!result.ok) {
+      setFailed(true)
+      return
+    }
+    const level: Level = compact.styles.length ? { ...result.level, styles: compact.styles } : result.level
+    setGenerated({ level, seed })
+  }
+
+  // With the eraser, the style row stays in place (hidden) so the canvas does not jump.
+  const selected = brush >= 0 ? brush : (zoneStyles.length > 0 ? 0 : null)
+
+  return (
+    <section className="editor">
+      {/* Pattern definitions for the swatches, which always show their pattern. */}
+      <svg className="defs" aria-hidden="true">
+        <PatternDefs />
+      </svg>
+      <header className="palette-header">
+        <h2>{t('editor.title')}</h2>
+        <button type="button" onClick={onClose}>
+          {t('editor.close')}
+        </button>
+      </header>
+      <p className="help">{t('editor.help')}</p>
+      <div className="controls">
+        <label>
+          {t('controls.size')}
+          <select value={size} onChange={(e) => resize(Number(e.target.value))}>
+            {SIZES.map((s) => (
+              <option key={s} value={s}>
+                {s} × {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={() => resize(size)}>
+          {t('editor.clear')}
+        </button>
+      </div>
+      <div className="zones" role="toolbar" aria-label={t('editor.brush')}>
+        {zoneStyles.map((style, zone) => (
+          <button
+            key={zone}
+            type="button"
+            className="zone-button"
+            aria-pressed={brush === zone}
+            onClick={() => setBrush(zone)}
+          >
+            <Swatch style={style} />
+            {t('editor.zone', { n: zone + 1 })}
+          </button>
+        ))}
+        <button type="button" onClick={addZone} disabled={zoneStyles.length >= size}>
+          {t('editor.newZone')}
+        </button>
+        <button type="button" className="zone-button" aria-pressed={brush === ERASER} onClick={() => setBrush(ERASER)}>
+          {t('editor.eraser')}
+        </button>
+      </div>
+      {selected !== null && (
+        <div
+          className="styles"
+          role="radiogroup"
+          aria-label={t('editor.style', { n: selected + 1 })}
+          style={brush === ERASER ? { visibility: 'hidden' } : undefined}
+        >
+          <span>{t('editor.style', { n: selected + 1 })}</span>
+          {REGION_STYLES.map((style, index) => (
+            <button
+              key={index}
+              type="button"
+              role="radio"
+              aria-checked={zoneStyles[selected] === index}
+              className="style-button"
+              title={`${t(`colors.${style.name}`)} — ${t(`patterns.${style.pattern}`)}`}
+              aria-label={`${t(`colors.${style.name}`)} — ${t(`patterns.${style.pattern}`)}`}
+              onClick={() => setStyle(selected, index)}
+            >
+              <Swatch style={index} />
+            </button>
+          ))}
+          <button type="button" onClick={() => deleteZone(selected)}>
+            {t('editor.deleteZone')}
+          </button>
+        </div>
+      )}
+      <Canvas size={size} cells={cells} zoneStyles={zoneStyles} colorblind={colorblind} onPaint={paint} />
+      {patternError && (
+        <p className="status error" role="alert">
+          {t(`editor.errors.${patternError}`, { size })}
+        </p>
+      )}
+      <form
+        className="controls"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void generate(seedText)
+        }}
+      >
+        <label>
+          {t('controls.seed')}
+          <input value={seedText} placeholder={t('controls.seedPlaceholder')} onChange={(e) => setSeedText(e.target.value)} />
+        </label>
+        <button type="submit" disabled={patternError !== null}>
+          {t('editor.generate')}
+        </button>
+        <button type="button" disabled={patternError !== null} onClick={() => void generate('')}>
+          🎲
+        </button>
+      </form>
+      {progress && (
+        <p className="status" role="status">
+          {t('controls.generating', { attempt: progress.attempt, checks: progress.checks })}{' '}
+          <button type="button" onClick={cancel}>
+            {t('controls.cancel')}
+          </button>
+        </p>
+      )}
+      {failed && (
+        <p className="status error" role="alert">
+          {t('editor.failed')}
+        </p>
+      )}
+      {fileError && (
+        <p className="status error" role="alert">
+          {t(`files.errors.${fileError}`)}
+        </p>
+      )}
+      {generated && (
+        <div className="game">
+          <p className="level-info">{t('editor.result', { size, seed: generated.seed })}</p>
+          <Board
+            level={generated.level}
+            marks={emptyMarks(generated.level)}
+            conflicts={NO_CONFLICTS}
+            dead={NO_DEAD}
+            colorblind={colorblind}
+            disabled
+            onPress={noop}
+            onDragOver={noop}
+            onRelease={noop}
+          />
+          <div className="actions">
+            <button type="button" onClick={() => onPlay(generated.level, t('editor.levelLabel', { size, seed: generated.seed }))}>
+              {t('editor.play')}
+            </button>
+            <button type="button" onClick={() => setFileError(downloadLevel(generated.level))}>
+              {t('files.export')}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** A small square showing a style: color plus its pattern (always, to pick by pattern too). */
+function Swatch({ style }: { style: number }) {
+  return (
+    <svg className="swatch" viewBox="0 0 20 20" aria-hidden="true">
+      <rect width={20} height={20} fill={REGION_STYLES[style]?.color} />
+      <rect width={20} height={20} fill={`url(#${patternId(style)})`} />
+    </svg>
+  )
+}
+
+interface CanvasProps {
+  size: number
+  cells: readonly number[]
+  zoneStyles: readonly number[]
+  colorblind: boolean
+  onPaint(cell: number): void
+}
+
+/** The drawing: free cells white, painted cells in their zone's style, thick lines between zones. */
+function Canvas({ size, cells, zoneStyles, colorblind, onPaint }: CanvasProps) {
+  const { t } = useTranslation()
+  const svgRef = useRef<SVGSVGElement>(null)
+  const painting = useRef(false)
+  const extent = size * CELL
+
+  const borders = useMemo(() => {
+    const parts: string[] = []
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const cell = row * size + col
+        if (col < size - 1 && cells[cell] !== cells[cell + 1]) parts.push(`M${(col + 1) * CELL},${row * CELL} V${(row + 1) * CELL}`)
+        if (row < size - 1 && cells[cell] !== cells[cell + size]) parts.push(`M${col * CELL},${(row + 1) * CELL} H${(col + 1) * CELL}`)
+      }
+    }
+    return parts.join(' ')
+  }, [size, cells])
+
+  const gridLines = useMemo(() => {
+    const parts: string[] = []
+    for (let i = 1; i < size; i++) parts.push(`M${i * CELL},0 V${extent} M0,${i * CELL} H${extent}`)
+    return parts.join(' ')
+  }, [size, extent])
+
+  const cellAt = (event: PointerEvent<SVGSVGElement>): number => {
+    const box = svgRef.current?.getBoundingClientRect()
+    if (!box) return -1
+    const col = Math.floor(((event.clientX - box.left) / box.width) * size)
+    const row = Math.floor(((event.clientY - box.top) / box.height) * size)
+    return row < 0 || row >= size || col < 0 || col >= size ? -1 : row * size + col
+  }
+
+  return (
+    <svg
+      ref={svgRef}
+      className="board editor-board"
+      viewBox={`-3 -3 ${extent + 6} ${extent + 6}`}
+      role="img"
+      aria-label={t('editor.canvas', { size })}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button > 0) return
+        const cell = cellAt(event)
+        if (cell < 0) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        painting.current = true
+        onPaint(cell)
+      }}
+      onPointerMove={(event) => {
+        if (!painting.current || !event.isPrimary) return
+        const cell = cellAt(event)
+        if (cell >= 0) onPaint(cell)
+      }}
+      onPointerUp={() => {
+        painting.current = false
+      }}
+      onPointerCancel={() => {
+        painting.current = false
+      }}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {colorblind && <PatternDefs />}
+      {cells.map((zone, cell) => {
+        const x = (cell % size) * CELL
+        const y = Math.floor(cell / size) * CELL
+        const style = zone >= 0 ? (zoneStyles[zone] as number) : -1
+        return (
+          <g key={cell}>
+            <rect x={x} y={y} width={CELL} height={CELL} fill={style >= 0 ? REGION_STYLES[style]?.color : '#ffffff'} data-zone={zone} />
+            {colorblind && style >= 0 && <rect x={x} y={y} width={CELL} height={CELL} fill={`url(#${patternId(style)})`} />}
+          </g>
+        )
+      })}
+      <path d={gridLines} stroke="rgba(0, 0, 0, 0.28)" strokeWidth={1} fill="none" />
+      <path d={borders} stroke="#161616" strokeWidth={4} strokeLinecap="square" fill="none" />
+      <rect x={0} y={0} width={extent} height={extent} stroke="#161616" strokeWidth={5} fill="none" />
+    </svg>
+  )
+}

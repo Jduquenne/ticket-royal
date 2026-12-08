@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GenerateProgress } from '../engine/generator'
 import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
-import { exportLevel, importLevel, type LevelFileError } from '../engine/levelFile'
-import { seedFromText } from '../engine/prng'
+import { importLevel, type LevelFileError } from '../engine/levelFile'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board } from './Board'
+import { downloadLevel } from './download'
+import { Editor } from './Editor'
 import { PalettePreview } from './PalettePreview'
+import { randomSeedText, toSeed } from './seed'
 import { Timer } from './Timer'
 import { useGame } from './useGame'
 import { usePrefs } from './usePrefs'
@@ -19,17 +21,10 @@ interface Loaded {
   startedAt: number
 }
 
-/** A typed seed: a number is used as is, any other text is hashed. */
-function toSeed(text: string): number {
-  return /^\d+$/.test(text) ? Number(text) >>> 0 : seedFromText(text)
-}
-
-const randomSeedText = () => String(Math.floor(Math.random() * 1_000_000))
-
 export function App() {
   const { t } = useTranslation()
   const [prefs, setPrefs] = usePrefs()
-  const [view, setView] = useState<'game' | 'palette'>('game')
+  const [view, setView] = useState<'game' | 'palette' | 'editor'>('game')
   const [size, setSize] = useState(8)
   const [seedText, setSeedText] = useState('')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -60,19 +55,7 @@ export function App() {
     setLoaded({ level: result.level, label: t('game.levelInfo', { size, seed: text }), startedAt: performance.now() })
   }, [t])
 
-  const download = (level: Level) => {
-    const exported = exportLevel(level)
-    if (!exported.ok) {
-      setFileError(exported.error)
-      return
-    }
-    const url = URL.createObjectURL(new Blob([exported.text], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `queens-${level.size}x${level.size}.json`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  const download = (level: Level) => setFileError(downloadLevel(level))
 
   const upload = async (file: File) => {
     cancel()
@@ -101,6 +84,23 @@ export function App() {
   }, [generate])
 
   if (view === 'palette') return <PalettePreview onClose={() => setView('game')} />
+  if (view === 'editor') {
+    return (
+      <main className="app">
+        <Editor
+          colorblind={prefs.colorblind}
+          onClose={() => setView('game')}
+          onPlay={(level, label) => {
+            cancel()
+            setFailed(false)
+            setFileError(null)
+            setLoaded({ level, label, startedAt: performance.now() })
+            setView('game')
+          }}
+        />
+      </main>
+    )
+  }
 
   return (
     <main className="app">
@@ -184,6 +184,9 @@ export function App() {
         </label>
         <button type="button" onClick={() => setView('palette')}>
           {t('controls.palette')}
+        </button>
+        <button type="button" onClick={() => setView('editor')}>
+          {t('editor.open')}
         </button>
       </div>
     </main>
