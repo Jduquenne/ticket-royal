@@ -1,0 +1,82 @@
+import { validateLevel, type Level, type LevelError } from './level'
+import { solve } from './solver'
+
+/**
+ * Level file format (D-007): the grid only, never the solution nor the seed (the seed would
+ * regenerate the solution). Regions are written row by row so the file stays readable.
+ *
+ * { "format": "queens-level", "version": 1, "size": 8, "regions": [[0, 0, 1, ...], ...] }
+ */
+export const FORMAT = 'queens-level'
+export const VERSION = 1
+
+export type LevelFileError =
+  | 'invalid-json'
+  | 'wrong-format'
+  | 'unsupported-version'
+  | LevelError
+  | 'no-solution'
+  | 'several-solutions'
+  | 'too-hard'
+
+export type UniquenessError = 'no-solution' | 'several-solutions' | 'too-hard'
+
+/** Node cap for checks on files: far above what generated 16×16 levels need. */
+const NODE_CAP = 2_000_000
+
+/** Proves the level has exactly one solution. */
+export function checkUnique(level: Level): UniquenessError | null {
+  const result = solve(level, { limit: 2, maxNodes: NODE_CAP })
+  if (!result.complete) return 'too-hard'
+  if (result.solutions.length === 0) return 'no-solution'
+  if (result.solutions.length > 1) return 'several-solutions'
+  return null
+}
+
+/** Serializes a level, after proving it is well-formed and unique. */
+export function exportLevel(level: Level): { ok: true; text: string } | { ok: false; error: LevelFileError } {
+  const error = validateLevel(level) ?? checkUnique(level)
+  if (error) return { ok: false, error }
+  const rows: string[] = []
+  for (let row = 0; row < level.size; row++) {
+    rows.push(`    [${level.regions.slice(row * level.size, (row + 1) * level.size).join(', ')}]`)
+  }
+  const text = `{
+  "format": "${FORMAT}",
+  "version": ${VERSION},
+  "size": ${level.size},
+  "regions": [
+${rows.join(',\n')}
+  ]
+}
+`
+  return { ok: true, text }
+}
+
+/** Parses a level file and proves the level is well-formed and unique before it can be played. */
+export function importLevel(text: string): { ok: true; level: Level } | { ok: false; error: LevelFileError } {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'invalid-json' }
+  }
+  if (typeof data !== 'object' || data === null) return { ok: false, error: 'wrong-format' }
+  const file = data as Record<string, unknown>
+  if (file.format !== FORMAT) return { ok: false, error: 'wrong-format' }
+  if (file.version !== VERSION) return { ok: false, error: 'unsupported-version' }
+  const size = file.size
+  const rows = file.regions
+  if (typeof size !== 'number' || !Array.isArray(rows) || !rows.every(Array.isArray)) {
+    return { ok: false, error: 'wrong-format' }
+  }
+  if (rows.length !== size || !rows.every((row: unknown[]) => row.length === size)) {
+    return { ok: false, error: 'wrong-cell-count' }
+  }
+  const regions = (rows as unknown[][]).flat()
+  if (!regions.every((id) => typeof id === 'number')) return { ok: false, error: 'bad-region-id' }
+  const level: Level = { size, regions: regions as number[] }
+  const error = validateLevel(level) ?? checkUnique(level)
+  if (error) return { ok: false, error }
+  return { ok: true, level }
+}

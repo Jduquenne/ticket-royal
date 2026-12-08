@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { generateLevel } from './generator'
+import { exportLevel, importLevel } from './levelFile'
+
+const generated = (size: number, seed: number) => {
+  const result = generateLevel({ size, seed })
+  if (!result.ok) throw new Error('generation failed')
+  return result
+}
+
+describe('level files', () => {
+  it('round-trips a generated level, without the solution', () => {
+    const { level, solution } = generated(9, 7)
+    const exported = exportLevel(level)
+    if (!exported.ok) throw new Error(exported.error)
+    expect(exported.text).not.toContain('solution')
+    expect(exported.text).not.toContain('seed')
+    expect(JSON.parse(exported.text)).toMatchObject({ format: 'queens-level', version: 1, size: 9 })
+    const imported = importLevel(exported.text)
+    expect(imported).toEqual({ ok: true, level })
+    expect(solution).toHaveLength(9)
+  })
+
+  it('rejects broken files with a reason', () => {
+    expect(importLevel('{nope')).toEqual({ ok: false, error: 'invalid-json' })
+    expect(importLevel('{"format":"other"}')).toEqual({ ok: false, error: 'wrong-format' })
+    expect(importLevel('{"format":"queens-level","version":2}')).toEqual({ ok: false, error: 'unsupported-version' })
+    expect(importLevel('{"format":"queens-level","version":1,"size":4,"regions":[[0,1,2,3]]}')).toEqual({
+      ok: false,
+      error: 'wrong-cell-count',
+    })
+  })
+
+  it('rejects a level with several solutions, on import and on export', () => {
+    const size = 6
+    const stripes = Array.from({ length: size }, (_, row) => new Array<number>(size).fill(row))
+    const text = JSON.stringify({ format: 'queens-level', version: 1, size, regions: stripes })
+    expect(importLevel(text)).toEqual({ ok: false, error: 'several-solutions' })
+    expect(exportLevel({ size, regions: stripes.flat() })).toEqual({ ok: false, error: 'several-solutions' })
+  })
+
+  it('rejects a level with no solution', () => {
+    // Regions 0 and 1 are single cells in the same row: they cannot both hold a queen.
+    const regions = [
+      [0, 1, 2, 2],
+      [2, 2, 2, 2],
+      [3, 3, 3, 3],
+      [3, 3, 3, 3],
+    ]
+    const result = importLevel(JSON.stringify({ format: 'queens-level', version: 1, size: 4, regions }))
+    expect(result).toEqual({ ok: false, error: 'no-solution' })
+  })
+})
