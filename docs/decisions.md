@@ -163,3 +163,7 @@ Owner: stars need a goal. Options shown (gate, medals, stars as currency); owner
 - **Medals per palier**: bronze 20, silver 25, gold 30 (emoji and word, not color alone), shown under the palier track and in the level list.
 - Playtest numbers behind the threshold (simulated, D-019 rules): a normal player gets 25–27 stars per palier, an expert 28–30, a beginner who never learns 18 in palier 1.
 - Stars as a currency stay an open idea of the owner.
+
+## D-021 — Amusement park theme (2026-12-08)
+
+The owner wants the game to be their own, not a themeless copy of Queens: the theme is **an amusement park** (their passion; the "rollercoaster theme" idea F-32 from phase 0). After an analysis of star-progression puzzle games, the proposal is in `docs/game-design.md`: themed pieces, a park-building meta paid with tickets earned from stars, one new rule per zone of the park, healthy pacing without energy. Every detail there is still for the owner to decide.

@@ -46,7 +46,7 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-30 | Optional automatic crosses around a new queen, off by default, removed with the queen (D-011) | must |
 | F-33 | Dead row, column or region (all crossed, no queen) marked without color alone (D-011) | must |
 | F-31 | Zoom and pan for large grids | later |
-| F-32 | Rollercoaster theme | later |
+| F-32 | Amusement park theme (D-021, see docs/game-design.md) | next |
 
 ### Colorblind mode
 
