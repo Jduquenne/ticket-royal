@@ -9,6 +9,7 @@ import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board, CELL } from './Board'
 import { downloadLevel } from './download'
 import { floodCells, paintCells, rectCells, withMirror } from './drawTools'
+import { MIN_SHAPE_SIZE, SHAPES, digitsTemplate, shapeTemplate, type Template } from './templates'
 import { createdMatchesDrawing, emptyDraft, loadDraft, saveDraft } from './editorStorage'
 import { REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
@@ -115,6 +116,32 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     rectStart.current = null
   }
 
+  const [digits, setDigits] = useState('')
+  const [digitsError, setDigitsError] = useState(false)
+
+  /** Replaces the drawing with a ready-made one, after confirmation if something is drawn. */
+  const applyTemplate = (template: Template) => {
+    if (cells.some((zone) => zone >= 0) && !window.confirm(t('editor.templates.replace'))) return
+    setCells(template.cells)
+    setZoneStyles(template.zoneStyles)
+    setBrush(0)
+    edited()
+  }
+
+  const writeDigits = () => {
+    const template = digitsTemplate(size, digits)
+    setDigitsError(!template)
+    if (template) applyTemplate(template)
+  }
+
+  /** Back to a blank drawing: cells, zones and their colors (one fresh zone 1). */
+  const clearAll = () => {
+    setCells(new Array<number>(size * size).fill(-1))
+    setZoneStyles([0])
+    setBrush(0)
+    edited()
+  }
+
   const resize = (next: number) => {
     setSize(next)
     setCells(new Array<number>(next * next).fill(-1))
@@ -217,10 +244,52 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
             ))}
           </select>
         </label>
-        <button type="button" onClick={() => resize(size)}>
+        <button type="button" onClick={clearAll}>
           {t('editor.clear')}
         </button>
       </div>
+      <div className="zones" role="toolbar" aria-label={t('editor.templates.title')}>
+        <span>{t('editor.templates.title')}</span>
+        {SHAPES.map((shape) => (
+          <button
+            key={shape}
+            type="button"
+            disabled={size < MIN_SHAPE_SIZE[shape]}
+            title={size < MIN_SHAPE_SIZE[shape] ? t('editor.templates.tooSmall', { n: MIN_SHAPE_SIZE[shape] }) : undefined}
+            onClick={() => {
+              const template = shapeTemplate(size, shape)
+              if (template) applyTemplate(template)
+            }}
+          >
+            {t(`editor.templates.${shape}`)}
+          </button>
+        ))}
+        <form
+          className="zones"
+          onSubmit={(event) => {
+            event.preventDefault()
+            writeDigits()
+          }}
+        >
+          <input
+            className="digits"
+            value={digits}
+            inputMode="numeric"
+            placeholder={t('editor.templates.digitsPlaceholder')}
+            aria-label={t('editor.templates.digitsLabel')}
+            onChange={(e) => {
+              setDigits(e.target.value)
+              setDigitsError(false)
+            }}
+          />
+          <button type="submit">{t('editor.templates.write')}</button>
+        </form>
+      </div>
+      {digitsError && (
+        <p className="status error" role="alert">
+          {t('editor.templates.digitsDontFit', { size })}
+        </p>
+      )}
       <div className="zones" role="toolbar" aria-label={t('editor.brush')}>
         {zoneStyles.map((style, zone) => (
           <button
