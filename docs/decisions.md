@@ -139,4 +139,5 @@ Owner request: a hint button in the campaign; a hint costs a life and must reall
 - A cross the player put on a solution cell is pointed out first ("this cross is wrong").
 - Queens on the board are always right in the campaign (wrong ones are refused), so the player's board is a valid start for the solver.
 - Cost: one life, **never the last one** (button disabled at 1 life, so never in très difficile levels). The hint stays shown until the board changes; asking again needs a new life.
+- **Owner's tests only**: with the dev server (`npm run dev`) hints are free and available at 1 life, button "Indice (gratuit en test)". A build always charges a life (`import.meta.env.DEV` is false there; checked that the build only uses the paid label).
 - The logic solver now describes each deduction before applying it; ratings and campaign grids are unchanged (checked on 30 campaign levels and 120 ratings).
