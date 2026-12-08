@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { emptyMarks } from '../engine/game'
 import type { GenerateProgress } from '../engine/generator'
-import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
+import { MAX_SIZE, MIN_SIZE, isRegionConnected, type Level } from '../engine/level'
 import type { LevelFileError } from '../engine/levelFile'
 import { validatePattern, type Pattern } from '../engine/pattern'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
 import { Board, CELL } from './Board'
 import { downloadLevel } from './download'
+import { floodCells, paintCells, rectCells, withMirror } from './drawTools'
 import { createdMatchesDrawing, emptyDraft, loadDraft, saveDraft } from './editorStorage'
 import { REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
@@ -15,6 +16,8 @@ import { randomSeedText, toSeed } from './seed'
 
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
 const ERASER = -1
+type Tool = 'brush' | 'fill' | 'rect'
+const TOOLS: Tool[] = ['brush', 'fill', 'rect']
 /** Seeds tried one after the other before reporting that the drawing gives no level. */
 const MAX_SEEDS = 20
 const NO_DEAD = { rows: [], cols: [], regions: [] }
@@ -46,6 +49,10 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
   const [zoneStyles, setZoneStyles] = useState<number[]>(draft.zoneStyles)
   const [muted, setMuted] = useState(draft.muted)
   const [brush, setBrush] = useState(0)
+  const [tool, setTool] = useState<Tool>('brush')
+  const [mirror, setMirror] = useState(false)
+  /** Rectangle being dragged: its first corner and the drawing before it. */
+  const rectStart = useRef<{ anchor: number; before: number[] } | null>(null)
   const [seedTry, setSeedTry] = useState(0)
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
   /** Preview of the level generated from the current drawing (cleared when the drawing changes). */
@@ -68,6 +75,11 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     return { pattern, styles: used.map((zone) => zoneStyles[zone] as number) }
   }, [size, cells, zoneStyles])
   const patternError = validatePattern(compact.pattern)
+  // Name the split zone, in the editor's own numbering.
+  const splitZone =
+    patternError === 'disconnected-region'
+      ? zoneStyles.findIndex((_, zone) => cells.includes(zone) && !isRegionConnected({ size, regions: cells }, zone))
+      : -1
 
   const edited = () => {
     setGenerated(null)
@@ -75,10 +87,32 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
     setFileError(null)
   }
 
-  const paint = (cell: number) => {
-    if (cells[cell] === brush) return
-    setCells((current) => current.map((zone, i) => (i === cell ? brush : zone)))
+  /** Paints `targets` (and their mirror images) with the current brush, on top of `base`. */
+  const paint = (targets: number[], base?: number[]) => {
+    const list = withMirror(size, targets, mirror)
+    if (!base && list.every((cell) => cells[cell] === brush)) return
+    // Without a base, paint on the latest drawing: fast drags may outrun renders.
+    setCells((current) => paintCells(base ?? current, list, brush))
     edited()
+  }
+
+  const strokeStart = (cell: number) => {
+    if (tool === 'brush') paint([cell])
+    else if (tool === 'fill') paint(floodCells(size, cells, cell))
+    else {
+      rectStart.current = { anchor: cell, before: cells }
+      paint([cell])
+    }
+  }
+  const strokeMove = (cell: number) => {
+    if (tool === 'brush') paint([cell])
+    else if (tool === 'rect' && rectStart.current) {
+      const { anchor, before } = rectStart.current
+      paint(rectCells(size, anchor, cell), before)
+    }
+  }
+  const strokeEnd = () => {
+    rectStart.current = null
   }
 
   const resize = (next: number) => {
@@ -238,10 +272,30 @@ export function Editor({ colorblind, onPlay, onClose }: EditorProps) {
         <input type="checkbox" checked={muted} onChange={(e) => toggleMuted(e.target.checked)} />
         {t('editor.muted')}
       </label>
-      <Canvas size={size} cells={cells} zoneStyles={zoneStyles} colorblind={colorblind} onPaint={paint} />
+      <div className="zones" role="toolbar" aria-label={t('editor.tools')}>
+        {TOOLS.map((name) => (
+          <button key={name} type="button" className="zone-button" aria-pressed={tool === name} onClick={() => setTool(name)}>
+            {t(`editor.tool.${name}`)}
+          </button>
+        ))}
+        <label>
+          <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} />
+          {t('editor.mirror')}
+        </label>
+      </div>
+      <Canvas
+        size={size}
+        cells={cells}
+        zoneStyles={zoneStyles}
+        colorblind={colorblind}
+        mirror={mirror}
+        onStart={strokeStart}
+        onMove={strokeMove}
+        onEnd={strokeEnd}
+      />
       {patternError && (
         <p className="status error" role="alert">
-          {t(`editor.errors.${patternError}`, { size })}
+          {splitZone >= 0 ? t('editor.splitZone', { n: splitZone + 1 }) : t(`editor.errors.${patternError}`, { size })}
         </p>
       )}
       <div className="controls">
@@ -310,14 +364,25 @@ interface CanvasProps {
   cells: readonly number[]
   zoneStyles: readonly number[]
   colorblind: boolean
-  onPaint(cell: number): void
+  /** Show the mirror axis. */
+  mirror: boolean
+  onStart(cell: number): void
+  onMove(cell: number): void
+  onEnd(): void
 }
 
 /** The drawing: free cells white, painted cells in their zone's style, thick lines between zones. */
-function Canvas({ size, cells, zoneStyles, colorblind, onPaint }: CanvasProps) {
+function Canvas({ size, cells, zoneStyles, colorblind, mirror, onStart, onMove, onEnd }: CanvasProps) {
   const { t } = useTranslation()
   const svgRef = useRef<SVGSVGElement>(null)
   const painting = useRef(false)
+  const lastCell = useRef(-1)
+  const stop = () => {
+    if (!painting.current) return
+    painting.current = false
+    lastCell.current = -1
+    onEnd()
+  }
   const extent = size * CELL
 
   const borders = useMemo(() => {
@@ -359,19 +424,18 @@ function Canvas({ size, cells, zoneStyles, colorblind, onPaint }: CanvasProps) {
         if (cell < 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
         painting.current = true
-        onPaint(cell)
+        lastCell.current = cell
+        onStart(cell)
       }}
       onPointerMove={(event) => {
         if (!painting.current || !event.isPrimary) return
         const cell = cellAt(event)
-        if (cell >= 0) onPaint(cell)
+        if (cell < 0 || cell === lastCell.current) return
+        lastCell.current = cell
+        onMove(cell)
       }}
-      onPointerUp={() => {
-        painting.current = false
-      }}
-      onPointerCancel={() => {
-        painting.current = false
-      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
       onContextMenu={(event) => event.preventDefault()}
     >
       {colorblind && <PatternDefs />}
@@ -389,6 +453,9 @@ function Canvas({ size, cells, zoneStyles, colorblind, onPaint }: CanvasProps) {
       <path d={gridLines} stroke="rgba(0, 0, 0, 0.28)" strokeWidth={1} fill="none" />
       <path d={borders} stroke="#161616" strokeWidth={4} strokeLinecap="square" fill="none" />
       <rect x={0} y={0} width={extent} height={extent} stroke="#161616" strokeWidth={5} fill="none" />
+      {mirror && (
+        <path d={`M${extent / 2},0 V${extent}`} stroke="#1f5fd1" strokeWidth={3} strokeDasharray="8 5" aria-hidden="true" />
+      )}
     </svg>
   )
 }
