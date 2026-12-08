@@ -10,7 +10,7 @@ Newest on top.
 - UI: `💡 Indice (−1 vie)`, disabled at 1 life and while a hint is shown; blue inner frames for the reason, orange dashed circles for the cells to act on, a sentence below the board. A first try with a blue wash over cells mixed with region colors into new-looking colors: replaced by frames.
 - Browser check (headless Chrome): owner's level 8 position replayed: hint 1 = "a queen on the circled cell would empty this region" (the same cell as the manual hint), 3 → 2 lives; after crossing it, hint 2 = "rows 1, 3 and 5 only have room in 3 regions" with 9 cells circled, 2 → 1 life, button then disabled; reload keeps 1 life. No page errors.
 
-- Owner request: free hints for his tests only: free on the dev server (`import.meta.env.DEV`), paid in any build.
+- Owner request: free hints for the owner's tests only: free on the dev server (`import.meta.env.DEV`), paid in any build.
 
 ### Still open
 - Not tried by the owner; sentences may need rewording after use.
