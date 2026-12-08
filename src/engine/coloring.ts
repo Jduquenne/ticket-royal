@@ -25,8 +25,9 @@ export const BACKGROUND_STYLE_COUNT = 6
  * Styles chosen by the owner (`level.styles`, D-012) are kept as is; the other regions avoid them
  * when there are few regions, and avoid their neighbours' styles otherwise.
  * With `level.background === 'muted'` (D-015), the other regions take the muted styles
- * (styleCount..styleCount+5), never alike between neighbours; a vivid style unused by the owner
- * is the fallback if six are not enough.
+ * (styleCount..styleCount+5) and every region gets its own style (two far-apart regions alike read
+ * as one region): once the six are used, vivid styles unused by the owner are the fallback
+ * (6 + 12 styles always cover 16 regions).
  */
 export function regionStyles(level: Level, styleCount = 12): number[] {
   const n = level.size
@@ -51,8 +52,9 @@ export function regionStyles(level: Level, styleCount = 12): number[] {
   const muted = Array.from({ length: BACKGROUND_STYLE_COUNT }, (_, i) => styleCount + i)
   const ownerStyles = new Set(chosen)
   const tiers = level.background === 'muted' ? [muted, vivid.filter((s) => !ownerStyles.has(s)), vivid] : [vivid]
+  const distinct = level.background === 'muted'
   for (const r of order) {
-    const taken = new Set([...neighbours[r]!].map((nb) => style[nb]))
+    const taken = new Set(distinct ? style : [...neighbours[r]!].map((nb) => style[nb]))
     let best = -1
     for (const tier of tiers) {
       for (const s of tier) {
