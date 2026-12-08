@@ -2,7 +2,7 @@
 
 ## Current focus
 
-Phase 7 — campaign mode (D-017), hints (D-018), stars and teaching (D-019), palier gate and medals (D-020) done. Theme chosen: amusement park (D-021, proposal in `docs/game-design.md`); isometric board kept as an option (D-022). Animated mockup on branch `mockup/park-ui` (`#maquette`); owner's verdict: clean but no soul. Decided (D-023): Lands of 50 levels, Land select and level grid, old-school cartoon pixel art with visitor emotes. Next: owner's answers on soul and new concept images, then a second mockup in that style (Land select, level grid, level with visitors and emotes, victory).
+Phase 7 — campaign mode (D-017), hints (D-018), stars and teaching (D-019), palier gate and medals (D-020) done. Theme chosen: amusement park (D-021, proposal in `docs/game-design.md`); isometric board kept as an option (D-022). Animated mockup on branch `mockup/park-ui` (`#maquette`); owner's verdict: clean but no soul. Decided (D-023): Lands of 50 levels, Land select and level grid, old-school cartoon pixel art with visitor emotes. Second mockup validated (layout); the park style is now in the game (D-024): skin, kiosk queens, visitors reacting around the board, campaign by Lands with a level grid. Next, for the owner: Land names and themes, an artist for the drawings (docs/art-guide.md), then the rest of the mockup (victory screen, settings menu, mascot, tickets).
 
 ## Phases
 

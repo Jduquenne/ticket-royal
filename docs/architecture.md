@@ -7,6 +7,7 @@ src/
   engine/      Pure TypeScript: grid model, solver, generator, PRNG, level format. No React, no DOM.
   worker/      Web Worker entry + typed messages; runs the generator off the main thread.
   ui/          React components (board, controls, colorblind palette, queen icon).
+    park/      Drawings of the park theme (visitors, emotes, Land scenes, pixel icons), kept apart so an artist can redo them (D-024, docs/art-guide.md).
   i18n/        i18next setup and French strings.
   main.tsx     App entry.
 bench/         Solver benchmarks (run with Node, not shipped).

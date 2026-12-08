@@ -188,3 +188,15 @@ After playing the animated mockup (branch `mockup/park-ui`, `#maquette`) on thei
 - **Level choice**: no drawn map (every new zone would need a new illustration). A **Land select screen** (cards with color, small scene, stars, progress, locked Lands) and, inside a Land, a **grid of level tiles** grouped by paliers. It stays animated (tiles, visitors walking around, emotes).
 - **Art direction**: the owner's own taste, the late-1990s PC isometric theme park management genre: hand-placed cartoon pixel art, chunky outlines, fairground colors, **tiny visitors with exaggerated emotes and humour** (sick and throwing up after a ride, arms up screaming on a coaster, dizzy, heart eyes, angry, hungry, sleepy). It is a genre, not a copy: no sprite, interface, character or logo of RollerCoaster Tycoon or any other game; prompts for image AIs never name a game.
 - Still open: the owner's answers on soul (favourite park memory, era and tone, palette, characters, drawing some sprites themselves), the Land names and themes, sound.
+
+## D-024 — Park style in the game, drawings kept replaceable (2026-12-08)
+
+The owner validated the second mockup (branch `mockup/park-ui`): "the layout is right; the drawings and the art direction must stay improvable, by an artist's drawings". They asked to bring the style into the game. Done in two steps, while the owner was away:
+
+- **Skin** of every screen: cream and dark brown, chunky buttons with a hard shadow, pixel font (Pixelify Sans, OFL, bundled, no network) for titles and buttons. The pixel font's 5 reads like an S: numbers that matter (stars, level numbers) use a plain bold font.
+- **Queen = festival kiosk seen from above** in the flat view (`src/ui/Queen.tsx`). The isometric view keeps its pavilions.
+- **Visitors on paths above and below the board**, in free play and the campaign, reacting to the game: a new queen makes them cheer, a mistake (wrong queen in the campaign, conflict in free play) makes them sick or angry, a win keeps them cheering. Decorative only: never on a cell, never catch a touch, hidden from screen readers, still with reduced motion.
+- **Campaign**: opens on the Land select (5 themed Lands, then the themes again with a number), then the 50-level grid of a Land (paliers, stars, medals, replay, current level, padlocks), then the level, which has a button back to the grid. The grid replaces the list of won levels. Engine: only `LAND_LENGTH`, `landOf`, `landFirst`, `landStars`; the palier gate (D-020) is unchanged.
+- **Kept on purpose**: the 12 region colors and the colorblind patterns (validated for color vision deficiency); the plot grounds of the mockup are not used in the game.
+- **Drawings are replaceable**: every drawing lives in `src/ui/park/` (and `Queen.tsx`), apart from layout and logic; `docs/art-guide.md` lists them with their sizes for an artist.
+- Still for the owner: Land names and themes; whether an artist redraws the sprites (and in which format: our pixel grids, or PNG images); the rest of the mockup (victory screen, settings menu, mascot, tickets).

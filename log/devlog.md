@@ -2,6 +2,19 @@
 
 Newest on top.
 
+## 2026-12-08 — Park style in the game (D-024)
+
+- Mockup v2 on `mockup/park-ui`: Land select with animated pixel scenes, 50-level grid by paliers, pixel visitors with 8 emotes around the board (isometric and top view, on paths), pixel font. Owner: "the layout is right; the drawings can be improved later by an artist". Then, in the game (master):
+- Skin: cream and brown, chunky buttons, Pixelify Sans 5.3.1 (OFL, bundled) for titles and buttons; numbers in a plain bold font (the pixel 5 reads like an S, checked at weights 400 to 700).
+- Queen drawn as a kiosk seen from above; visitors on paths above and below the board, reacting (new queen, mistake, win), in free play and the campaign.
+- Campaign: Land select, then the Land's level grid, then the level; `landOf`, `landFirst`, `landStars` with tests.
+- Checked: `npm run check` (50 tests). Headless Chrome at phone size (393 px): free play with a conflict (crowd reacts), isometric view, campaign with fake progress at level 24 (Lands, grid, level 24 opened, level 12 replayed from the grid), no page errors. Not tested on the owner's phone yet; not measured: performance of the animated visitors on a big board.
+
+### Still open
+- Owner: Land names and themes; artist and format for the drawings (`docs/art-guide.md`); victory screen, settings menu, mascot, tickets from the mockup.
+- Isometric view in the game: paths are straight above and below the board; the mockup has a path all around the diamond, not ported yet.
+- Landscape fullscreen hides the paths (no room).
+
 ## 2026-12-08 — Art direction mockup and Lands (D-023)
 
 - Owner generated concept images (ChatGPT, Gemini) into `moodboard/` (git-ignored, never shipped). Mockup built from both on branch `mockup/park-ui`, route `#maquette`: island map with zones and animated path, 6×6 isometric park board from the real generator (one ground per plot, kiosks that drop and bounce, mascot reacting, hearts breaking), victory (stars, fireworks, confetti, tickets, cheering visitors), settings with the view choice. Checked in headless Chrome at phone size, a level solved through hints, no page errors.

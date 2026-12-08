@@ -46,7 +46,8 @@ Priority: **must** (needed for a playable tool), **should** (planned soon), **la
 | F-30 | Optional automatic crosses around a new queen, off by default, removed with the queen (D-011) | must |
 | F-33 | Dead row, column or region (all crossed, no queen) marked without color alone (D-011) | must |
 | F-31 | Zoom and pan for large grids | later |
-| F-32 | Amusement park theme (D-021, see docs/game-design.md) | next |
+| F-32 | Amusement park theme (D-021, D-023, D-024): park skin, kiosk queens, visitors reacting around the board | done (first version) |
+| F-35 | Campaign by Lands of 50 levels: Land select and level grid with stars, medals and replay (D-023, D-024) | done |
 | F-34 | Isometric board as an option, entrance pavilions as queens, landscape fullscreen on phones (D-022) | should |
 
 ### Colorblind mode
