@@ -30,8 +30,7 @@ h1,
 h2,
 h3,
 button,
-summary,
-.won {
+summary {
   font-family: var(--pixel-font);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -96,8 +95,7 @@ h1 {
 
 .controls,
 .prefs,
-.actions,
-.files {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -151,12 +149,6 @@ h1 {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-
-.won {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
 }
 
 .palette {
@@ -236,73 +228,6 @@ h1 {
 }
 
 /* Campaign (D-017) */
-.campaign-top {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.palier {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.palier li {
-  min-width: 2rem;
-  padding: 0.15rem 0.3rem;
-  border: 3px solid var(--ink);
-  border-radius: 0.5rem;
-  text-align: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-
-.palier .tier-easy { background: #d7f0d0; }
-.palier .tier-medium { background: #fbe8b0; }
-.palier .tier-hard { background: #f9c9a0; }
-.palier .tier-expert { background: #f3a9a9; }
-.palier .done { opacity: 0.55; }
-.palier .current { outline: 3px solid var(--ink); outline-offset: 2px; }
-
-.campaign-stats {
-  margin: 0;
-}
-
-.lives {
-  font-size: 1.2rem;
-  letter-spacing: 0.1rem;
-}
-
-.hint {
-  margin: 0;
-  max-width: 40rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px dashed #e05a00;
-  border-radius: 0.5rem;
-  background: #fff6ec;
-}
-
-.palier li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
-}
-
-.stars {
-  color: #c88a00;
-  letter-spacing: 0.05rem;
-}
-
-.palier .stars {
-  font-size: 0.7rem;
-}
-
 .tip,
 .rules {
   max-width: 40rem;
@@ -322,40 +247,6 @@ h1 {
   margin-bottom: 0.4rem;
 }
 
-.levels summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-  max-width: 40rem;
-}
-
-.level-grid button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.level-grid .current {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.palier-stars {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
-.level-list h3 {
-  margin: 0.75rem 0 0.25rem;
-  font-size: 1rem;
-}
-
 .locked h2 {
   margin: 0 0 0.5rem;
 }
@@ -365,10 +256,11 @@ h1 {
   width: min(100%, 920px);
 }
 
-/* Experiment (D-021): fullscreen button, floating so it stays reachable over the board. */
+/* Experiment (D-021): fullscreen button, floating so it stays reachable over the board. Bottom
+ * corner: the top one holds the settings gear, and the isometric board leaves its corners empty. */
 .fullscreen-toggle {
   position: fixed;
-  top: 0.5rem;
+  bottom: 0.5rem;
   right: 0.5rem;
   z-index: 10;
   opacity: 0.9;
@@ -649,17 +541,6 @@ h1 {
   border-radius: 16px;
 }
 
-.grid-top {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.grid-top h2 {
-  margin: 0;
-}
-
 .grid-tent {
   position: relative;
   padding: 2.2rem 0.6rem 0.75rem;
@@ -816,5 +697,438 @@ h1 {
   .lands *,
   .level-grid-screen * {
     animation: none !important;
+  }
+}
+
+/* Screen layout of the park mockup (D-025): top bar, pills, mascot bubble, chunky buttons. */
+
+/* The flat board and its paths shrink so that the whole level (bar, hearts, board, mascot, buttons)
+ * fits on a phone screen without scrolling, as in the mockup. */
+.park-stage {
+  --stage-width: min(100%, max(15rem, 100dvh - 29rem), 680px);
+}
+
+.park-stage > .board:not(.iso-board),
+.park-stage:not(:has(.iso-board)) > .park-path {
+  width: var(--stage-width);
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.top-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.round-spacer {
+  flex: none;
+  width: 48px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1.1rem;
+}
+
+.pill-icon {
+  display: inline-block;
+}
+
+.pill-icon.lost {
+  animation: park-shrink 0.5s ease-out;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guide {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.guide-center {
+  justify-content: center;
+}
+
+.guide > svg {
+  flex: none;
+}
+
+.bubble {
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: park-bubble-in 0.3s ease-out;
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble button {
+  margin-top: 0.5rem;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  bottom: 10px;
+  border: 8px solid transparent;
+  border-right: 10px solid var(--ink);
+  border-left: 0;
+}
+
+.big-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.chunky {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 56px;
+  min-height: 54px;
+  padding: 0 0.9rem;
+  border-radius: 16px;
+  font-size: 1.1rem;
+}
+
+.chunky small {
+  display: block;
+  font-family: var(--number-font);
+  font-size: 0.75rem;
+}
+
+.chunky-wide {
+  flex: 1;
+}
+
+.chunky-yellow {
+  background: var(--yellow);
+}
+
+.chunky-green {
+  background: #6cc04a;
+}
+
+.small-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #7a5a3e;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  padding: 0.9rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* Screens drawn over the current one: settings, victory. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem max(1rem, calc((100vw - 30rem) / 2));
+  overflow-y: auto;
+  background: var(--cream);
+}
+
+/* Settings. */
+.card-label {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.seg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.seg-on {
+  background: var(--yellow);
+}
+
+.switch-list {
+  padding: 0.25rem 0.9rem;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  border-bottom: 2px dashed #e2cfa8;
+  font-weight: 700;
+}
+
+.switch-row:last-child {
+  border-bottom: 0;
+}
+
+input.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 32px;
+  margin: 0;
+  background: #d9cbb3;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+input.switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+input.switch:checked {
+  background: #6cc04a;
+}
+
+input.switch:checked::before {
+  transform: translateX(24px);
+}
+
+.settings-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Mascot moods. */
+.park-mascot {
+  overflow: visible;
+}
+
+.park-mascot-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.park-mascot-idle .park-mascot-body,
+.park-mascot-talk .park-mascot-body {
+  animation: park-bob 1.6s ease-in-out infinite alternate;
+}
+
+.park-mascot-talk .park-mascot-body {
+  animation-duration: 0.5s;
+}
+
+.park-mascot-happy .park-mascot-body {
+  animation: park-jump 0.5s ease-out 2;
+}
+
+.park-mascot-oops .park-mascot-body {
+  animation: park-no 0.45s ease-in-out 2;
+}
+
+/* Victory. */
+.victory {
+  justify-content: center;
+  overflow: hidden;
+}
+
+.victory-rays {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #ffe7a8 0deg 10deg, var(--cream) 10deg 20deg);
+  animation: park-spin 40s linear infinite;
+}
+
+.victory-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.victory-confetti span {
+  position: absolute;
+  top: -20px;
+  height: 14px;
+  border-radius: 2px;
+  animation: park-fall linear infinite both;
+}
+
+.victory-fireworks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.victory-burst {
+  opacity: 0;
+  animation: park-burst 3s ease-out infinite;
+}
+
+.victory-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 26rem;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.victory-title {
+  margin: 0;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.victory-stars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.victory-star {
+  display: inline-block;
+  animation: park-star-in 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.victory-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.victory-crowd {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.victory-cheer {
+  animation: park-cheer 0.6s ease-in-out infinite alternate;
+}
+
+.victory .big-actions {
+  align-self: stretch;
+}
+
+@keyframes park-shrink {
+  0% { transform: scale(1.4) rotate(20deg); }
+  100% { transform: none; }
+}
+
+@keyframes park-bubble-in {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes park-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes park-jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(0) scale(1.1, 0.85); }
+  60% { transform: translateY(-14px) scale(0.95, 1.08); }
+}
+
+@keyframes park-no {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+
+@keyframes park-fall {
+  from { transform: translateY(0) rotate(0); }
+  to { transform: translateY(110vh) rotate(540deg); }
+}
+
+@keyframes park-burst {
+  0% { opacity: 0; transform: scale(0.2); }
+  15% { opacity: 1; }
+  60% { opacity: 0.9; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes park-star-in {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes park-cheer {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide *,
+  .bubble,
+  .pill-icon,
+  .overlay *,
+  input.switch,
+  input.switch::before {
+    animation: none !important;
+    transition: none !important;
   }
 }

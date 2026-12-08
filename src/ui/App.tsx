@@ -4,19 +4,23 @@ import type { GenerateProgress } from '../engine/generator'
 import { MAX_SIZE, MIN_SIZE, type Level } from '../engine/level'
 import { importLevel, type LevelFileError } from '../engine/levelFile'
 import { startGeneration, type GenerationJob } from '../worker/generatorClient'
+import { QUEEN } from '../engine/game'
 import { Board, type BoardView } from './Board'
 import { Campaign } from './Campaign'
 import { downloadLevel } from './download'
 import { Editor } from './Editor'
 import { loadDraft } from './editorStorage'
 import { PalettePreview } from './PalettePreview'
+import { PlayIcon, RedoIcon, RestartIcon, UndoIcon } from './park/icons'
 import { ParkStage } from './park/ParkStage'
+import { useCrowdReactions } from './park/useCrowdMood'
+import { Guide, TopBar } from './ScreenParts'
 import { randomSeedText, toSeed } from './seed'
+import { Settings } from './Settings'
 import { Timer } from './Timer'
 import { useGame } from './useGame'
 import { usePrefs } from './usePrefs'
 
-const VIEWS: readonly BoardView[] = ['flat', 'iso']
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i)
 
 interface Loaded {
@@ -45,6 +49,7 @@ export function App() {
   const [progress, setProgress] = useState<GenerateProgress | null>(null)
   const [failed, setFailed] = useState(false)
   const [fileError, setFileError] = useState<LevelFileError | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const job = useRef<GenerationJob | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -108,7 +113,7 @@ export function App() {
     return () => job.current?.cancel()
   }, [generate])
 
-  if (view === 'campaign') return <Campaign prefs={prefs} onClose={() => setView('game')} />
+  if (view === 'campaign') return <Campaign prefs={prefs} onPrefs={setPrefs} onClose={() => setView('game')} />
   if (view === 'palette') return <PalettePreview onClose={() => setView('game')} />
   if (view === 'editor') {
     return (
@@ -124,12 +129,11 @@ export function App() {
 
   return (
     <main className="app">
-      <div className="campaign-top">
-        <h1>{t('app.title')}</h1>
-        <button type="button" className="primary" onClick={() => setView('campaign')}>
-          {t('campaign.open')}
-        </button>
-      </div>
+      <TopBar title={t('campaign.freePlay')} onSettings={() => setSettingsOpen(true)} />
+      <button type="button" className="chunky chunky-green chunky-wide" onClick={() => setView('campaign')}>
+        <PlayIcon />
+        <span>{t('campaign.open')}</span>
+      </button>
       <form
         className="controls"
         onSubmit={(event) => {
@@ -175,62 +179,69 @@ export function App() {
         </p>
       )}
       {loaded && <Game key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} view={prefs.view} />}
-      <div className="files">
-        <button
-          type="button"
-          disabled={!created}
-          onClick={() => created && play(created.level, t('editor.levelLabel', { size: created.level.size, seed: created.seed }))}
-        >
-          {t('editor.playCreated')}
-        </button>
-        <button type="button" disabled={!loaded} onClick={() => loaded && download(loaded.level)}>
-          {t('files.export')}
-        </button>
-        <button type="button" onClick={() => fileInput.current?.click()}>
-          {t('files.import')}
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            event.target.value = ''
-            if (file) void upload(file)
-          }}
-        />
-      </div>
-      <div className="prefs">
-        <label>
-          <input type="checkbox" checked={prefs.colorblind} onChange={(e) => setPrefs({ colorblind: e.target.checked })} />
-          {t('controls.colorblind')}
-        </label>
-        <label>
-          <input type="checkbox" checked={prefs.timer} onChange={(e) => setPrefs({ timer: e.target.checked })} />
-          {t('controls.timer')}
-        </label>
-        <label>
-          <input type="checkbox" checked={prefs.autoCross} onChange={(e) => setPrefs({ autoCross: e.target.checked })} />
-          {t('controls.autoCross')}
-        </label>
-        <label>
-          {t('controls.view')}
-          <select value={prefs.view} onChange={(e) => setPrefs({ view: e.target.value as BoardView })}>
-            {VIEWS.map((v) => (
-              <option key={v} value={v}>
-                {t(`controls.views.${v}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" onClick={() => setView('palette')}>
-          {t('controls.palette')}
-        </button>
-        <button type="button" onClick={() => setView('editor')}>
-          {t('editor.open')}
-        </button>
-      </div>
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          event.target.value = ''
+          if (file) void upload(file)
+        }}
+      />
+      {settingsOpen && (
+        // Free play tools sit in the settings; each one closes them.
+        <Settings prefs={prefs} onChange={setPrefs} onClose={() => setSettingsOpen(false)}>
+          <button
+            type="button"
+            disabled={!created}
+            onClick={() => {
+              setSettingsOpen(false)
+              if (created) play(created.level, t('editor.levelLabel', { size: created.level.size, seed: created.seed }))
+            }}
+          >
+            {t('editor.playCreated')}
+          </button>
+          <button
+            type="button"
+            disabled={!loaded}
+            onClick={() => {
+              setSettingsOpen(false)
+              if (loaded) download(loaded.level)
+            }}
+          >
+            {t('files.export')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsOpen(false)
+              fileInput.current?.click()
+            }}
+          >
+            {t('files.import')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsOpen(false)
+              setView('palette')
+            }}
+          >
+            {t('controls.palette')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsOpen(false)
+              setView('editor')
+            }}
+          >
+            {t('editor.open')}
+          </button>
+        </Settings>
+      )}
     </main>
   )
 }
@@ -246,19 +257,26 @@ interface GameProps {
 function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
   const { t } = useTranslation()
   const game = useGame(loaded.level, autoCross)
+  const queens = game.marks.filter((m) => m === QUEEN).length
+  const mood = useCrowdReactions({ queens, mistakes: game.conflicts.size, won: game.won })
+  const say = game.won
+    ? t('game.won')
+    : mood === 'oops'
+      ? t('game.say.oops')
+      : mood === 'happy'
+        ? t('game.say.good')
+        : `${loaded.label}. ${t('game.say.hello')}`
 
   return (
     <section className="game">
-      <p className="level-info">
-        {loaded.label}
-        {showTimer && (
-          <>
-            {' — '}
+      {showTimer && (
+        <div className="hud">
+          <div className="pill num">
             <Timer startedAt={loaded.startedAt} running={!game.won} />
-          </>
-        )}
-      </p>
-      <ParkStage marks={game.marks} mistakes={game.conflicts.size} won={game.won}>
+          </div>
+        </div>
+      )}
+      <ParkStage mood={mood}>
         <Board
           level={loaded.level}
           marks={game.marks}
@@ -272,23 +290,19 @@ function Game({ loaded, colorblind, showTimer, autoCross, view }: GameProps) {
           onRelease={game.release}
         />
       </ParkStage>
-      {game.won && (
-        <p className="won" role="status">
-          {t('game.won')}
-        </p>
-      )}
-      <div className="actions">
-        <button type="button" onClick={game.undo} disabled={!game.canUndo}>
-          {t('controls.undo')}
+      <Guide mood={mood} text={say} />
+      <div className="big-actions">
+        <button type="button" className="chunky" onClick={game.undo} disabled={!game.canUndo} aria-label={t('controls.undo')}>
+          <UndoIcon />
         </button>
-        <button type="button" onClick={game.redo} disabled={!game.canRedo}>
-          {t('controls.redo')}
+        <button type="button" className="chunky" onClick={game.redo} disabled={!game.canRedo} aria-label={t('controls.redo')}>
+          <RedoIcon />
         </button>
-        <button type="button" onClick={game.reset}>
-          {t('controls.reset')}
+        <button type="button" className="chunky" onClick={game.reset} aria-label={t('controls.reset')}>
+          <RestartIcon />
         </button>
       </div>
-      <p className="help">{t('game.help')}</p>
+      <p className="small-note">{t('game.help')}</p>
     </section>
   )
 }

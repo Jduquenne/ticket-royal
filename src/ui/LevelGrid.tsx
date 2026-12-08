@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { GATE_STARS, MAX_STARS, PALIER_LENGTH, landFirst, lockedBy, medalFor, palierStars, type Progress } from '../engine/campaign'
-import { useLandName } from './useLandName'
 import { PixelLock, PixelMedal, PixelStar } from './park/icons'
 import { landLook } from './park/lands'
 import { VisitorBadge } from './park/people'
@@ -13,7 +12,6 @@ interface LevelGridProps {
   progress: Progress
   /** Level being replayed, if any. */
   replaying: number | null
-  onBack(): void
   onPlay(number: number): void
 }
 
@@ -23,21 +21,14 @@ interface LevelGridProps {
  * are locked. The current level behind a palier gate (D-020) shows a padlock but still opens, to
  * explain what is missing.
  */
-export function LevelGrid({ land, progress, replaying, onBack, onPlay }: LevelGridProps) {
+export function LevelGrid({ land, progress, replaying, onPlay }: LevelGridProps) {
   const { t } = useTranslation()
-  const landName = useLandName()
   const look = landLook(land)
   const gated = lockedBy(progress) !== null
   const firstPalier = (land - 1) * PALIERS_PER_LAND + 1
 
   return (
     <section className="level-grid-screen" style={{ background: look.bg }}>
-      <div className="grid-top">
-        <button type="button" onClick={onBack} aria-label={t('campaign.grid.backLabel')}>
-          {t('campaign.grid.back')}
-        </button>
-        <h2>{landName(land)}</h2>
-      </div>
       <div className="grid-tent" style={{ borderColor: look.dark }}>
         <div className="grid-awning" style={{ ['--stripe' as string]: look.accent }} aria-hidden="true" />
         {Array.from({ length: PALIERS_PER_LAND }, (_, i) => firstPalier + i).map((palier) => {
