@@ -38,6 +38,7 @@ src/
   styles/            CSS, one file per area; index.css imports them in cascade order.
 tests/               Vitest unit tests, same folders as src/ (tests/engine/solve/solver.test.ts).
 bench/               Solver and generator benchmarks (npm run bench, not shipped).
+.github/workflows/   deploy.yml: build and publish on GitHub Pages (D-032).
 docs/                Spec, architecture, conventions, roadmap, decisions.
 log/                 Development journal.
 ```

@@ -2,16 +2,25 @@
 
 Newest on top.
 
+## 2026-12-13 — Production on GitHub Pages (D-032)
+
+- Owner: a workflow to host the game on GitHub Pages, like earlier projects. Started from the owner's latest one (meals-planning), action versions checked against their repositories, base path from `configure-pages`, `404.html` copy for addresses opened directly.
+- Checked locally, not on GitHub (no remote yet): build with `--base=/ticket-royal/` plus the `404.html` copy, served by a small local server that answers like GitHub Pages (unknown path: 404 with `404.html`). Headless Chrome: title screen, "Jouer", rules, Lands, level 1 found by the worker, reload on the level, a level not reached typed in (to the grid), `/editeur` (to the title screen), pixel font loaded; no failed request, no page errors. The workflow file itself has not run yet.
+- Found and fixed: on a first visit, closing the rules went back to the title screen instead of the Lands (D-031 put a screen before them).
+
+### Still open
+- Owner: create the GitHub repository, add the remote, set Pages to "GitHub Actions", push; then check the first run.
+- Owner: the game still says "reine" in 31 French strings while the player sets up tents: rename them to "chapiteau"?
+- Owner: try it on the phone (Android back button, taps on a big board).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+
 ## 2026-12-13 — Title screen, "Ticket Royal" (D-031)
 
 - Owner: a title screen before the campaign, same look, simple. `src/ui/splash/Splash.tsx` at `/`; free play (dev) moved to `/jeu-libre`. Owner picked the name "Ticket Royal" among proposals, and asked for a line about tents and visitors, not queens.
 - Checked: `npm run check` (63 tests). Headless Chrome, build and dev server, 393 × 780, 360 × 640, 1280 × 720: title screen fits without scrolling, "Jouer" leads to the Lands and their back button ("Accueil") back to it; `/parcours/niveau/3` still opens directly; `/editeur` leads to it in production and to the editor in dev; dev "Jeu libre" button and back. No page errors. Router checks of D-030 not rerun in full.
 
 ### Still open
-- Owner: the game still says "reine" in 31 French strings (rules, hints, mascot) while the player sets up tents: rename them to "chapiteau"?
-- Hosting: the host must serve `index.html` for every address (D-030).
-- Owner: try it on the phone (Android back button, taps on a big board).
-- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+- See the entry above.
 
 ## 2026-12-13 — Addresses for every screen (D-030)
 

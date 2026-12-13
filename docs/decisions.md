@@ -268,3 +268,12 @@ The owner wanted a title screen before the campaign, in the park's look, simple.
 
 - `/` is now the title screen, in production and in development: the game's sign, its line, the fairground scene with the mascot and two visitors, a big "Jouer" button to the Lands (first visit: the rules first, as before). In development a second button opens free play, which moved to `/jeu-libre`. Unknown and dev-only addresses lead to it; the Lands' and free play's back buttons ("Accueil") too. Addresses typed or shared to a screen still open that screen directly.
 - Name chosen by the owner: **Ticket Royal** (the mascot is a ticket); also the browser tab's title. Line, chosen by the owner among proposals: "Les visiteurs arrivent. Tes chapiteaux sont prêts ?" (the player sets up tents, not queens).
+
+## D-032 — Production on GitHub Pages (2026-12-13)
+
+The owner wants the game hosted on GitHub Pages; replaces "local only" of D-008.
+
+- `.github/workflows/deploy.yml`: on every push to `master` (or by hand), lint, tests, build, then publish `dist` with the official Pages actions (versions checked on 2026-12-13: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5; Node 22, as on the owner's machine).
+- The site lives under `/<repository>/`: the build gets that base from `configure-pages` (`/` with a custom domain), and the router reads it (D-030).
+- GitHub Pages cannot send every address to `index.html`: the workflow copies it to `404.html`, so an address opened directly or reloaded still starts the app (with a 404 status, which a game does not mind).
+- One-time setup by the owner: a GitHub repository, its remote, Settings > Pages > Source "GitHub Actions", then a push (the agent never pushes).
