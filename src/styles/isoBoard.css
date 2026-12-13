@@ -3,14 +3,9 @@
   width: min(100%, 920px);
 }
 
-/* Experiment (D-021): fullscreen button, floating so it stays reachable over the board. Bottom
- * corner: the top one holds the settings gear, and the isometric board leaves its corners empty. */
-.fullscreen-toggle {
-  position: fixed;
-  bottom: 0.5rem;
-  right: 0.5rem;
-  z-index: 10;
-  opacity: 0.9;
+/* Fullscreen and landscape for the isometric board (D-021), from the settings (D-027). */
+.fullscreen-button {
+  margin-top: 0.75rem;
 }
 
 /*

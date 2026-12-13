@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BoardView } from '../board/Board'
 import { TopBar } from '../shared/ScreenParts'
+import { FullscreenButton } from './FullscreenButton'
 import type { Prefs } from './usePrefs'
 
 type Toggle = 'colorblind' | 'autoCross' | 'timer'
@@ -42,6 +43,7 @@ export function Settings({ prefs, onChange, onClose, children }: SettingsProps) 
             </button>
           ))}
         </div>
+        <FullscreenButton />
       </section>
       <section className="card switch-list">
         {TOGGLES.map((key) => (

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 type LockableOrientation = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
 
 /**
- * EXPERIMENT (branch experiment/iso-board, D-021): floating button that puts the page in fullscreen
- * (hides the status bar, the address bar and the navigation bar) and locks landscape, so the
- * isometric board gets the whole phone screen. Hidden where the browser has no fullscreen.
+ * Puts the page in fullscreen (hides the status bar, the address bar and the navigation bar) and
+ * locks landscape, so the isometric board gets the whole phone screen (D-021). In the settings since
+ * D-027: floating over the level it covered a button. Hidden where the browser has no fullscreen.
  */
 export function FullscreenButton() {
   const { t } = useTranslation()
@@ -35,7 +35,7 @@ export function FullscreenButton() {
   }
 
   return (
-    <button type="button" className="fullscreen-toggle" onClick={() => void toggle()}>
+    <button type="button" className="fullscreen-button" onClick={() => void toggle()}>
       {on ? t('fullscreen.exit') : t('fullscreen.enter')}
     </button>
   )
