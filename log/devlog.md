@@ -2,13 +2,22 @@
 
 Newest on top.
 
+## 2026-12-13 — No visible scrollbar, anywhere (D-029)
+
+- Owner: no scrollbar on the level grid either, nor anywhere in the future. Global rule in `base.css`, the Land select's own rule removed, convention written.
+- Checked: `npm run check` (53 tests). Headless Chrome with classic scrollbars, 393 × 700 and 1280 × 600, dev server: free play, its settings, colors, editor, Land select, level grid, level, the level's settings, rules: no visible scrollbar; every screen that is too long still scrolls with the wheel. No page errors.
+
+### Still open
+- On a computer, the wheel scrolls a screen only with the mouse over the centered column, not over the cream margins (since D-025); without a scrollbar this may feel stuck. Fix if the owner sees it: let the page itself scroll instead of the column.
+- Owner: try it on the phone (taps on a big board, the bubble's place, the bar at your width).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+
 ## 2026-12-13 — Free play in development only (D-028)
 
 - Owner: free play only in development, the campaign only in production. `App` is `DevApp` (unchanged) under `npm run dev` and `CampaignApp` in a build; the campaign's back button to free play is absent in production.
 - Checked: `npm run check` (53 tests). The build has no generator worker any more and none of the free play, editor or colors code (searched for their class names; only French strings remain); JavaScript 380 → 352 KB. Headless Chrome: build opens on the rules then the Lands, no back button, level 1 played, back to the grid and the Lands; `#editeur`, `#couleurs`, `#parcours` all lead to the campaign; dev server still opens free play and `#editeur` the editor; no page errors.
 
 ### Still open
-- Owner: same hidden scrollbar for the level grid and the other screens that scroll?
 - Owner: try it on the phone (taps on a big board, the bubble's place, the bar at your width).
 - Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
 

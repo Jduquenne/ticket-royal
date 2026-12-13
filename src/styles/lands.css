@@ -1,14 +1,4 @@
 /* Land select and level grid of the campaign (D-023). */
-
-/* The Land select still scrolls (wheel, finger, keyboard) but shows no scrollbar (owner). */
-.app:has(> .lands) {
-  scrollbar-width: none;
-}
-
-.app:has(> .lands)::-webkit-scrollbar {
-  display: none;
-}
-
 .lands {
   display: flex;
   flex-direction: column;

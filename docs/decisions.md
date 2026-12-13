@@ -244,3 +244,10 @@ The owner wants free play available only in development, and the campaign only i
 - Build (production): the app is the campaign; it opens on the rules (first visit) then the Land select, with no back button to free play. `#editeur`, `#couleurs` lead to the campaign.
 - Done with `import.meta.env.DEV`, which the build replaces by `false`: the build drops free play, the editor, the colors screen and the generator worker (JavaScript 380 → 352 KB). Their French strings stay in the single strings object (a few KB).
 - The editor and the colors screen were only reachable from free play's settings, so they follow it.
+
+## D-029 — No visible scrollbar, anywhere (2026-12-13)
+
+The owner wants no visible scrollbar on the Land select, the level grid, or any other screen, now or later.
+
+- One global rule in `src/styles/base.css` (`scrollbar-width: none` and the WebKit equivalent on every element) replaces the Land select's own rule. Screens that are too long still scroll with the wheel, a finger or the keyboard.
+- Written in `docs/conventions.md` so new screens keep it.

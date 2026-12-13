@@ -18,6 +18,16 @@ body {
   margin: 0;
 }
 
+/* No scrollbar is ever visible, on any screen (owner, D-029): scrolling still works with the
+ * wheel, a finger or the keyboard. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 button,
 select,
 input {

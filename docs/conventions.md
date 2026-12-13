@@ -8,6 +8,7 @@
 - A new file goes into the folder of its concern (`docs/architecture.md`); a folder holds one feature or one engine concern, not a kind of file.
 - Inside `src/`, imports are relative; `tests/` and `bench/` import `src/` through `@/`.
 - French strings go into the `src/i18n/fr/` file of their domain; styles into the `src/styles/` file of their area.
+- No visible scrollbar, anywhere (D-029): a global rule in `src/styles/base.css` hides them; never bring one back on a new screen, element or library widget.
 - Code, comments, identifiers, commit messages and docs in English. UI strings in French, through i18next only.
 - Comments explain *why*, not *what*.
 - Lint with oxlint (the create-vite default); no formatter dependency for now.
