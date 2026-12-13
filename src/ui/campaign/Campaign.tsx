@@ -105,8 +105,11 @@ export function Campaign({ route: asked, prefs, onPrefs, onClose }: CampaignProp
   }, [shown, wanted, progress.level])
 
   const closeRules = () => {
-    if (!progress.seenRules) save({ ...progress, seenRules: true })
-    goBackOr({ name: 'lands' })
+    if (progress.seenRules) return goBackOr({ name: 'lands' })
+    // First visit: the rules stood in for the screen asked for, so go on to the Lands rather than
+    // back to where the player came from (the title screen).
+    save({ ...progress, seenRules: true })
+    navigate({ name: 'lands' }, { replace: true })
   }
 
   const toGrid = () => goBack({ name: 'land', land: landOf(wanted) })
