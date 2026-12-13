@@ -25,8 +25,8 @@ interface CampaignProps {
   route: Route
   prefs: Prefs
   onPrefs(change: Partial<Prefs>): void
-  /** Back to free play; absent in production, where the campaign is the whole game (D-028). */
-  onClose?(): void
+  /** Back to the title screen (D-031). */
+  onClose(): void
 }
 
 /** The level being played; `replay` is its own run when it is an earlier level played again for
@@ -138,7 +138,7 @@ export function Campaign({ route: asked, prefs, onPrefs, onClose }: CampaignProp
       <TopBar
         title={t('campaign.title')}
         onBack={onClose}
-        backLabel={t('campaign.freePlay')}
+        backLabel={t('ui.home')}
         onSettings={openSettings}
         end={
           <div className="pill" role="img" aria-label={t('ui.starsLabel', { count: total })}>

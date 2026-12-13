@@ -6,6 +6,7 @@ const at = (level: number): Progress => ({ ...startProgress(), level, seenRules:
 
 describe('addresses (D-030)', () => {
   const routes: Route[] = [
+    { name: 'home' },
     { name: 'free' },
     { name: 'editor' },
     { name: 'palette' },
@@ -45,14 +46,16 @@ describe('addresses (D-030)', () => {
 })
 
 describe('where an address leads in the app (D-028, D-030)', () => {
-  it('sends unknown addresses home', () => {
-    expect(appRoute(null, true)).toEqual({ name: 'free' })
-    expect(appRoute(null, false)).toEqual({ name: 'lands' })
+  it('sends unknown addresses to the title screen (D-031)', () => {
+    expect(parseRoute('/')).toEqual({ name: 'home' })
+    expect(appRoute(null, true)).toEqual({ name: 'home' })
+    expect(appRoute(null, false)).toEqual({ name: 'home' })
+    expect(appRoute({ name: 'home' }, false)).toEqual({ name: 'home' })
   })
 
   it('keeps free play and its tools out of production', () => {
     for (const name of ['free', 'editor', 'palette'] as const) {
-      expect(appRoute({ name }, false)).toEqual({ name: 'lands' })
+      expect(appRoute({ name }, false)).toEqual({ name: 'home' })
       expect(appRoute({ name }, true)).toEqual({ name })
     }
   })

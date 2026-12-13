@@ -7,6 +7,7 @@ import { Editor } from '../ui/editor/Editor'
 import { FreePlay } from '../ui/freePlay/FreePlay'
 import { useFreePlay } from '../ui/freePlay/useFreePlay'
 import { usePrefs } from '../ui/settings/usePrefs'
+import { Splash } from '../ui/splash/Splash'
 
 /** The route to show; an unknown or forbidden address is replaced in the address bar. */
 function useAppRoute(dev: boolean): Route {
@@ -19,15 +20,19 @@ function useAppRoute(dev: boolean): Route {
   return route
 }
 
-/** Production: the campaign only (D-028). */
+const HOME: Route = { name: 'home' }
+const toLands = () => navigate({ name: 'lands' })
+
+/** Production: the title screen and the campaign only (D-028, D-031). */
 function CampaignApp() {
   const [prefs, setPrefs] = usePrefs()
   const route = useAppRoute(false)
-  return <Campaign route={route} prefs={prefs} onPrefs={setPrefs} />
+  if (route.name === 'home') return <Splash onPlay={toLands} />
+  return <Campaign route={route} prefs={prefs} onPrefs={setPrefs} onClose={() => goBack(HOME)} />
 }
 
 /**
- * Development (`npm run dev`): free play first, with its tools (pattern editor, colors, import and
+ * Development (`npm run dev`): the same, plus free play (from the title screen) with its tools (pattern editor, colors, import and
  * export) and the campaign. The free play level is kept here so it survives the other screens.
  */
 function DevApp() {
@@ -37,8 +42,10 @@ function DevApp() {
   const home: Route = { name: 'free' }
 
   switch (route.name) {
+    case 'home':
+      return <Splash onPlay={toLands} onFreePlay={() => navigate(home)} />
     case 'free':
-      return <FreePlay free={free} prefs={prefs} onPrefs={setPrefs} onOpen={(name) => navigate({ name })} />
+      return <FreePlay free={free} prefs={prefs} onPrefs={setPrefs} onOpen={(name) => navigate({ name })} onHome={() => goBack(HOME)} />
     case 'palette':
       return <PalettePreview onClose={() => goBack(home)} />
     case 'editor':
@@ -55,7 +62,7 @@ function DevApp() {
         </main>
       )
     default:
-      return <Campaign route={route} prefs={prefs} onPrefs={setPrefs} onClose={() => goBack(home)} />
+      return <Campaign route={route} prefs={prefs} onPrefs={setPrefs} onClose={() => goBack(HOME)} />
   }
 }
 

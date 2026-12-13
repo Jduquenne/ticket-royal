@@ -1,9 +1,17 @@
 // Strings shared by every screen: app, settings, board, controls, free play, files.
 export const common = {
   app: {
-    title: 'Queens',
+    title: 'Ticket Royal',
+  },
+  // Title screen (D-031). The game's name, chosen by the owner: the mascot is a ticket.
+  splash: {
+    title: 'Ticket Royal',
+    tagline: 'Les visiteurs arrivent. Tes chapiteaux sont prêts ?',
+    scene: 'La fête foraine du parc',
+    play: 'Jouer',
   },
   ui: {
+    home: 'Accueil',
     back: 'Retour',
     starsLabel_one: '{{count}} étoile',
     starsLabel_other: '{{count}} étoiles',

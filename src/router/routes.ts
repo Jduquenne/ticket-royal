@@ -3,6 +3,7 @@ import type { Progress } from '../engine/campaign/progress'
 
 /** Every screen with its own address (D-030). The settings are drawn over a screen and have none. */
 export type Route =
+  | { name: 'home' }
   | { name: 'free' }
   | { name: 'editor' }
   | { name: 'palette' }
@@ -22,8 +23,9 @@ export function parseRoute(path: string): Route | null {
   const parts = path.split('/').filter(Boolean)
   const [first, second, third, extra] = parts
   if (extra !== undefined) return null
-  if (first === undefined) return { name: 'free' }
+  if (first === undefined) return { name: 'home' }
   if (second === undefined) {
+    if (first === 'jeu-libre') return { name: 'free' }
     if (first === 'editeur') return { name: 'editor' }
     if (first === 'couleurs') return { name: 'palette' }
     if (first === 'parcours') return { name: 'lands' }
@@ -41,8 +43,10 @@ export function parseRoute(path: string): Route | null {
 /** The path of a route (without the app's base). */
 export function formatRoute(route: Route): string {
   switch (route.name) {
-    case 'free':
+    case 'home':
       return '/'
+    case 'free':
+      return '/jeu-libre'
     case 'editor':
       return '/editeur'
     case 'palette':
@@ -58,9 +62,10 @@ export function formatRoute(route: Route): string {
   }
 }
 
-/** Where an address leads before the campaign is looked at: unknown and dev-only addresses go home. */
+/** Where an address leads before the campaign is looked at: unknown and dev-only addresses go to
+ * the title screen (D-031). */
 export function appRoute(route: Route | null, dev: boolean): Route {
-  const home: Route = dev ? { name: 'free' } : { name: 'lands' }
+  const home: Route = { name: 'home' }
   if (!route) return home
   return !dev && DEV_ONLY.has(route.name) ? home : route
 }

@@ -287,3 +287,111 @@
     animation: none !important;
   }
 }
+
+/* Title screen (D-031): the sign, the fairground with the mascot, the big Play button. */
+.splash {
+  justify-content: center;
+  align-items: center;
+  gap: 1.4rem;
+  padding-block: 1.5rem;
+}
+
+.splash-sign {
+  text-align: center;
+  animation: splash-drop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.splash-title {
+  margin: 0;
+  padding: 0.35rem 1.2rem;
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+  font-family: var(--pixel-font);
+  font-size: clamp(1.7rem, 9vw, 2.6rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.splash-tagline {
+  margin: 0.9rem 0 0;
+  font-weight: bold;
+  color: #7a5a3e;
+}
+
+.splash-scene {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  border: 4px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  background: #bfe3f2;
+  animation: splash-rise 0.6s 0.15s ease-out both;
+}
+
+.splash-scene > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.splash-mascot {
+  position: absolute;
+  left: 50%;
+  bottom: -2.2rem;
+  transform: translateX(-50%);
+}
+
+.splash-visitor {
+  position: absolute;
+  bottom: -0.6rem;
+  pointer-events: none;
+}
+
+.splash-visitor-left {
+  left: 0.6rem;
+}
+
+.splash-visitor-right {
+  right: 0.6rem;
+}
+
+.splash-play {
+  margin-top: 1.6rem;
+  width: 100%;
+  max-width: 24rem;
+  font-size: 1.4rem;
+  padding-block: 0.8rem;
+  animation: splash-rise 0.6s 0.3s ease-out both, splash-pulse 1.8s 1s ease-in-out infinite;
+}
+
+.splash-free {
+  font-size: 0.95rem;
+}
+
+@keyframes splash-drop {
+  from {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-pulse {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .splash * {
+    animation: none !important;
+  }
+}

@@ -18,10 +18,12 @@ interface FreePlayProps {
   onPrefs: (prefs: Prefs) => void
   /** Opens another screen. */
   onOpen: (screen: 'lands' | 'editor' | 'palette') => void
+  /** Back to the title screen (D-031). */
+  onHome: () => void
 }
 
 /** The home screen: free play with a size and a seed, the campaign button, tools in the settings. */
-export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
+export function FreePlay({ free, prefs, onPrefs, onOpen, onHome }: FreePlayProps) {
   const { t } = useTranslation()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -39,6 +41,8 @@ export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
     <main className="app">
       <TopBar
         title={t('campaign.freePlay')}
+        onBack={onHome}
+        backLabel={t('ui.home')}
         subtitle={
           loaded && (
             <>
