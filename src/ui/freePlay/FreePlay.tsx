@@ -17,7 +17,7 @@ interface FreePlayProps {
   prefs: Prefs
   onPrefs: (prefs: Prefs) => void
   /** Opens another screen. */
-  onOpen: (screen: 'campaign' | 'editor' | 'palette') => void
+  onOpen: (screen: 'lands' | 'editor' | 'palette') => void
 }
 
 /** The home screen: free play with a size and a seed, the campaign button, tools in the settings. */
@@ -54,7 +54,7 @@ export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
         }
         onSettings={() => setSettingsOpen(true)}
       />
-      <button type="button" className="chunky chunky-green chunky-wide" onClick={() => onOpen('campaign')}>
+      <button type="button" className="chunky chunky-green chunky-wide" onClick={() => onOpen('lands')}>
         <PlayIcon />
         <span>{t('campaign.open')}</span>
       </button>

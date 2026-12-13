@@ -4,6 +4,8 @@ import { landOf } from '../../engine/campaign/lands'
 import type { CampaignLevel } from '../../engine/campaign/levels'
 import { GATE_STARS, afterReplayWin, afterRestart, afterWin, lockedBy, palierStars, withRun, type Progress } from '../../engine/campaign/progress'
 import { MAX_STARS, newRun, starsFor, type Run } from '../../engine/campaign/run'
+import { goBack, goBackOr, navigate } from '../../router/router'
+import { campaignRoute, formatRoute, sameRoute, type Route } from '../../router/routes'
 import { campaignLevelCached } from '../../worker/campaign/client'
 import { PixelStar } from '../park/icons'
 import { Settings } from '../settings/Settings'
@@ -19,27 +21,34 @@ import { useLandName } from './useLandName'
 const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)
 
 interface CampaignProps {
+  /** The address asked for; the campaign shows it only if the progress allows it (D-030). */
+  route: Route
   prefs: Prefs
   onPrefs(change: Partial<Prefs>): void
   /** Back to free play; absent in production, where the campaign is the whole game (D-028). */
   onClose?(): void
 }
 
-/** An earlier level played again for more stars (D-019): its own run, kept in memory only. */
-interface Replay {
+/** The level being played; `replay` is its own run when it is an earlier level played again for
+ * more stars (D-019), kept in memory only. */
+interface Session {
   number: number
-  run: Run
+  replay: Run | null
 }
+
+const startSession = (number: number, progress: Progress): Session => ({ number, replay: number < progress.level ? newRun() : null })
 
 /**
  * Campaign mode (D-017, D-019): Lands, level grid, then the level (D-023), laid out as in the park
- * mockup (D-025). Paliers of 10 levels, lives, stars, win streak.
+ * mockup (D-025). Paliers of 10 levels, lives, stars, win streak. The screen comes from the address
+ * (D-030).
  */
-export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
+export function Campaign({ route: asked, prefs, onPrefs, onClose }: CampaignProps) {
   const { t } = useTranslation()
   const landName = useLandName()
   const [progress, setProgress] = useState<Progress>(loadProgress)
-  const [replay, setReplay] = useState<Replay | null>(null)
+  /** Kept while the address stays on its level: a win moves the progress past it. */
+  const [session, setSession] = useState<Session | null>(null)
   /** The level on screen; stays after a win until "next level". */
   const [shown, setShown] = useState<CampaignLevel | null>(null)
   const [failed, setFailed] = useState(false)
@@ -47,18 +56,37 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
   const [round, setRound] = useState(0)
   /** Stars of the win on screen. */
   const [wonStars, setWonStars] = useState<number | null>(null)
-  const [rulesOpen, setRulesOpen] = useState(!progress.seenRules)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  /** Land select, then a Land's level grid, then the level (D-023). */
-  const [screen, setScreen] = useState<'lands' | 'grid' | 'level'>('lands')
-  const [land, setLand] = useState(() => landOf(progress.level))
+  /** The screen the settings were opened over: another screen closes them. */
+  const [settingsOver, setSettingsOver] = useState<string | null>(null)
+
+  // Typing an address never opens more than the buttons would (D-030).
+  const route = campaignRoute(asked, progress)
+  const redirect = !sameRoute(asked, route)
+  useEffect(() => {
+    if (redirect) navigate(route, { replace: true })
+  }, [redirect, route])
+  const path = formatRoute(route)
+  // Another screen closes them: coming back later does not open them again.
+  if (settingsOver !== null && settingsOver !== path) setSettingsOver(null)
+  const settingsOpen = settingsOver === path
+
+  const show = (next: Session) => {
+    setSession(next)
+    setShown((old) => (old?.step.number === next.number ? old : null))
+    setFailed(false)
+    setWonStars(null)
+    setRound((r) => r + 1)
+  }
+  // Reached by an address or the history: the level's session starts here.
+  if (route.name === 'level' && session?.number !== route.number) show(startSession(route.number, progress))
+  const replay = session?.replay ?? null
 
   const save = (next: Progress) => {
     setProgress(next)
     saveProgress(next)
   }
 
-  const wanted = replay ? replay.number : progress.level
+  const wanted = session?.number ?? progress.level
   // Find the level in a worker, then the next one ahead of time.
   useEffect(() => {
     if (shown) return
@@ -67,45 +95,33 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
       (found) => {
         if (!live) return
         setShown(found)
-        void campaignLevelCached(progress.level + (replay ? 0 : 1))
+        void campaignLevelCached(progress.level + (wanted < progress.level ? 0 : 1))
       },
       () => live && setFailed(true),
     )
     return () => {
       live = false
     }
-  }, [shown, wanted, progress.level, replay])
-
-  const show = (next: Replay | null) => {
-    setReplay(next)
-    setShown(null)
-    setWonStars(null)
-    setRound((r) => r + 1)
-  }
+  }, [shown, wanted, progress.level])
 
   const closeRules = () => {
-    setRulesOpen(false)
     if (!progress.seenRules) save({ ...progress, seenRules: true })
+    goBackOr({ name: 'lands' })
   }
 
-  const toGrid = () => {
-    setLand(landOf(shown?.step.number ?? wanted))
-    setScreen('grid')
-  }
+  const toGrid = () => goBack({ name: 'land', land: landOf(wanted) })
+  const toLevel = (number: number) => navigate({ name: 'level', number }, { replace: true })
 
-  const openSettings = () => setSettingsOpen(true)
+  const openSettings = () => setSettingsOver(path)
   const page = (top: ReactNode, body: ReactNode) => (
     <main className="app">
       {top}
       {body}
       {settingsOpen && (
-        <Settings prefs={prefs} onChange={onPrefs} onClose={() => setSettingsOpen(false)}>
+        <Settings prefs={prefs} onChange={onPrefs} onClose={() => setSettingsOver(null)}>
           <button
             type="button"
-            onClick={() => {
-              setSettingsOpen(false)
-              setRulesOpen(true)
-            }}
+            onClick={() => navigate({ name: 'rules' })}
           >
             {t('campaign.rules.open')}
           </button>
@@ -115,8 +131,8 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
   )
   const levelTitle = (number: number) => t('campaign.levelTitle', { number })
 
-  if (rulesOpen) return page(<TopBar title={t('campaign.rules.title')} />, <Rules onClose={closeRules} />)
-  if (screen === 'lands') {
+  if (route.name === 'rules') return page(<TopBar title={t('campaign.rules.title')} />, <Rules onClose={closeRules} />)
+  if (route.name === 'lands') {
     const total = progress.stars.reduce((sum, s) => sum + s, 0)
     return page(
       <TopBar
@@ -131,29 +147,25 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
           </div>
         }
       />,
-      <LandSelect
-        progress={progress}
-        onOpen={(next) => {
-          setLand(next)
-          setScreen('grid')
-        }}
-      />,
+      <LandSelect progress={progress} onOpen={(land) => navigate({ name: 'land', land })} />,
     )
   }
-  if (screen === 'grid') {
+  if (route.name === 'land') {
     return page(
-      <TopBar title={landName(land)} onBack={() => setScreen('lands')} backLabel={t('campaign.grid.backLabel')} onSettings={openSettings} />,
+      <TopBar title={landName(route.land)} onBack={() => goBack({ name: 'lands' })} backLabel={t('campaign.grid.backLabel')} onSettings={openSettings} />,
       <LevelGrid
-        land={land}
+        land={route.land}
         progress={progress}
-        replaying={replay?.number ?? null}
+        replaying={replay && session ? session.number : null}
         onPlay={(number) => {
-          show(number === progress.level ? null : { number, run: newRun() })
-          setScreen('level')
+          // From the grid a level always starts afresh, even the one played just before.
+          show(startSession(number, progress))
+          navigate({ name: 'level', number })
         }}
       />,
     )
   }
+  if (route.name !== 'level' || !session) return null
 
   const backToGrid = { onBack: toGrid, backLabel: t('campaign.grid.toGrid'), onSettings: openSettings }
   if (failed) {
@@ -189,7 +201,7 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
 
   const step = shown.step
   const active = wonStars === null
-  const run = replay ? replay.run : progress.run
+  const run = replay ?? progress.run
   const tip: NewTier | null =
     !replay && step.tier !== 'easy' && !progress.seenTips.includes(step.tier) ? step.tier : null
   // The level draws its own bar: hearts and stars sit in it (D-027).
@@ -205,10 +217,10 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
       tip={tip}
       onTipSeen={() => tip && save({ ...progress, seenTips: [...progress.seenTips, tip] })}
       prefs={prefs}
-      onRun={(next) => (replay ? setReplay({ ...replay, run: next }) : save(withRun(progress, next)))}
+      onRun={(next) => (replay ? setSession({ ...session, replay: next }) : save(withRun(progress, next)))}
       onWon={() => {
         setWonStars(starsFor(run))
-        save(replay ? afterReplayWin(progress, replay.number, run) : afterWin(progress))
+        save(replay ? afterReplayWin(progress, step.number, run) : afterWin(progress))
       }}
       victory={
         wonStars === null
@@ -223,12 +235,12 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
             }
       }
       onRestart={() => {
-        if (replay) setReplay({ ...replay, run: newRun() })
+        if (replay) setSession({ ...session, replay: newRun() })
         else save(afterRestart(progress))
         setRound((r) => r + 1)
       }}
-      onNext={() => show(null)}
-      onReplayLevel={() => show({ number: step.number, run: newRun() })}
+      onNext={() => toLevel(progress.level)}
+      onReplayLevel={() => show({ number: step.number, replay: newRun() })}
     />,
   )
 }
