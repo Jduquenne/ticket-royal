@@ -225,3 +225,13 @@ The owner read the code and found it badly sorted: tests next to the code, a fla
 - **`styles/`**: the single CSS file split into one file per area, imported in the former order (later rules override earlier ones).
 - **Follow-up** (owner's go, same day): `Editor.tsx` and `Campaign.tsx` split into one component or hook per file (editor canvas, bars, preview, feasibility hook, pure level helpers; campaign rules and level being played).
 - **Not done** (on purpose): no barrel `index.ts` files (one more layer with no current need); `solverRowBitmask.ts` stays in `engine/solve/` though only tests and benchmarks use it.
+
+## D-027 — A level screen that never moves: hearts and stars in the bar, a quiet mascot (2026-12-13)
+
+The owner noticed many ways to tap the wrong cell. Cause, measured: the board took the height left by the other parts (D-025), so every change of the mascot's text resized and moved it (213 ↔ 262 px wide, 69 px down, twice per queen on a 393 × 780 phone). They asked for more board height, the hearts and stars on the back/settings row, and found the mascot's talk mostly useless. Choice among three options (mascot only when useful, no mascot on a level, a fixed one-line mascot): **the mascot speaks only when it is useful**.
+
+- **Top bar of a level**: back, hearts, title with a small line under it (tier, "Rejeu" for a replay, timer), stars, gear. Round buttons 42 px there, pills compact; nothing is cut at 360 px wide. Free play: the level's size and seed and the timer under "Jeu libre".
+- **Mascot**: only for a hint, a tip (with its "J'ai compris"), a mistake (wrong queen, last heart, queens in conflict), out of hearts, the free play win. Gone: the greeting with tier and size, "Bien joué", the replay explanation, the palier goal (the level grid shows it). Its bubble sits in a slot under the board, over the bottom path: it never pushes the board.
+- **The board's size depends on the screen only**: it sits at the top of its area, and the slot under it keeps at least 3.25rem; on a phone in portrait that room was free anyway. Everything that appeared and disappeared around the board is gone or fixed: the hearts/timer row, the notes under the buttons (the hint button's small line says "garde ta dernière vie" instead), and the hint cost stays on one line.
+- **Fullscreen** moved from a floating button (it covered the reset button in the isometric view) to the settings, under the board view.
+- **Free play**: the gesture help moved from the mascot to the free play settings; the "Parcours" button no longer grows down (it took the board's room).

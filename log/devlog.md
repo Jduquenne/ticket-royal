@@ -2,6 +2,18 @@
 
 Newest on top.
 
+## 2026-12-13 — Level screen that never moves (D-027)
+
+- Owner: many ways to tap the wrong cell; why does the board change size all the time? Measured: the board took the height left by the mascot's bubble, whose text changed with every reaction (free play, 393 × 780: 213 ↔ 262 px wide and 69 px down, twice per queen). Owner's choices: hearts and stars on the back/settings row, the mascot only when useful (D-027).
+- Done: level bar with hearts, title, tier and timer line, stars; mascot only for hints, tips, mistakes, out of hearts, free play win, in a slot under the board drawn over the bottom path; board sized from the screen only; notes under the buttons removed (hint button says when the last heart blocks it); fullscreen button moved to the settings (it covered the reset button in iso); free play gesture help in its settings; "Parcours" button no longer stretched.
+- Board width now (was): campaign 361 px at 393 × 780 (313, 296 with a hint), 328 px at 360 × 640 (200, 166 with a hint); free play 352 px at 393 × 780 (213 to 262), 241 px at 360 × 640 (195).
+- Checked: `npm run check` (53 tests). Headless Chrome on the build, 393 × 780, 360 × 640, 1280 × 720, flat and iso, free play and campaign level 11: board size and place measured at start, after a line of crosses, a queen, a conflict, a hint, each tap of the hinted queen, a wrong queen down to the last heart, after the visitors' reaction: never moved. Bubble never over the board nor the buttons; title and line never cut; the page never scrolls. Editor and a replay solved to the victory screen again; settings show the fullscreen button; no page errors. Not tested on the owner's phone; fullscreen itself only checks out on a real phone.
+
+### Still open
+- Owner: try it on the phone (taps on a big board, the bubble's place, the bar at your width).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+- The isometric view on a phone in portrait leaves empty room under the diamond (the board is limited by the width).
+
 ## 2026-12-13 — Editor and Campaign split into smaller files
 
 - Owner: go for the next phase (splitting the two big components left by D-026). Behaviour unchanged; code moved, not rewritten.
@@ -12,7 +24,7 @@ Newest on top.
 - Found, not fixed (pre-existing, same on the older build): when a hint is shown, the mascot bubble grows and the board shrinks (313 → 296 px wide at 393 × 780, 200 → 166 px at 360 × 640). The first tap of a double tap clears the hint, so the board grows back in under 50 ms and the second tap can land on another cell: on a phone, placing the queen a hint points at may fail and leave a cross.
 
 ### Still open
-- Owner: the board jump under a hint (above). Options: keep the bubble's height fixed (text scrolls or shrinks), keep the hint text until the queen is placed, or size the board from the tallest bubble. Recommendation: a fixed bubble height, so the board never moves while playing.
+- ~~Board jump under a hint~~: solved by D-027.
 - Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
 - Fullscreen button (iso, bottom right) covers the end of the small note under the buttons on a phone.
 - On a small phone (360 × 640) the flat board is 200 px wide: playable for 6 × 6 and 8 × 8, not measured for big boards.
