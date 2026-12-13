@@ -29,6 +29,7 @@ src/
     campaign/        Campaign screen, Land select, level grid, victory, saved progress, hint text.
     editor/          Pattern editor, drawing tools, saved draft.
     settings/        Settings screen and saved prefs.
+    splash/          Title screen (D-031).
     shared/          Parts used by several screens: top bar, pills, mascot bubble, timer, seed, download.
     park/            Drawings of the park theme (visitors, emotes, Land scenes, pixel icons, mascot),
                      kept apart so an artist can redo them (D-024, docs/art-guide.md).

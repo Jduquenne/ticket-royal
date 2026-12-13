@@ -261,3 +261,10 @@ The owner asked for a better router with detailed addresses, without letting an 
 - The browser's (and Android's) back button walks back through the screens. In-app back buttons go back in history when that is where they lead, else replace the screen. "Next level" and the replay's "back to level N" replace the address: back then leads to the grid, not to the level just won. A page reload stays on the screen.
 - Limit, said plainly: the progress is kept in the browser (localStorage) with no server, so someone with the developer tools can still change it. The router adds no new way in; closing that one needs a server.
 - Hosting (D-008, local for now): every address must serve `index.html`. `npm run dev` and `npm run preview` do; a host needs a one-line rewrite rule (GitHub Pages needs a copied 404.html).
+
+## D-031 — A title screen, and the game's name (2026-12-13)
+
+The owner wanted a title screen before the campaign, in the park's look, simple.
+
+- `/` is now the title screen, in production and in development: the game's sign, its line, the fairground scene with the mascot and two visitors, a big "Jouer" button to the Lands (first visit: the rules first, as before). In development a second button opens free play, which moved to `/jeu-libre`. Unknown and dev-only addresses lead to it; the Lands' and free play's back buttons ("Accueil") too. Addresses typed or shared to a screen still open that screen directly.
+- Name chosen by the owner: **Ticket Royal** (the mascot is a ticket); also the browser tab's title. Line, chosen by the owner among proposals: "Les visiteurs arrivent. Tes chapiteaux sont prêts ?" (the player sets up tents, not queens).

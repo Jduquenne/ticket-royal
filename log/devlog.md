@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-13 — Title screen, "Ticket Royal" (D-031)
+
+- Owner: a title screen before the campaign, same look, simple. `src/ui/splash/Splash.tsx` at `/`; free play (dev) moved to `/jeu-libre`. Owner picked the name "Ticket Royal" among proposals, and asked for a line about tents and visitors, not queens.
+- Checked: `npm run check` (63 tests). Headless Chrome, build and dev server, 393 × 780, 360 × 640, 1280 × 720: title screen fits without scrolling, "Jouer" leads to the Lands and their back button ("Accueil") back to it; `/parcours/niveau/3` still opens directly; `/editeur` leads to it in production and to the editor in dev; dev "Jeu libre" button and back. No page errors. Router checks of D-030 not rerun in full.
+
+### Still open
+- Owner: the game still says "reine" in 31 French strings (rules, hints, mascot) while the player sets up tents: rename them to "chapiteau"?
+- Hosting: the host must serve `index.html` for every address (D-030).
+- Owner: try it on the phone (Android back button, taps on a big board).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+
 ## 2026-12-13 — Addresses for every screen (D-030)
 
 - Owner: a better router, with detailed addresses and no way to open a level not reached by typing its address. Chose our own router with paths. `src/router/` (routes and guards, History API); the campaign's screen, level and replay now come from the address; settings close when their screen is left.
