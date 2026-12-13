@@ -9,7 +9,10 @@ Newest on top.
 - Board width now (was): campaign 361 px at 393 × 780 (313, 296 with a hint), 328 px at 360 × 640 (200, 166 with a hint); free play 352 px at 393 × 780 (213 to 262), 241 px at 360 × 640 (195).
 - Checked: `npm run check` (53 tests). Headless Chrome on the build, 393 × 780, 360 × 640, 1280 × 720, flat and iso, free play and campaign level 11: board size and place measured at start, after a line of crosses, a queen, a conflict, a hint, each tap of the hinted queen, a wrong queen down to the last heart, after the visitors' reaction: never moved. Bubble never over the board nor the buttons; title and line never cut; the page never scrolls. Editor and a replay solved to the victory screen again; settings show the fullscreen button; no page errors. Not tested on the owner's phone; fullscreen itself only checks out on a real phone.
 
+- Then, owner: no visible scrollbar on the Land select. The screen still scrolls (wheel, finger) but hides its scrollbar. Measured in Chrome with classic scrollbars: Land select 0 px at 393 × 780 and 1280 × 720, the wheel still scrolls it; the level grid (unchanged, as a control) keeps its 15 px bar.
+
 ### Still open
+- Owner: same for the level grid and the other screens that scroll?
 - Owner: try it on the phone (taps on a big board, the bubble's place, the bar at your width).
 - Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
 - The isometric view on a phone in portrait leaves empty room under the diamond (the board is limited by the width).
