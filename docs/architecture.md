@@ -6,8 +6,10 @@
 src/
   main.tsx           App entry: i18n, fonts, styles, <App />.
   app/
-    App.tsx          Production: the campaign only. Development: picks the screen from the URL hash,
-                     holds the prefs and the free play level (D-028).
+    App.tsx          Production: the campaign only. Development: free play and its tools too (D-028).
+                     Picks the screen from the address, holds the prefs and the free play level.
+  router/            routes.ts (addresses, and what the progress lets an address show: pure, tested),
+                     router.ts (History API, browser back button) (D-030).
   engine/            Pure TypeScript. No React, no DOM.
     core/            level.ts (model, validation, neighbours), prng.ts, coloring.ts (region styles).
     solve/           solver.ts (bitmask search, uniqueness proof), logicSolver.ts (human-like
@@ -49,6 +51,7 @@ it; code inside `src/` keeps relative imports.
 - `worker` imports `engine` only.
 - `ui` imports `engine` (types and pure helpers such as conflict checks) and talks to `worker` through its clients.
 - `ui/park` holds drawings only: it imports nothing from the other `ui` folders.
+- `router` imports `engine` only (types and pure helpers); `ui` and `app` may import `router`.
 - `app` imports `ui`; nothing imports `app`.
 - User-visible text lives in `i18n`; `engine` returns codes, never sentences.
 

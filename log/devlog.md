@@ -2,6 +2,17 @@
 
 Newest on top.
 
+## 2026-12-13 — Addresses for every screen (D-030)
+
+- Owner: a better router, with detailed addresses and no way to open a level not reached by typing its address. Chose our own router with paths. `src/router/` (routes and guards, History API); the campaign's screen, level and replay now come from the address; settings close when their screen is left.
+- Checked: `npm run check` (63 tests, 10 new on addresses and guards). Headless Chrome, 37 checks, all as expected, no page errors. Build: first visit goes to the rules then the Lands; at level 12, `/parcours/niveau/49`, `/niveau/13`, `/land/3` lead to Land 1's grid, `/niveau/012`, `/niveau/-1`, `/editeur`, `/couleurs`, unknown and `/` to the Lands, without a new history entry; level 12 and the replay of level 3 open by address and survive a reload; browser back and forward through Lands, grid, level; in-app back goes back in history; rules from the settings come back to the level with the settings closed; browser back with the settings open. Dev server: free play at `/`, Parcours and back, `/editeur`; a replay and a level won by hints, "next" replaces the address and back then leads to the grid.
+- Found and fixed while checking: the settings opened again when coming back from the rules.
+
+### Still open
+- Hosting: the host must serve `index.html` for every address (D-030).
+- Owner: try it on the phone (Android back button, taps on a big board).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+
 ## 2026-12-13 — Top bar title centered on the column
 
 - Owner: "Parcours" is not aligned with the "Choisis ton land" banner. Cause: the title took the room left between the two sides, and the Land select's right side (star total and gear) is wider than its left (back button), so the title sat 37–38 px left of the column's center. The bar is now three columns whose two sides share the same width.

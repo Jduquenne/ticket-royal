@@ -251,3 +251,13 @@ The owner wants no visible scrollbar on the Land select, the level grid, or any 
 
 - One global rule in `src/styles/base.css` (`scrollbar-width: none` and the WebKit equivalent on every element) replaces the Land select's own rule. Screens that are too long still scroll with the wheel, a finger or the keyboard.
 - Written in `docs/conventions.md` so new screens keep it.
+
+## D-030 — Addresses for every screen, guarded by the progress (2026-12-13)
+
+The owner asked for a better router with detailed addresses, without letting an address open what the game has not unlocked (`/parcours/niveau/49` before level 49). Options proposed: a small router of our own or a library (React Router, TanStack Router); paths or a hash. Choice: **our own router, with paths**.
+
+- Addresses: `/parcours` (Lands), `/parcours/land/2` (a Land's grid), `/parcours/niveau/14` (a level: the current one, or a replay if already won), `/regles`; in development `/` (free play), `/editeur`, `/couleurs` (the old `#editeur`, `#couleurs` are gone). The Land is not in a level's address: it follows from the number. Settings have no address (drawn over a screen).
+- Guards (`src/router/routes.ts`, pure and tested): an address never opens more than the buttons would. Rules first until seen; a Land once its first level is reached; a level once reached; anything else goes to the current level's Land, unknown addresses to the Lands, dev-only screens to the Lands in production. The palier gate stays on the level screen, as from the grid. A redirect replaces the address, so the back button does not loop.
+- The browser's (and Android's) back button walks back through the screens. In-app back buttons go back in history when that is where they lead, else replace the screen. "Next level" and the replay's "back to level N" replace the address: back then leads to the grid, not to the level just won. A page reload stays on the screen.
+- Limit, said plainly: the progress is kept in the browser (localStorage) with no server, so someone with the developer tools can still change it. The router adds no new way in; closing that one needs a server.
+- Hosting (D-008, local for now): every address must serve `index.html`. `npm run dev` and `npm run preview` do; a host needs a one-line rewrite rule (GitHub Pages needs a copied 404.html).
