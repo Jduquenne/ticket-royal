@@ -21,7 +21,8 @@ const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(MAX_STARS
 interface CampaignProps {
   prefs: Prefs
   onPrefs(change: Partial<Prefs>): void
-  onClose(): void
+  /** Back to free play; absent in production, where the campaign is the whole game (D-028). */
+  onClose?(): void
 }
 
 /** An earlier level played again for more stars (D-019): its own run, kept in memory only. */

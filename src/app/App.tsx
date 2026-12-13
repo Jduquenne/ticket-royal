@@ -12,8 +12,18 @@ type View = 'game' | 'palette' | 'editor' | 'campaign'
 const HASHES: Record<View, string> = { game: '', palette: '#couleurs', editor: '#editeur', campaign: '#parcours' }
 const viewFromHash = (): View => (Object.keys(HASHES) as View[]).find((v) => v !== 'game' && HASHES[v] === location.hash) ?? 'game'
 
-/** Chooses the screen; the free play level is kept here so it survives the other screens. */
-export function App() {
+/** Production: the campaign only (D-028). */
+function CampaignApp() {
+  const [prefs, setPrefs] = usePrefs()
+  return <Campaign prefs={prefs} onPrefs={setPrefs} />
+}
+
+/**
+ * Development (`npm run dev`): free play first, with its tools (pattern editor, colors, import and
+ * export) and the campaign. Chooses the screen; the free play level is kept here so it survives
+ * the other screens.
+ */
+function DevApp() {
   const [prefs, setPrefs] = usePrefs()
   const free = useFreePlay()
   const [view, setViewState] = useState<View>(viewFromHash)
@@ -40,3 +50,9 @@ export function App() {
   }
   return <FreePlay free={free} prefs={prefs} onPrefs={setPrefs} onOpen={setView} />
 }
+
+/**
+ * Free play and its tools exist only in development (D-028): `import.meta.env.DEV` is false in a
+ * build, so the build drops DevApp and everything only it uses (free play, editor, generator worker).
+ */
+export const App = import.meta.env.DEV ? DevApp : CampaignApp

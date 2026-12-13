@@ -2,6 +2,16 @@
 
 Newest on top.
 
+## 2026-12-13 — Free play in development only (D-028)
+
+- Owner: free play only in development, the campaign only in production. `App` is `DevApp` (unchanged) under `npm run dev` and `CampaignApp` in a build; the campaign's back button to free play is absent in production.
+- Checked: `npm run check` (53 tests). The build has no generator worker any more and none of the free play, editor or colors code (searched for their class names; only French strings remain); JavaScript 380 → 352 KB. Headless Chrome: build opens on the rules then the Lands, no back button, level 1 played, back to the grid and the Lands; `#editeur`, `#couleurs`, `#parcours` all lead to the campaign; dev server still opens free play and `#editeur` the editor; no page errors.
+
+### Still open
+- Owner: same hidden scrollbar for the level grid and the other screens that scroll?
+- Owner: try it on the phone (taps on a big board, the bubble's place, the bar at your width).
+- Owner: Land names and themes; artist and format for the drawings; tickets once they have a use.
+
 ## 2026-12-13 — Level screen that never moves (D-027)
 
 - Owner: many ways to tap the wrong cell; why does the board change size all the time? Measured: the board took the height left by the mascot's bubble, whose text changed with every reaction (free play, 393 × 780: 213 ↔ 262 px wide and 69 px down, twice per queen). Owner's choices: hearts and stars on the back/settings row, the mascot only when useful (D-027).

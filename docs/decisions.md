@@ -235,3 +235,12 @@ The owner noticed many ways to tap the wrong cell. Cause, measured: the board to
 - **The board's size depends on the screen only**: it sits at the top of its area, and the slot under it keeps at least 3.25rem; on a phone in portrait that room was free anyway. Everything that appeared and disappeared around the board is gone or fixed: the hearts/timer row, the notes under the buttons (the hint button's small line says "garde ta dernière vie" instead), and the hint cost stays on one line.
 - **Fullscreen** moved from a floating button (it covered the reset button in the isometric view) to the settings, under the board view.
 - **Free play**: the gesture help moved from the mascot to the free play settings; the "Parcours" button no longer grows down (it took the board's room).
+
+## D-028 — Free play in development only, the campaign alone in production (2026-12-13)
+
+The owner wants free play available only in development, and the campaign only in production.
+
+- `npm run dev`: unchanged, free play first with its tools (pattern editor, colors, import and export) and the campaign.
+- Build (production): the app is the campaign; it opens on the rules (first visit) then the Land select, with no back button to free play. `#editeur`, `#couleurs` lead to the campaign.
+- Done with `import.meta.env.DEV`, which the build replaces by `false`: the build drops free play, the editor, the colors screen and the generator worker (JavaScript 380 → 352 KB). Their French strings stay in the single strings object (a few KB).
+- The editor and the colors screen were only reachable from free play's settings, so they follow it.

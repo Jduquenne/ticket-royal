@@ -6,7 +6,8 @@
 src/
   main.tsx           App entry: i18n, fonts, styles, <App />.
   app/
-    App.tsx          Picks the screen from the URL hash; holds the prefs and the free play level.
+    App.tsx          Production: the campaign only. Development: picks the screen from the URL hash,
+                     holds the prefs and the free play level (D-028).
   engine/            Pure TypeScript. No React, no DOM.
     core/            level.ts (model, validation, neighbours), prng.ts, coloring.ts (region styles).
     solve/           solver.ts (bitmask search, uniqueness proof), logicSolver.ts (human-like
