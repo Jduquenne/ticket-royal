@@ -1,0 +1,146 @@
+/* Victory. */
+.victory {
+  justify-content: center;
+  overflow: hidden;
+}
+
+.victory-rays {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #ffe7a8 0deg 10deg, var(--cream) 10deg 20deg);
+  animation: park-spin 40s linear infinite;
+}
+
+.victory-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.victory-confetti span {
+  position: absolute;
+  top: -20px;
+  height: 14px;
+  border-radius: 2px;
+  animation: park-fall linear infinite both;
+}
+
+.victory-fireworks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.victory-burst {
+  opacity: 0;
+  animation: park-burst 3s ease-out infinite;
+}
+
+.victory-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 26rem;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.victory-title {
+  margin: 0;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.victory-stars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.victory-star {
+  display: inline-block;
+  animation: park-star-in 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.victory-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.victory-crowd {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.victory-cheer {
+  animation: park-cheer 0.6s ease-in-out infinite alternate;
+}
+
+.victory .big-actions {
+  align-self: stretch;
+}
+
+@keyframes park-shrink {
+  0% { transform: scale(1.4) rotate(20deg); }
+  100% { transform: none; }
+}
+
+@keyframes park-bubble-in {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes park-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes park-jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(0) scale(1.1, 0.85); }
+  60% { transform: translateY(-14px) scale(0.95, 1.08); }
+}
+
+@keyframes park-no {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+
+@keyframes park-fall {
+  from { transform: translateY(0) rotate(0); }
+  to { transform: translateY(110vh) rotate(540deg); }
+}
+
+@keyframes park-burst {
+  0% { opacity: 0; transform: scale(0.2); }
+  15% { opacity: 1; }
+  60% { opacity: 0.9; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes park-star-in {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes park-cheer {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide *,
+  .bubble,
+  .pill-icon,
+  .overlay *,
+  input.switch,
+  input.switch::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

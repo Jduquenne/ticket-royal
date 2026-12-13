@@ -1,0 +1,22 @@
+/* Shared helpers: plain bold numbers, screen-reader-only text, pixel icons. */
+.num,
+.land-stars,
+.grid-palier-stars,
+.grid-tile-number {
+  font-family: var(--number-font);
+  font-weight: 800;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pixel-icon {
+  display: inline-block;
+  vertical-align: middle;
+}

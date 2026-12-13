@@ -1,0 +1,15 @@
+/* Free play: size, seed and buttons on one row; the labels stay for screen readers. */
+.free-controls {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.free-controls .seed {
+  flex: 1;
+  min-width: 0;
+}
+
+.free-controls .seed input {
+  width: 100%;
+  box-sizing: border-box;
+}

@@ -1,0 +1,223 @@
+/* Screen layout of the park mockup (D-025): top bar, pills, mascot bubble, chunky buttons. */
+
+/* The flat board and its paths shrink so that the whole level (bar, hearts, board, mascot, buttons)
+ * fits on a phone screen without scrolling, as in the mockup. */
+/*
+ * Every screen is exactly the window height (100dvh): the top bar stays, the rest scrolls inside
+ * when it is longer (Lands, grid). On a level, the board and its paths take the height left by
+ * the bar, the pills, the mascot and the buttons, measured with a size container.
+ */
+.app {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding-top: 0;
+}
+
+/* The bar's own top padding replaces the page's, so nothing scrolls above it. */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: none;
+  padding: 1rem 0 0.4rem;
+  background: var(--cream);
+}
+
+.app > *,
+.game > * {
+  flex: none;
+}
+
+.app > .game {
+  flex: 1 0 auto;
+  min-height: 22rem;
+}
+
+.game > .park-stage {
+  flex: 1 1 0;
+  min-height: 12rem;
+  container-type: size;
+  justify-content: center;
+}
+
+/* A path is 560 × 76: both together are 0.27 of the board width, less the top overlap. */
+.park-stage > .board:not(.iso-board),
+.park-stage:not(:has(.iso-board)) > .park-path {
+  width: min(100cqw, 100cqh / 1.27, 680px);
+}
+
+/* The isometric board draws its own path around the diamond. */
+.park-stage > .board.iso-board {
+  width: min(100cqw, 1400px);
+  max-height: 100cqh;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.top-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.round-spacer {
+  flex: none;
+  width: 48px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1.1rem;
+}
+
+.pill-icon {
+  display: inline-block;
+}
+
+.pill-icon.lost {
+  animation: park-shrink 0.5s ease-out;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guide {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.guide-center {
+  justify-content: center;
+}
+
+.guide > svg {
+  flex: none;
+}
+
+.bubble {
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: park-bubble-in 0.3s ease-out;
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble button {
+  margin-top: 0.5rem;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  bottom: 10px;
+  border: 8px solid transparent;
+  border-right: 10px solid var(--ink);
+  border-left: 0;
+}
+
+.big-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.chunky {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 56px;
+  min-height: 54px;
+  padding: 0 0.9rem;
+  border-radius: 16px;
+  font-size: 1.1rem;
+}
+
+.chunky small {
+  display: block;
+  font-family: var(--number-font);
+  font-size: 0.75rem;
+}
+
+.chunky-wide {
+  flex: 1;
+  max-width: 28rem;
+}
+
+.big-actions {
+  justify-content: center;
+}
+
+.chunky-yellow {
+  background: var(--yellow);
+}
+
+.chunky-green {
+  background: #6cc04a;
+}
+
+.small-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #7a5a3e;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  padding: 0.9rem;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* Screens drawn over the current one: settings, victory. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem max(1rem, calc((100vw - 30rem) / 2));
+  overflow-y: auto;
+  background: var(--cream);
+}

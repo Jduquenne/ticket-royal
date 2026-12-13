@@ -1,0 +1,26 @@
+/* Mascot moods. */
+.park-mascot {
+  overflow: visible;
+}
+
+.park-mascot-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.park-mascot-idle .park-mascot-body,
+.park-mascot-talk .park-mascot-body {
+  animation: park-bob 1.6s ease-in-out infinite alternate;
+}
+
+.park-mascot-talk .park-mascot-body {
+  animation-duration: 0.5s;
+}
+
+.park-mascot-happy .park-mascot-body {
+  animation: park-jump 0.5s ease-out 2;
+}
+
+.park-mascot-oops .park-mascot-body {
+  animation: park-no 0.45s ease-in-out 2;
+}

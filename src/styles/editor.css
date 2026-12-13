@@ -1,0 +1,48 @@
+/* Pattern editor (D-012). */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.zones,
+.styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.zone-button {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.zone-button[aria-pressed='true'],
+.style-button[aria-checked='true'] {
+  outline: 3px solid #161616;
+  outline-offset: 1px;
+  font-weight: 700;
+}
+
+.style-button {
+  padding: 0.2rem;
+  line-height: 0;
+}
+
+.swatch {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid #161616;
+}
+
+.digits {
+  width: 5rem;
+}

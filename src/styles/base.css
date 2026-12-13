@@ -1,0 +1,81 @@
+/* Park theme (D-021, D-023): cream paper, dark brown ink, chunky buttons with a hard shadow, a pixel
+ * font for titles and buttons. Drawings live in src/ui/park/ so an artist can redo them. */
+:root {
+  --ink: #4a2e1a;
+  --cream: #fbf1dc;
+  --panel: #fff7ea;
+  --button: #fff1d6;
+  --yellow: #ffc93c;
+  --pixel-font: 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
+  /* The pixel font's 5 reads like an S: numbers that matter use a plain bold font. */
+  --number-font: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+body {
+  margin: 0;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  padding: 0.35rem 0.7rem;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+button,
+summary {
+  font-family: var(--pixel-font);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  background: var(--button);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--yellow);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #3f6fd1;
+  outline-offset: 2px;
+}
+
+select,
+input:not([type='checkbox']) {
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+
+input[type='checkbox'] {
+  accent-color: #6cc04a;
+  width: 1.1rem;
+  height: 1.1rem;
+}

@@ -1,0 +1,16 @@
+/* All styles, in cascade order: later files override earlier ones, so keep this order. */
+@import './base.css';
+@import './layout.css';
+@import './palettePreview.css';
+@import './editor.css';
+@import './campaign.css';
+@import './isoBoard.css';
+@import './park.css';
+@import './utilities.css';
+@import './lands.css';
+@import './screen.css';
+@import './settings.css';
+@import './mascot.css';
+@import './victory.css';
+@import './desktop.css';
+@import './freePlay.css';

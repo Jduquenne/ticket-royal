@@ -1,0 +1,87 @@
+/* Park paths with visitors above and below the board (D-023). Decorative only. */
+.park-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.park-path {
+  display: block;
+  width: min(100%, 75vh, 680px);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.park-path-top {
+  margin-bottom: -0.4rem;
+}
+
+/* The kiosk (queen) pops in when placed. */
+.queen-kiosk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: park-pop-in 0.28s cubic-bezier(0.3, 1.7, 0.6, 1) both;
+}
+
+.park-frame-a,
+.park-frame-b {
+  animation: park-frame 0.5s steps(1) infinite;
+}
+
+.park-frame-b {
+  animation-delay: -0.25s;
+}
+
+.park-stroll {
+  animation: park-stroll 7s ease-in-out infinite;
+}
+
+.park-hop {
+  animation: park-hop 0.35s ease-out 3;
+}
+
+.park-emote-loop {
+  animation: park-emote 3.2s ease-in-out infinite;
+}
+
+.park-emote-pop {
+  animation: park-pop-in 0.3s cubic-bezier(0.3, 1.8, 0.6, 1) both;
+}
+
+@keyframes park-frame {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes park-stroll {
+  0%, 10% { transform: translate(0, 0); }
+  45%, 55% { transform: translate(var(--dx), var(--dy)); }
+  90%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes park-hop {
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes park-emote {
+  0%, 15% { opacity: 0; transform: scale(0.3); }
+  25%, 75% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes park-pop-in {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Players who ask for less motion get still visitors and kiosks. */
+@media (prefers-reduced-motion: reduce) {
+  .park-path *,
+  .queen-kiosk {
+    animation: none !important;
+  }
+  .park-frame-b {
+    display: none;
+  }
+}

@@ -1,0 +1,23 @@
+/* Campaign (D-017) */
+.tip,
+.rules {
+  max-width: 40rem;
+  padding: 0.75rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 5px 0 rgba(74, 46, 26, 0.25);
+}
+
+.tip p,
+.rules h2 {
+  margin: 0 0 0.5rem;
+}
+
+.rules li {
+  margin-bottom: 0.4rem;
+}
+
+.locked h2 {
+  margin: 0 0 0.5rem;
+}

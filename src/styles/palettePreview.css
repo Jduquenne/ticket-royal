@@ -1,0 +1,28 @@
+/* Palette preview screen (#couleurs). */
+.palette {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.palette-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.palette-item {
+  margin: 0;
+}
+
+.palette-item svg {
+  width: 100%;
+  height: auto;
+  border: 2px solid #161616;
+}
