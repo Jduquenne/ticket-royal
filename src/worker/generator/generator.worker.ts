@@ -1,4 +1,4 @@
-import { generateLevel } from '../engine/generate/generator'
+import { generateLevel } from '../../engine/generate/generator'
 import type { GenerateRequest, GenerateResponse } from './messages'
 
 // The DOM lib types `self` as a Window; this file runs as a dedicated worker.

@@ -7,7 +7,7 @@ import { LIVES, MAX_STARS, canHint, hintsAreFree, isWrongQueen, newRun, runHint,
 import { QUEEN, type Marks } from '../engine/play/game'
 import { findHint, type Hint } from '../engine/play/hint'
 import type { Tier } from '../engine/solve/logicSolver'
-import { campaignLevelCached } from '../worker/campaignClient'
+import { campaignLevelCached } from '../worker/campaign/client'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'
 import { hintText } from './hintText'
