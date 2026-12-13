@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CROSS, EMPTY, QUEEN, isWon, type Mark } from './game'
-import { generateLevel } from './generator'
-import { findHint } from './hint'
+import { CROSS, EMPTY, QUEEN, isWon, type Mark } from '@/engine/game'
+import { generateLevel } from '@/engine/generator'
+import { findHint } from '@/engine/hint'
 
 describe('findHint', () => {
   it('solves whole levels by following hints only, never asking to cross a solution cell', () => {

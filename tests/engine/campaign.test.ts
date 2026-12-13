@@ -24,8 +24,8 @@ import {
   startProgress,
   starsFor,
   withRun,
-} from './campaign'
-import { solve } from './solver'
+} from '@/engine/campaign'
+import { solve } from '@/engine/solver'
 
 describe('campaignStep', () => {
   it('repeats the palier pattern, with 3 lives everywhere', () => {

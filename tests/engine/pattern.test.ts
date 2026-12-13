@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { generateLevel } from './generator'
-import { validateLevel } from './level'
-import { freeGroups, randomPatternSolution, validatePattern, type Pattern } from './pattern'
-import { createRng } from './prng'
-import { solve } from './solver'
+import { generateLevel } from '@/engine/generator'
+import { validateLevel } from '@/engine/level'
+import { freeGroups, randomPatternSolution, validatePattern, type Pattern } from '@/engine/pattern'
+import { createRng } from '@/engine/prng'
+import { solve } from '@/engine/solver'
 
 /** Builds a pattern from rows of characters: '.' free, '0'-'9' painted region ids. */
 function draw(rows: string[]): Pattern {

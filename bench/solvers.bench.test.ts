@@ -1,10 +1,10 @@
 import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Level } from '../src/engine/level'
-import { createRng } from '../src/engine/prng'
-import { growRegions, randomSolution, solutionCells } from '../src/engine/regions'
-import { solve, type SolveResult } from '../src/engine/solver'
-import { solveRowBitmask } from '../src/engine/solverRowBitmask'
+import type { Level } from '@/engine/level'
+import { createRng } from '@/engine/prng'
+import { growRegions, randomSolution, solutionCells } from '@/engine/regions'
+import { solve, type SolveResult } from '@/engine/solver'
+import { solveRowBitmask } from '@/engine/solverRowBitmask'
 import { solveSat } from './satSolver'
 
 // Run with `npm run bench`. Prints one table: time to answer "0, 1 or at least 2 solutions?"

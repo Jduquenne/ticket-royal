@@ -1,6 +1,6 @@
 import { appendFileSync, writeFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
-import { campaignLevel, drawingFor } from '../src/engine/campaign'
+import { campaignLevel, drawingFor } from '@/engine/campaign'
 
 const drawable = (n: number) => drawingFor(n) !== null
 

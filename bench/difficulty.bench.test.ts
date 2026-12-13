@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
-import { generateLevel } from '../src/engine/generator'
-import { TIERS, solveLogically } from '../src/engine/logicSolver'
+import { generateLevel } from '@/engine/generator'
+import { TIERS, solveLogically } from '@/engine/logicSolver'
 
 // Run with `npm run bench`. Difficulty (D-016) of generated levels: how many fall in each tier,
 // and how long rating takes, per size over SEEDS seeds. Result: bench/difficulty-last-run.md.

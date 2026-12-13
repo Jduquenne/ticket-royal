@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { regionNeighbours, regionStyles } from './coloring'
+import { regionNeighbours, regionStyles } from '@/engine/coloring'
 import {
   AUTO_CROSS,
   CROSS,
@@ -12,9 +12,9 @@ import {
   isWon,
   pruneAutoCrosses,
   type Mark,
-} from './game'
-import { generateLevel } from './generator'
-import type { Level } from './level'
+} from '@/engine/game'
+import { generateLevel } from '@/engine/generator'
+import type { Level } from '@/engine/level'
 
 const stripes = (size: number): Level => ({ size, regions: Array.from({ length: size * size }, (_, i) => Math.floor(i / size)) })
 

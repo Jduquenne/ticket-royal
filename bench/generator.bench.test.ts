@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
-import { generateLevel } from '../src/engine/generator'
+import { generateLevel } from '@/engine/generator'
 
 // Run with `npm run bench`. Generation time per size over SEEDS seeds. Result: bench/generator-last-run.md.
 

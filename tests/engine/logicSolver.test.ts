@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { generateLevel } from './generator'
-import { solveLogically } from './logicSolver'
+import { generateLevel } from '@/engine/generator'
+import { solveLogically } from '@/engine/logicSolver'
 
 describe('solveLogically', () => {
   it('finds the true solution whenever it solves, and never claims more', () => {

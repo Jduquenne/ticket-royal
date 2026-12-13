@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { touchingCells, validateLevel, type Level } from './level'
-import { createRng } from './prng'
-import { growRegions, randomSolution, solutionCells } from './regions'
-import { solve, uniqueSolution, type Solution } from './solver'
-import { solveRowBitmask } from './solverRowBitmask'
+import { touchingCells, validateLevel, type Level } from '@/engine/level'
+import { createRng } from '@/engine/prng'
+import { growRegions, randomSolution, solutionCells } from '@/engine/regions'
+import { solve, uniqueSolution, type Solution } from '@/engine/solver'
+import { solveRowBitmask } from '@/engine/solverRowBitmask'
 
 /** Reference: try every column permutation. Only for small sizes. */
 function bruteForce(level: Level): Solution[] {
