@@ -1,6 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { fr } from './fr'
+import { fr } from './fr/index'
 
 export const defaultNS = 'translation'
 
