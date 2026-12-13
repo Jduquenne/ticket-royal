@@ -33,7 +33,7 @@ const VICTORY_DELAY_MS = 1400
 /** Tiers that come with a tip the first time. */
 type NewTier = Exclude<Tier, 'easy'>
 
-const starText = (stars: number) => 'â˜…'.repeat(stars) + 'â˜†'.repeat(MAX_STARS - stars)
+const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)
 
 interface CampaignProps {
   prefs: Prefs
