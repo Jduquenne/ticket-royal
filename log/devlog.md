@@ -2,6 +2,21 @@
 
 Newest on top.
 
+## 2026-12-13 — Editor and Campaign split into smaller files
+
+- Owner: go for the next phase (splitting the two big components left by D-026). Behaviour unchanged; code moved, not rewritten.
+- Campaign: `Rules.tsx` and `CampaignGame.tsx` (the level being played) out of `Campaign.tsx`, which keeps the screens (Lands, grid, level) and the progress (449 → 228 lines).
+- Editor: `Canvas`, `Swatch`, `TemplateBar` (shapes and digits), `ZoneBar` (zones, eraser, styles), `GeneratedPreview`, the `useFeasibility` hook and pure helpers `editorLevel.ts` (compact pattern, used styles, `withLook`) with 3 new tests (582 → 315 lines).
+- Fix found on the way: the victory screen of a replayed level showed garbled text instead of its best stars (`★☆` double-encoded since D-025). Now "Ton meilleur : ★★☆".
+- Checked: `npm run check` (53 tests). Headless Chrome on the build: editor (brush stroke, new zone, style, delete zone, digits that do not fit, a shape, digits, feasibility check, generate, muted background keeps the preview, export file downloaded, play in free play); campaign (rules from the settings, level 1 replayed and solved with hints up to the victory screen, back to level 2); no page errors. Same checks on the build before this phase to compare.
+- Found, not fixed (pre-existing, same on the older build): when a hint is shown, the mascot bubble grows and the board shrinks (313 → 296 px wide at 393 × 780, 200 → 166 px at 360 × 640). The first tap of a double tap clears the hint, so the board grows back in under 50 ms and the second tap can land on another cell: on a phone, placing the queen a hint points at may fail and leave a cross.
+
+### Still open
+- Owner: the board jump under a hint (above). Options: keep the bubble's height fixed (text scrolls or shrinks), keep the hint text until the queen is placed, or size the board from the tallest bubble. Recommendation: a fixed bubble height, so the board never moves while playing.
+- Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
+- Fullscreen button (iso, bottom right) covers the end of the small note under the buttons on a phone.
+- On a small phone (360 × 640) the flat board is 200 px wide: playable for 6 × 6 and 8 × 8, not measured for big boards.
+
 ## 2026-12-13 — Source folders by concern (D-026)
 
 - Owner: tests should have their own folder; ui, i18n and above all engine should be better sorted. Proposal approved as a whole, CSS included. One commit per step, files moved with `git mv` and imports rewritten by a script (outside the repo).
