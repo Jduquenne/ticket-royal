@@ -315,6 +315,7 @@
 
 .splash-tagline {
   margin: 0.9rem 0 0;
+  text-wrap: balance;
   font-weight: bold;
   color: #7a5a3e;
 }
