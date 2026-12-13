@@ -1,0 +1,71 @@
+# Production on GitHub Pages (D-032): every push to master builds the campaign and publishes it.
+# One-time setup on GitHub: Settings > Pages > Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is not cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # The site lives under /<repository>/ (or / with a custom domain): Vite's base, which the
+      # router reads too (D-030).
+      - name: Build
+        run: npm run build -- --base=${{ steps.pages.outputs.base_path }}/
+
+      # GitHub Pages has no rewrite rule: its 404 page is the app, so an address such as
+      # /parcours/niveau/14 opened directly or reloaded still starts the app (D-030).
+      - name: Serve the app for every address
+        run: cp dist/index.html dist/404.html
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
