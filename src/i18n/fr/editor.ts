@@ -47,7 +47,7 @@ export const editor = {
   result: 'Résultat : {{size}} × {{size}}, graine {{seed}}',
   play: 'Jouer cette grille',
   playCreated: 'Jouer ma grille créée',
-  levelLabel: '{{size}} × {{size}} — motif, graine {{seed}}',
+  levelLabel: '{{size}} × {{size}} · motif, graine {{seed}}',
   splitZone: 'La zone {{n}} est coupée en morceaux : chaque zone doit être d’un seul tenant. Relie ses morceaux ou peins-en un avec une autre zone.',
   errors: {
     'size-out-of-range': 'Taille non prise en charge (de 4 à 16).',

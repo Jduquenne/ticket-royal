@@ -4,7 +4,7 @@ export const hint = {
   cost: '−1 vie',
   costLearning: 'offert, −1 ★',
   costFree: 'gratuit en test',
-  needLives: 'Plus d’indice possible : il coûte une vie et il ne te reste que la dernière.',
+  costBlocked: 'garde ta dernière vie',
   row: 'la ligne {{n}}',
   col: 'la colonne {{n}}',
   region: 'cette zone',

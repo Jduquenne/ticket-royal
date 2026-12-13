@@ -118,12 +118,18 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
   if (screen === 'lands') {
     const total = progress.stars.reduce((sum, s) => sum + s, 0)
     return page(
-      <TopBar title={t('campaign.title')} onBack={onClose} backLabel={t('campaign.freePlay')} onSettings={openSettings}>
-        <div className="pill" role="img" aria-label={t('ui.starsLabel', { count: total })}>
-          <PixelStar size={22} />
-          <span className="num">{total}</span>
-        </div>
-      </TopBar>,
+      <TopBar
+        title={t('campaign.title')}
+        onBack={onClose}
+        backLabel={t('campaign.freePlay')}
+        onSettings={openSettings}
+        end={
+          <div className="pill" role="img" aria-label={t('ui.starsLabel', { count: total })}>
+            <PixelStar size={22} />
+            <span className="num">{total}</span>
+          </div>
+        }
+      />,
       <LandSelect
         progress={progress}
         onOpen={(next) => {
@@ -185,11 +191,11 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
   const run = replay ? replay.run : progress.run
   const tip: NewTier | null =
     !replay && step.tier !== 'easy' && !progress.seenTips.includes(step.tier) ? step.tier : null
-  const palierTotal = palierStars(progress.stars, step.palier)
-
+  // The level draws its own bar: hearts and stars sit in it (D-027).
   return page(
-    <TopBar title={levelTitle(step.number)} {...backToGrid} />,
+    null,
     <CampaignGame
+      bar={{ title: levelTitle(step.number), ...backToGrid }}
       key={`${replay ? 'replay' : 'main'}-${step.number}-${round}`}
       found={shown}
       run={run}
@@ -197,7 +203,6 @@ export function Campaign({ prefs, onPrefs, onClose }: CampaignProps) {
       replaying={replay !== null}
       tip={tip}
       onTipSeen={() => tip && save({ ...progress, seenTips: [...progress.seenTips, tip] })}
-      gateGoal={step.palier >= 2 && palierTotal < GATE_STARS}
       prefs={prefs}
       onRun={(next) => (replay ? setReplay({ ...replay, run: next }) : save(withRun(progress, next)))}
       onWon={() => {

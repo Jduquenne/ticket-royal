@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_SIZE, MIN_SIZE } from '../../engine/core/level'
 import { loadDraft } from '../editor/editorStorage'
@@ -6,6 +6,7 @@ import { PlayIcon } from '../park/icons'
 import { Settings } from '../settings/Settings'
 import type { Prefs } from '../settings/usePrefs'
 import { TopBar } from '../shared/ScreenParts'
+import { Timer } from '../shared/Timer'
 import { FreeGame } from './FreeGame'
 import type { FreePlayState } from './useFreePlay'
 
@@ -25,13 +26,34 @@ export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const { size, seedText, loaded, progress, failed, fileError } = free
+  /** The level solved, by its start time: the timer stops for it only. */
+  const [wonAt, setWonAt] = useState<number | null>(null)
+  const won = loaded !== null && wonAt === loaded.startedAt
+  const startedAt = loaded?.startedAt
+  const markWon = useCallback(() => setWonAt(startedAt ?? null), [startedAt])
 
   // Last level created in the editor, read again each time this screen shows.
   const created = useMemo(() => loadDraft()?.created ?? null, [])
 
   return (
     <main className="app">
-      <TopBar title={t('campaign.freePlay')} onSettings={() => setSettingsOpen(true)} />
+      <TopBar
+        title={t('campaign.freePlay')}
+        subtitle={
+          loaded && (
+            <>
+              {loaded.label}
+              {prefs.timer && (
+                <>
+                  {' · '}
+                  <Timer startedAt={loaded.startedAt} running={!won} />
+                </>
+              )}
+            </>
+          )
+        }
+        onSettings={() => setSettingsOpen(true)}
+      />
       <button type="button" className="chunky chunky-green chunky-wide" onClick={() => onOpen('campaign')}>
         <PlayIcon />
         <span>{t('campaign.open')}</span>
@@ -80,7 +102,7 @@ export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
           {t(`files.errors.${fileError}`)}
         </p>
       )}
-      {loaded && <FreeGame key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} showTimer={prefs.timer} autoCross={prefs.autoCross} view={prefs.view} />}
+      {loaded && <FreeGame key={loaded.startedAt} loaded={loaded} colorblind={prefs.colorblind} autoCross={prefs.autoCross} view={prefs.view} onWon={markWon} />}
       <input
         ref={fileInput}
         type="file"
@@ -95,6 +117,7 @@ export function FreePlay({ free, prefs, onPrefs, onOpen }: FreePlayProps) {
       {settingsOpen && (
         // Free play tools sit in the settings; each one closes them.
         <Settings prefs={prefs} onChange={onPrefs} onClose={() => setSettingsOpen(false)}>
+          <p className="settings-help">{t('game.help')}</p>
           <button
             type="button"
             disabled={!created}

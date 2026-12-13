@@ -6,6 +6,8 @@ export const campaign = {
   preparing: 'Préparation du niveau {{number}}…',
   failed: 'Impossible de préparer ce niveau. Recharge la page.',
   levelTitle: 'Niveau {{number}}',
+  /** Under the level title, before the tier (D-027). */
+  replayFact: 'Rejeu',
   tiers: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', expert: 'Très difficile' },
   lives_one: '{{count}} vie',
   lives_other: '{{count}} vies',
@@ -13,15 +15,10 @@ export const campaign = {
   next: 'Niveau suivant',
   out: 'Plus de cœurs : la série est perdue. On recommence ce niveau.',
   restart: 'Recommencer le niveau',
-  replaying: 'Tu rejoues le niveau {{number}} pour gagner des étoiles : ta série et ton niveau en cours ne changent pas.',
   backToLevel: 'Retour au niveau {{number}}',
   say: {
-    hello: 'Niveau {{tier}}, {{size}} × {{size}}. Une reine par ligne, par colonne et par zone, et elles ne se touchent jamais !',
-    gate: 'Objectif : {{gate}} ★ dans le palier {{palier}} pour ouvrir le suivant.',
     oops: 'Oups ! Pas de reine ici. Tu perds un cœur.',
     last: 'Plus qu’un cœur… prends ton temps !',
-    good: 'Super, elle est bien placée !',
-    won: 'Bravo, tout est en place !',
   },
   victory: {
     title: 'Niveau {{number}} terminé !',
@@ -59,7 +56,6 @@ export const campaign = {
     lockedLevel: 'Niveau {{number}} pas encore ouvert',
     gateLocked: 'Niveau {{number}} : il faut d’abord {{gate}} ★ au palier précédent',
   },
-  freeHintNote: 'Premier palier : les indices ne coûtent pas de vie, seulement une étoile.',
   rules: {
     open: '? Comment jouer',
     title: 'Comment jouer',

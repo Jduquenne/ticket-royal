@@ -38,11 +38,10 @@ export const common = {
     palette: 'Voir les couleurs',
   },
   game: {
-    levelInfo: '{{size}} × {{size}} — graine {{seed}}',
+    levelInfo: '{{size}} × {{size}} · graine {{seed}}',
     won: 'Bravo, grille résolue !',
     say: {
       oops: 'Attention : deux reines se gênent (en rouge).',
-      good: 'Bien joué !',
     },
     help: 'Un appui : croix. Deux appuis rapides : reine. Un appui sur une croix ou une reine : effacer. Glisser : plusieurs croix. Cadre rouge : ligne, colonne ou zone sans place possible pour une reine.',
   },

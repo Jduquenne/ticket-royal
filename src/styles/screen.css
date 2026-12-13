@@ -35,35 +35,105 @@
   min-height: 22rem;
 }
 
+/*
+ * The board sits at the top of its area; under it a slot keeps at least --say-room for the mascot
+ * (D-027). The board's size depends only on the screen, never on what the mascot says, so it
+ * never moves during a level. On a phone in portrait the board is limited by the width, and the
+ * slot only uses height that was free anyway.
+ */
 .game > .park-stage {
+  --say-room: 3.25rem;
   flex: 1 1 0;
   min-height: 12rem;
   container-type: size;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* A path is 560 × 76: both together are 0.27 of the board width, less the top overlap. */
 .park-stage > .board:not(.iso-board),
 .park-stage:not(:has(.iso-board)) > .park-path {
-  width: min(100cqw, 100cqh / 1.27, 680px);
+  width: min(100cqw, (100cqh - var(--say-room)) / 1.27, 680px);
 }
 
 /* The isometric board draws its own path around the diamond. */
 .park-stage > .board.iso-board {
   width: min(100cqw, 1400px);
-  max-height: 100cqh;
+  max-height: calc(100cqh - var(--say-room));
 }
+
+.guide-slot {
+  position: relative;
+  flex: 1 0 var(--say-room);
+  align-self: stretch;
+}
+
+/* Drawn over the bottom path (decorative) and the free room under it. It may run over the
+ * buttons below on a short screen, but lets touches through to them, except on its own button. */
+.guide-slot > .guide {
+  position: absolute;
+  z-index: 3;
+  top: calc(-0.1 * min(100cqw, (100cqh - var(--say-room)) / 1.27, 680px));
+  left: 0;
+  right: 0;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.park-stage:has(.iso-board) > .guide-slot > .guide {
+  top: 0;
+}
+
+.guide-slot .bubble {
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.guide-slot .bubble::before {
+  top: 14px;
+  bottom: auto;
+}
+
+.guide-slot button {
+  pointer-events: auto;
+}
+
+@media (max-width: 380px) {
+  .guide-slot .bubble {
+    font-size: 0.82rem;
+  }
+}
+
 .top-bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
+}
+
+/* Title and its small line; they give way first when the bar is full (hearts and stars stay). */
+.top-heading {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.top-title,
+.top-subtitle {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .top-title {
-  flex: 1;
-  margin: 0;
-  font-size: 1.3rem;
-  text-align: center;
+  font-size: clamp(0.95rem, 4.4vw, 1.3rem);
+}
+
+.top-subtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #7a5a3e;
 }
 
 .round {
@@ -80,6 +150,12 @@
 .round-spacer {
   flex: none;
   width: 48px;
+}
+
+/* A level's bar also holds the hearts and stars: slightly smaller round buttons leave the title room. */
+.top-bar:has(.pill-compact) .round {
+  width: 42px;
+  height: 42px;
 }
 
 .pill {
@@ -101,11 +177,11 @@
   animation: park-shrink 0.5s ease-out;
 }
 
-.hud {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
+/* Hearts and stars inside the top bar (D-027). */
+.pill-compact {
+  flex: none;
+  gap: 1px;
+  padding: 0.2rem 0.4rem;
 }
 
 .guide {
@@ -169,15 +245,22 @@
   font-size: 1.1rem;
 }
 
+/* One line, so the button row keeps its height whatever the hint costs (the board must not move). */
 .chunky small {
   display: block;
   font-family: var(--number-font);
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .chunky-wide {
   flex: 1;
   max-width: 28rem;
+}
+
+/* In the page column a wide button grows across, never down (it took the free play board's room). */
+.app > .chunky-wide {
+  flex: none;
 }
 
 .big-actions {
@@ -192,11 +275,12 @@
   background: #6cc04a;
 }
 
-.small-note {
+/* Free play: how to play, at the top of the settings tools (D-027). */
+.settings-help {
+  flex-basis: 100%;
   margin: 0;
-  font-size: 0.8rem;
-  color: #7a5a3e;
-  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
 
 .card {

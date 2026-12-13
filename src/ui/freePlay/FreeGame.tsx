@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QUEEN } from '../../engine/play/game'
 import { Board, type BoardView } from '../board/Board'
@@ -6,41 +7,33 @@ import { RedoIcon, RestartIcon, UndoIcon } from '../park/icons'
 import { ParkStage } from '../park/ParkStage'
 import { useCrowdReactions } from '../park/useCrowdMood'
 import { Guide } from '../shared/ScreenParts'
-import { Timer } from '../shared/Timer'
 import type { Loaded } from './useFreePlay'
 
 interface FreeGameProps {
   loaded: Loaded
   colorblind: boolean
-  showTimer: boolean
   autoCross: boolean
   view: BoardView
+  /** The level is solved (the timer in the bar stops). */
+  onWon(): void
 }
 
-/** One free play level: the board with its visitors, the mascot and the undo buttons. */
-export function FreeGame({ loaded, colorblind, showTimer, autoCross, view }: FreeGameProps) {
+/** One free play level: the board with its visitors, the mascot when it has something to say, the undo buttons. */
+export function FreeGame({ loaded, colorblind, autoCross, view, onWon }: FreeGameProps) {
   const { t } = useTranslation()
   const game = useGame(loaded.level, autoCross)
   const queens = game.marks.filter((m) => m === QUEEN).length
   const mood = useCrowdReactions({ queens, mistakes: game.conflicts.size, won: game.won })
-  const say = game.won
-    ? t('game.won')
-    : mood === 'oops'
-      ? t('game.say.oops')
-      : mood === 'happy'
-        ? t('game.say.good')
-        : `${loaded.label}. ${t('game.help')}`
+  // The mascot speaks only when it is useful (D-027): a conflict, the win.
+  const say = game.won ? t('game.won') : mood === 'oops' ? t('game.say.oops') : null
+
+  useEffect(() => {
+    if (game.won) onWon()
+  }, [game.won, onWon])
 
   return (
     <section className="game">
-      {showTimer && (
-        <div className="hud">
-          <div className="pill num">
-            <Timer startedAt={loaded.startedAt} running={!game.won} />
-          </div>
-        </div>
-      )}
-      <ParkStage mood={mood} paths={view !== 'iso'}>
+      <ParkStage mood={mood} paths={view !== 'iso'} below={<Guide mood={mood} text={say} />}>
         <Board
           level={loaded.level}
           marks={game.marks}
@@ -55,7 +48,6 @@ export function FreeGame({ loaded, colorblind, showTimer, autoCross, view }: Fre
           onRelease={game.release}
         />
       </ParkStage>
-      <Guide mood={mood} text={say} />
       <div className="big-actions">
         <button type="button" className="chunky" onClick={game.undo} disabled={!game.canUndo} aria-label={t('controls.undo')}>
           <UndoIcon />
