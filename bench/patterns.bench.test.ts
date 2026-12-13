@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { generateLevel } from '@/engine/generator'
-import { validatePattern, type Pattern } from '@/engine/pattern'
-import { SHAPES, shapeTemplate } from '@/engine/templates'
+import { generateLevel } from '@/engine/generate/generator'
+import { validatePattern, type Pattern } from '@/engine/generate/pattern'
+import { SHAPES, shapeTemplate } from '@/engine/generate/templates'
 import { digitsPattern, eggPattern } from './patternShapes'
 
 // Run with `npm run bench`. Pattern generation (D-012): success rate and time per drawing over

@@ -1,6 +1,6 @@
-import { orthogonalNeighbours } from './level'
-import type { Rng } from './prng'
-import type { Solution } from './solver'
+import { orthogonalNeighbours } from '../core/level'
+import type { Rng } from '../core/prng'
+import type { Solution } from '../solve/solver'
 
 /**
  * A random valid queen placement (one per row and column, no two touching),

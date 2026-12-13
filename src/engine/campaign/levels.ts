@@ -1,10 +1,11 @@
-import { generateLevel } from './generator'
-import { randomPatternSolution } from './pattern'
-import { createRng } from './prng'
-import { MAX_SIZE, type Level } from './level'
-import { solveLogically, TIERS, type Tier } from './logicSolver'
-import type { Solution } from './solver'
-import { digitsTemplate, type Template } from './templates'
+import { generateLevel } from '../generate/generator'
+import { randomPatternSolution } from '../generate/pattern'
+import { createRng } from '../core/prng'
+import { MAX_SIZE, type Level } from '../core/level'
+import { solveLogically, TIERS, type Tier } from '../solve/logicSolver'
+import type { Solution } from '../solve/solver'
+import { digitsTemplate, type Template } from '../generate/templates'
+import { LIVES } from './run'
 
 /**
  * Campaign mode (D-017): levels come in paliers of 10 with a fixed difficulty pattern; level n
@@ -154,142 +155,4 @@ export function campaignLevel(number: number): CampaignLevel {
     if (best) return { step: shown, tries: maxSeeds, ...best }
   }
   throw new Error(`campaignLevel: no level found for ${number}`)
-}
-
-/** Lives at the start of every level (D-019). */
-export const LIVES = 3
-/** Stars for a level won without a wrong queen or a hint. */
-export const MAX_STARS = 3
-
-/** One try at a level: lives, red crosses, hints used and stars lost so far. */
-export interface Run {
-  lives: number
-  /** Cells where a wrong queen was played: red cross, cannot be played again. */
-  blocked: number[]
-  hints: number
-  /** Stars lost: one per wrong queen and one per hint (D-019). */
-  lost: number
-}
-
-export const newRun = (): Run => ({ lives: LIVES, blocked: [], hints: 0, lost: 0 })
-
-/** A queen on a cell outside the solution. */
-export function isWrongQueen(size: number, solution: Solution, cell: number): boolean {
-  return solution[Math.floor(cell / size)] !== cell % size
-}
-
-/** A wrong queen: one life and one star less, the cell blocked. */
-export function runWrongQueen(run: Run, cell: number): Run {
-  if (run.lives === 0 || run.blocked.includes(cell)) return run
-  return { ...run, lives: run.lives - 1, blocked: [...run.blocked, cell], lost: run.lost + 1 }
-}
-
-/** Hints are free in the first palier (learning, D-019); elsewhere they cost a life, never the last one (D-018). */
-export const hintsAreFree = (step: CampaignStep): boolean => step.palier === 1
-export const canHint = (run: Run, free: boolean): boolean => run.lives > 0 && (free || run.lives >= 2)
-
-/** A hint: one star less, and one life less unless free. */
-export function runHint(run: Run, free: boolean): Run {
-  if (!canHint(run, free)) return run
-  return { ...run, lives: free ? run.lives : run.lives - 1, hints: run.hints + 1, lost: run.lost + 1 }
-}
-
-/** Stars for a won run: at least 1. */
-export const starsFor = (run: Run): number => Math.max(1, MAX_STARS - run.lost)
-
-/** The player's campaign progress (D-017, D-019), saved in the browser. */
-export interface Progress {
-  /** Current level number. */
-  level: number
-  /** Levels won in a row without running out of lives. */
-  streak: number
-  best: number
-  /** The try at the current level. */
-  run: Run
-  /** Best stars per level won: stars[n - 1] for level n (0 = none recorded). */
-  stars: number[]
-  /** The "Comment jouer" panel was shown once. */
-  seenRules: boolean
-  /** Tiers whose technique card was shown. */
-  seenTips: Tier[]
-}
-
-export function startProgress(): Progress {
-  return { level: 1, streak: 0, best: 0, run: newRun(), stars: [], seenRules: false, seenTips: [] }
-}
-
-/** The current level's run changed; running out of lives loses the streak. */
-export function withRun(p: Progress, run: Run): Progress {
-  return { ...p, run, streak: run.lives === 0 ? 0 : p.streak }
-}
-
-function recordStars(stars: number[], level: number, got: number): number[] {
-  const next = [...stars]
-  while (next.length < level) next.push(0)
-  next[level - 1] = Math.max(next[level - 1] ?? 0, got)
-  return next
-}
-
-/** Current level won: its stars kept, next level, streak + 1. */
-export function afterWin(p: Progress): Progress {
-  const streak = p.streak + 1
-  return {
-    ...p,
-    level: p.level + 1,
-    streak,
-    best: Math.max(p.best, streak),
-    run: newRun(),
-    stars: recordStars(p.stars, p.level, starsFor(p.run)),
-  }
-}
-
-/** An earlier level replayed and won: only its best stars change. */
-export function afterReplayWin(p: Progress, level: number, run: Run): Progress {
-  return { ...p, stars: recordStars(p.stars, level, starsFor(run)) }
-}
-
-/** Out of lives: the same level again. */
-export function afterRestart(p: Progress): Progress {
-  return { ...p, run: newRun() }
-}
-
-/** Stars needed in a palier to play the next one (D-020); the first palier (learning) is exempt. */
-export const GATE_STARS = 20
-export type Medal = 'bronze' | 'silver' | 'gold'
-/** Medal thresholds per palier of 10 levels (30 stars at most). */
-export const MEDALS: readonly [Medal, number][] = [
-  ['gold', 30],
-  ['silver', 25],
-  ['bronze', 20],
-]
-
-/** Stars won in palier `palier` (from 1). */
-export function palierStars(stars: readonly number[], palier: number): number {
-  return stars.slice((palier - 1) * PALIER_LENGTH, palier * PALIER_LENGTH).reduce((a, b) => a + b, 0)
-}
-
-export function medalFor(total: number): Medal | null {
-  return MEDALS.find(([, min]) => total >= min)?.[0] ?? null
-}
-
-/** The palier whose stars are missing before the current level can be played, or null. */
-export function lockedBy(p: Progress): number | null {
-  const step = campaignStep(p.level)
-  if (step.index !== 0 || step.palier <= 2) return null
-  const previous = step.palier - 1
-  return palierStars(p.stars, previous) < GATE_STARS ? previous : null
-}
-
-/** Levels per Land (D-023): 5 paliers of 10. */
-export const LAND_LENGTH = 5 * PALIER_LENGTH
-
-/** The Land (from 1) of level `number`. */
-export const landOf = (number: number): number => Math.floor((number - 1) / LAND_LENGTH) + 1
-
-/** First level of Land `land`. */
-export const landFirst = (land: number): number => (land - 1) * LAND_LENGTH + 1
-
-/** Stars won in Land `land` (from 1). */
-export function landStars(stars: readonly number[], land: number): number {
-  return stars.slice((land - 1) * LAND_LENGTH, land * LAND_LENGTH).reduce((a, b) => a + b, 0)
 }

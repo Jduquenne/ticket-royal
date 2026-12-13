@@ -1,8 +1,8 @@
-import { isRegionConnected, orthogonalNeighbours, type Level } from './level'
+import { isRegionConnected, orthogonalNeighbours, type Level } from '../core/level'
 import { paintedCount, randomPatternSolution, type Pattern } from './pattern'
-import { createRng, type Rng } from './prng'
+import { createRng, type Rng } from '../core/prng'
 import { fillRegions, randomSolution, solutionCells } from './regions'
-import { solve, type Solution } from './solver'
+import { solve, type Solution } from '../solve/solver'
 
 /** With a pattern: target queen placements tried per attempt before starting over. */
 const MAX_TARGET_DRAWS = 200

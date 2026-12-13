@@ -10,8 +10,8 @@ import {
   isWon,
   pruneAutoCrosses,
   type Mark,
-} from '../engine/game'
-import type { Level } from '../engine/level'
+} from '../engine/play/game'
+import type { Level } from '../engine/core/level'
 
 /** Second tap on the same cell within this delay turns a fresh cross into a queen (D-005). */
 export const DOUBLE_TAP_MS = 250

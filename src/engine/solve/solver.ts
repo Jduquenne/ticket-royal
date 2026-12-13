@@ -1,4 +1,4 @@
-import { touchingCells, type Level } from './level'
+import { touchingCells, type Level } from '../core/level'
 
 /** A solution: `solution[row]` is the column of the queen in that row. */
 export type Solution = number[]

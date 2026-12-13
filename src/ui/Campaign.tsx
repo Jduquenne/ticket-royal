@@ -1,30 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  GATE_STARS,
-  LIVES,
-  MAX_STARS,
-  afterReplayWin,
-  afterRestart,
-  afterWin,
-  canHint,
-  hintsAreFree,
-  isWrongQueen,
-  landOf,
-  lockedBy,
-  newRun,
-  palierStars,
-  runHint,
-  runWrongQueen,
-  starsFor,
-  withRun,
-  type CampaignLevel,
-  type Progress,
-  type Run,
-} from '../engine/campaign'
-import { QUEEN, type Marks } from '../engine/game'
-import { findHint, type Hint } from '../engine/hint'
-import type { Tier } from '../engine/logicSolver'
+import { landOf } from '../engine/campaign/lands'
+import type { CampaignLevel } from '../engine/campaign/levels'
+import { GATE_STARS, afterReplayWin, afterRestart, afterWin, lockedBy, palierStars, withRun, type Progress } from '../engine/campaign/progress'
+import { LIVES, MAX_STARS, canHint, hintsAreFree, isWrongQueen, newRun, runHint, runWrongQueen, starsFor, type Run } from '../engine/campaign/run'
+import { QUEEN, type Marks } from '../engine/play/game'
+import { findHint, type Hint } from '../engine/play/hint'
+import type { Tier } from '../engine/solve/logicSolver'
 import { campaignLevelCached } from '../worker/campaignClient'
 import { Board } from './Board'
 import { loadProgress, saveProgress } from './campaignStorage'

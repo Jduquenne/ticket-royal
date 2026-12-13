@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { generateLevel } from '@/engine/generator'
-import { exportLevel, importLevel } from '@/engine/levelFile'
+import { generateLevel } from '@/engine/generate/generator'
+import { exportLevel, importLevel } from '@/engine/io/levelFile'
 
 const generated = (size: number, seed: number) => {
   const result = generateLevel({ size, seed })

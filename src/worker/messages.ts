@@ -1,5 +1,5 @@
-import type { GenerateProgress, GenerateResult } from '../engine/generator'
-import type { Pattern } from '../engine/pattern'
+import type { GenerateProgress, GenerateResult } from '../engine/generate/generator'
+import type { Pattern } from '../engine/generate/pattern'
 
 export interface GenerateRequest {
   type: 'generate'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { generateLevel } from '@/engine/generator'
-import { validateLevel } from '@/engine/level'
-import { solve } from '@/engine/solver'
+import { generateLevel } from '@/engine/generate/generator'
+import { validateLevel } from '@/engine/core/level'
+import { solve } from '@/engine/solve/solver'
 
 describe('generateLevel', () => {
   it('produces well-formed levels with exactly one solution, for every size', () => {

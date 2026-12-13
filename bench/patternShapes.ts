@@ -1,4 +1,4 @@
-import type { Pattern } from '@/engine/pattern'
+import type { Pattern } from '@/engine/generate/pattern'
 
 // Test drawings for the pattern generator (D-012): digits and Easter eggs, centred.
 

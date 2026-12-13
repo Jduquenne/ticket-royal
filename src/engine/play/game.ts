@@ -1,4 +1,4 @@
-import { touchingCells, type Level } from './level'
+import { touchingCells, type Level } from '../core/level'
 
 /** What the player put on a cell. */
 export const EMPTY = 0

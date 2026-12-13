@@ -1,6 +1,6 @@
-import { MAX_SIZE, MIN_SIZE, isRegionConnected, orthogonalNeighbours } from './level'
-import type { Rng } from './prng'
-import type { Solution } from './solver'
+import { MAX_SIZE, MIN_SIZE, isRegionConnected, orthogonalNeighbours } from '../core/level'
+import type { Rng } from '../core/prng'
+import type { Solution } from '../solve/solver'
 
 /**
  * Regions painted by the owner (D-012): `cells[row * size + col]` is a painted region id

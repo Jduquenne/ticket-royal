@@ -1,4 +1,4 @@
-import type { CampaignLevel } from '../engine/campaign'
+import type { CampaignLevel } from '../engine/campaign/levels'
 
 /** Finds campaign level `number` (D-017) in a fresh worker. */
 export function findCampaignLevel(number: number): Promise<CampaignLevel> {

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { LAND_LENGTH, MAX_STARS, landFirst, landOf, landStars, type Progress } from '../engine/campaign'
+import { LAND_LENGTH, landFirst, landOf, landStars } from '../engine/campaign/lands'
+import type { Progress } from '../engine/campaign/progress'
+import { MAX_STARS } from '../engine/campaign/run'
 import { PixelLock, PixelStar } from './park/icons'
 import { LandScene } from './park/LandScenes'
 import { landLook, LAND_LOOKS } from './park/lands'

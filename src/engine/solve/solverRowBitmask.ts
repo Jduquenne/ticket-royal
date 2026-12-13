@@ -1,4 +1,4 @@
-import type { Level } from './level'
+import type { Level } from '../core/level'
 import type { SolveOptions, SolveResult, Solution } from './solver'
 
 /**

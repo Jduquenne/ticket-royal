@@ -1,6 +1,6 @@
 import Logic from 'logic-solver'
-import type { Level } from '@/engine/level'
-import type { SolveResult, Solution } from '@/engine/solver'
+import type { Level } from '@/engine/core/level'
+import type { SolveResult, Solution } from '@/engine/solve/solver'
 
 /**
  * SAT encoding solved by MiniSat (logic-solver): one boolean per cell, "exactly one" per row,

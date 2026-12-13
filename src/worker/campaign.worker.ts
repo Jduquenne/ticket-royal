@@ -1,4 +1,4 @@
-import { campaignLevel, type CampaignLevel } from '../engine/campaign'
+import { campaignLevel, type CampaignLevel } from '../engine/campaign/levels'
 
 // The DOM lib types `self` as a Window; this file runs as a dedicated worker.
 const scope = self as unknown as {

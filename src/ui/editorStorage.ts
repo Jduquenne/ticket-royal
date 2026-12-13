@@ -1,5 +1,5 @@
-import { MAX_SIZE, MIN_SIZE, validateLevel, type Level } from '../engine/level'
-import { STYLE_COUNT, checkUnique } from '../engine/levelFile'
+import { MAX_SIZE, MIN_SIZE, validateLevel, type Level } from '../engine/core/level'
+import { STYLE_COUNT, checkUnique } from '../engine/io/levelFile'
 
 /**
  * The editor's work, kept in localStorage so a page reload (or a dev-server update) loses nothing:

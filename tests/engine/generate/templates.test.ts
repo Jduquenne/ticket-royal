@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { randomPatternSolution, validatePattern } from '@/engine/pattern'
-import { createRng } from '@/engine/prng'
-import { MIN_SHAPE_SIZE, SHAPES, digitsTemplate, shapeTemplate } from '@/engine/templates'
+import { randomPatternSolution, validatePattern } from '@/engine/generate/pattern'
+import { createRng } from '@/engine/core/prng'
+import { MIN_SHAPE_SIZE, SHAPES, digitsTemplate, shapeTemplate } from '@/engine/generate/templates'
 
 describe('templates', () => {
   it('gives valid drawings where queens fit, for every shape from its minimum size to 16×16', () => {

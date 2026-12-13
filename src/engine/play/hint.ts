@@ -1,7 +1,7 @@
 import { AUTO_CROSS, CROSS, QUEEN, type Marks } from './game'
-import type { Level } from './level'
-import { Board, emptyState, nextDeduction, placeQueen, type Deduction, type Tier } from './logicSolver'
-import type { Solution } from './solver'
+import type { Level } from '../core/level'
+import { Board, emptyState, nextDeduction, placeQueen, type Deduction, type Tier } from '../solve/logicSolver'
+import type { Solution } from '../solve/solver'
 
 /** A row, column or region, by its index (row and column from 0). */
 export interface UnitRef {

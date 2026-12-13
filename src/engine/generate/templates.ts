@@ -1,4 +1,4 @@
-import { orthogonalNeighbours } from './level'
+import { orthogonalNeighbours } from '../core/level'
 import { validatePattern } from './pattern'
 
 /**

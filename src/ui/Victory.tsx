@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { MAX_STARS } from '../engine/campaign'
+import { MAX_STARS } from '../engine/campaign/run'
 import { PixelStar, PlayIcon, RestartIcon } from './park/icons'
 import { Mascot } from './park/Mascot'
 import { VisitorBadge } from './park/people'

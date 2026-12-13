@@ -1,4 +1,4 @@
-import { touchingCells, type Level } from './level'
+import { touchingCells, type Level } from '../core/level'
 import type { Solution } from './solver'
 
 /**

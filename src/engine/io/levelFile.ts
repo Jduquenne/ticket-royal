@@ -1,5 +1,5 @@
-import { validateLevel, type Level, type LevelError } from './level'
-import { solve } from './solver'
+import { validateLevel, type Level, type LevelError } from '../core/level'
+import { solve } from '../solve/solver'
 
 /**
  * Level file format (D-007): the grid only, never the solution nor the seed (the seed would
