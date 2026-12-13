@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { floodCells, mirrorCell, paintCells, rectCells, withMirror } from '@/ui/drawTools'
+import { floodCells, mirrorCell, paintCells, rectCells, withMirror } from '@/ui/editor/drawTools'
 
 describe('drawing tools', () => {
   it('mirrors left and right', () => {

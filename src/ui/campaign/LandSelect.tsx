@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { LAND_LENGTH, landFirst, landOf, landStars } from '../engine/campaign/lands'
-import type { Progress } from '../engine/campaign/progress'
-import { MAX_STARS } from '../engine/campaign/run'
-import { PixelLock, PixelStar } from './park/icons'
-import { LandScene } from './park/LandScenes'
-import { landLook, LAND_LOOKS } from './park/lands'
+import { LAND_LENGTH, landFirst, landOf, landStars } from '../../engine/campaign/lands'
+import type { Progress } from '../../engine/campaign/progress'
+import { MAX_STARS } from '../../engine/campaign/run'
+import { PixelLock, PixelStar } from '../park/icons'
+import { LandScene } from '../park/LandScenes'
+import { landLook, LAND_LOOKS } from '../park/lands'
 import { useLandName } from './useLandName'
-import { VisitorBadge, type EmoteKind } from './park/people'
-import { LOOKS } from './park/sprites'
+import { VisitorBadge, type EmoteKind } from '../park/people'
+import { LOOKS } from '../park/sprites'
 
 /** A visitor leaning on each card, with a mood that suits the Land. */
 const CARD_VISITORS: readonly { look: number; emote: EmoteKind; side: 'left' | 'right' }[] = [

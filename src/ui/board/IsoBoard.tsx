@@ -1,9 +1,9 @@
 import { memo, useMemo, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { regionStyles } from '../engine/core/coloring'
-import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../engine/play/game'
-import type { Level } from '../engine/core/level'
-import { Crowd, type CrowdMood, type Spot } from './park/Crowd'
+import { regionStyles } from '../../engine/core/coloring'
+import { AUTO_CROSS, CROSS, QUEEN, type DeadUnits, type Marks } from '../../engine/play/game'
+import type { Level } from '../../engine/core/level'
+import { Crowd, type CrowdMood, type Spot } from '../park/Crowd'
 import { ALL_STYLES, REGION_STYLES, patternId } from './palette'
 import { PatternDefs } from './Patterns'
 

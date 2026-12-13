@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { landFirst } from '../engine/campaign/lands'
-import { PALIER_LENGTH } from '../engine/campaign/levels'
-import { GATE_STARS, lockedBy, medalFor, palierStars, type Progress } from '../engine/campaign/progress'
-import { MAX_STARS } from '../engine/campaign/run'
-import { PixelLock, PixelMedal, PixelStar } from './park/icons'
-import { landLook } from './park/lands'
-import { VisitorBadge } from './park/people'
-import { LOOKS } from './park/sprites'
+import { landFirst } from '../../engine/campaign/lands'
+import { PALIER_LENGTH } from '../../engine/campaign/levels'
+import { GATE_STARS, lockedBy, medalFor, palierStars, type Progress } from '../../engine/campaign/progress'
+import { MAX_STARS } from '../../engine/campaign/run'
+import { PixelLock, PixelMedal, PixelStar } from '../park/icons'
+import { landLook } from '../park/lands'
+import { VisitorBadge } from '../park/people'
+import { LOOKS } from '../park/sprites'
 
 const PALIERS_PER_LAND = 5
 

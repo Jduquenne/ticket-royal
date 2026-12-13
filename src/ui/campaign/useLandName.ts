@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { landLook, LAND_LOOKS } from './park/lands'
+import { landLook, LAND_LOOKS } from '../park/lands'
 
 /** Name of Land `land`: its theme's name, with a number after the fifth Land. */
 export function useLandName(): (land: number) => string {

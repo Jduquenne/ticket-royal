@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import type { BoardView } from './Board'
+import type { BoardView } from '../board/Board'
 
 export interface Prefs {
   colorblind: boolean

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CrowdMood } from './park/Crowd'
-import { BackIcon, GearIcon, PixelHeart, PixelStar } from './park/icons'
-import { Mascot } from './park/Mascot'
+import type { CrowdMood } from '../park/Crowd'
+import { BackIcon, GearIcon, PixelHeart, PixelStar } from '../park/icons'
+import { Mascot } from '../park/Mascot'
 
 /** Pieces shared by the park screens (D-025), laid out as in the mockup. */
 

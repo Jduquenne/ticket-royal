@@ -1,6 +1,6 @@
-import { startProgress, type Progress } from '../engine/campaign/progress'
-import { LIVES, MAX_STARS, newRun, type Run } from '../engine/campaign/run'
-import { TIERS, type Tier } from '../engine/solve/logicSolver'
+import { startProgress, type Progress } from '../../engine/campaign/progress'
+import { LIVES, MAX_STARS, newRun, type Run } from '../../engine/campaign/run'
+import { TIERS, type Tier } from '../../engine/solve/logicSolver'
 
 const KEY = 'queens.campaign'
 

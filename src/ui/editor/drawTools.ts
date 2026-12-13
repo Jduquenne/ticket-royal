@@ -1,4 +1,4 @@
-import { orthogonalNeighbours } from '../engine/core/level'
+import { orthogonalNeighbours } from '../../engine/core/level'
 
 // Drawing tools of the pattern editor (D-015). A drawing is one zone index per cell, -1 for free.
 

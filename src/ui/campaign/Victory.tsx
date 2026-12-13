@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { MAX_STARS } from '../engine/campaign/run'
-import { PixelStar, PlayIcon, RestartIcon } from './park/icons'
-import { Mascot } from './park/Mascot'
-import { VisitorBadge } from './park/people'
-import { LOOKS } from './park/sprites'
+import { MAX_STARS } from '../../engine/campaign/run'
+import { PixelStar, PlayIcon, RestartIcon } from '../park/icons'
+import { Mascot } from '../park/Mascot'
+import { VisitorBadge } from '../park/people'
+import { LOOKS } from '../park/sprites'
 
 const CONFETTI_COLORS = ['#e8453c', '#ffc93c', '#3f6fd1', '#2f8f3a', '#8a4bc4', '#ff7fa8']
 const BURSTS: readonly [number, number, string, number][] = [

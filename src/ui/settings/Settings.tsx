@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BoardView } from './Board'
-import { TopBar } from './ScreenParts'
+import type { BoardView } from '../board/Board'
+import { TopBar } from '../shared/ScreenParts'
 import type { Prefs } from './usePrefs'
 
 type Toggle = 'colorblind' | 'autoCross' | 'timer'

@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { Hint, UnitRef } from '../engine/play/hint'
+import type { Hint, UnitRef } from '../../engine/play/hint'
 
 /** "1, 3 et 5". */
 function list(items: (string | number)[], and: string): string {

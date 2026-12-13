@@ -1,4 +1,4 @@
-import { seedFromText } from '../engine/core/prng'
+import { seedFromText } from '../../engine/core/prng'
 
 /** A typed seed: a number is used as is, any other text is hashed. */
 export function toSeed(text: string): number {
