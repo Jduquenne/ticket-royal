@@ -14,19 +14,19 @@ Every drawing of the park theme can be redrawn by an artist without touching the
 |---|---|---|---|
 | Visitors (4 poses: stand, step, arms up, sick) | `src/ui/park/people.tsx` | 14 × 18 pixels | Rows of letters, one letter per color; hats are overlays. Looks (hair, skin, clothes) in `src/ui/park/sprites.ts` |
 | Emotes (sick, scream, dizzy, love, angry, hungry, sleepy, laugh) | `src/ui/park/people.tsx` | 9 × 9 pixels in a 13 × 14 bubble | Shown above a visitor |
-| Kiosk (the queen, seen from above) | `src/ui/Queen.tsx` | 40 × 40 units | Must read on all 12 region colors |
-| Isometric pavilions | `src/ui/IsoBoard.tsx` | one cell | Volume with the zone color on the roof |
+| Kiosk (the queen, seen from above) | `src/ui/board/Queen.tsx` | 40 × 40 units | Must read on all 12 region colors |
+| Isometric pavilions | `src/ui/board/IsoBoard.tsx` | one cell | Volume with the zone color on the roof |
 | Land scenes (fair, mine, ghost, space, water) | `src/ui/park/LandScenes.tsx` | 96 × 32 pixels | Shown on the Land cards; a few parts move |
 | Land colors | `src/ui/park/lands.ts` | — | Background, dark shade, accent per Land |
 | Star, medal, padlock | `src/ui/park/icons.tsx` | 11 × 11, 9 × 10, 9 × 9 pixels | |
 | Mascot (living ticket, 4 moods) | `src/ui/park/Mascot.tsx` | 64 × 64 units | Placeholder drawing; idle, talk, happy, oops |
 | Heart, button icons (gear, back, bulb, undo, redo, restart, play) | `src/ui/park/icons.tsx` | 9 × 8 pixels; 24 × 24 units | Line icons take the text color |
-| Victory screen (rays, confetti, fireworks) | `src/ui/Victory.tsx`, `src/index.css` | — | Colors and timings in the CSS |
+| Victory screen (rays, confetti, fireworks) | `src/ui/campaign/Victory.tsx`, `src/styles/victory.css` | — | Colors and timings in the CSS |
 | Path above and below the flat board | `src/ui/park/ParkPath.tsx` | 560 × 76 units | Visitors stand on it; wide and low so they stay small |
-| Path around the isometric board | `src/ui/IsoBoard.tsx` (`GRASS`, `SAND`, `WALK`) | in cells | Grass, then sand; visitors on the back sides only |
+| Path around the isometric board | `src/ui/board/IsoBoard.tsx` (`GRASS`, `SAND`, `WALK`) | in cells | Grass, then sand; visitors on the back sides only |
 
 ## How to redraw
 
 - **Pixel grids** (visitors, emotes, icons): each sprite is a list of text rows, one character per pixel, `.` for transparent, each letter a color of the palette next to it. An artist can draw on a grid of the same size and give the rows, or a PNG at 1 pixel per pixel that we convert.
 - **Scenes and kiosk**: plain SVG shapes. An artist can give SVG or PNG files instead; the component then shows the image (not built yet: we add it when the first images exist).
-- Animations (walking, bubbles, spinning wheel) are CSS classes in `src/index.css` (`park-*`); they work with any drawing.
+- Animations (walking, bubbles, spinning wheel) are CSS classes in `src/styles/` (`park-*`, mostly `park.css`, `lands.css`, `victory.css`); they work with any drawing.

@@ -212,3 +212,15 @@ The owner compared the game with the mockup: the level screen kept the old layou
 - **Mascot**: the mockup's living ticket, a placeholder drawing in `src/ui/park/Mascot.tsx`; same mood as the visitors.
 - **Owner's follow-up**: every screen is exactly the window height (100dvh): the top bar stays, longer screens (Lands, grid) scroll under it, and on a level the board takes the height left by the other parts (a size container), so a level never scrolls. One centered column (30rem, the mockup's phone); on a computer (mouse, window from 900 px) 46rem, Land cards two by two and a palier's 10 levels on one row; a level in isometric view gets up to 80rem (the board is twice as wide as tall), the hint button stays at most 28rem. "The board matters most": visitors smaller (paths 560 × 76 instead of 360 × 76). Isometric view: the straight strips are replaced by a sandy path all around the diamond inside the board, with visitors on the two back sides only, so they never hide a cell. Free play: size, seed and buttons on one row, the help said by the mascot; its tools are in the settings.
 - Sound, vibration and "confirm before closing" switches of the mockup are not shown: they do not exist in the game. The fullscreen button moved to the bottom corner (the gear holds the top one).
+
+## D-026 — Source folders by concern, tests in their own folder (2026-12-13)
+
+The owner read the code and found it badly sorted: tests next to the code, a flat `ui/`, one big French strings file, a flat `engine/`. They asked for a clean layout and approved the proposal as a whole:
+
+- **`tests/`** at the root, same folders as `src/`; `bench/` stays apart (slow, not in `npm test`). An **`@/` alias** to `src/` (tsconfig `paths`, Vite and bench configs, no new dependency) is used by tests and benchmarks only; code inside `src/` keeps relative imports.
+- **`engine/`** by concern: `core`, `solve`, `generate`, `play`, `campaign`, `io`. The campaign module (four topics in one file) is split into `levels`, `run`, `progress`, `lands`, with its tests.
+- **`worker/`**: one folder per worker with its client.
+- **`ui/`** by feature: `board`, `freePlay`, `campaign`, `editor`, `settings`, `shared`; `park` unchanged (D-024). **`app/App.tsx`** only picks the screen; free play moved out of it (`FreePlay`, `FreeGame`, `useFreePlay`), its state still held by the App so a level survives the other screens.
+- **`i18n/fr/`**: one file per domain, merged into the same single namespace, so every key and `t()` call stays the same. Real i18next namespaces were not chosen: they would change every call for no gain with one language.
+- **`styles/`**: the single CSS file split into one file per area, imported in the former order (later rules override earlier ones).
+- **Not done** (on purpose): no barrel `index.ts` files (one more layer with no current need); `Editor.tsx` and `Campaign.tsx` keep their size, splitting them changes code, not layout; `solverRowBitmask.ts` stays in `engine/solve/` though only tests and benchmarks use it.

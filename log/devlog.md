@@ -2,6 +2,19 @@
 
 Newest on top.
 
+## 2026-12-13 — Source folders by concern (D-026)
+
+- Owner: tests should have their own folder; ui, i18n and above all engine should be better sorted. Proposal approved as a whole, CSS included. One commit per step, files moved with `git mv` and imports rewritten by a script (outside the repo).
+- `tests/` mirrors `src/`, with an `@/` alias for tests and benchmarks. `engine/` in `core`, `solve`, `generate`, `play`, `campaign`, `io`; campaign split into `levels`, `run`, `progress`, `lands` (tests too). `worker/` one folder per worker. `ui/` by feature, `app/App.tsx` only routes, free play moved to `ui/freePlay/`. French strings in `i18n/fr/`, one file per domain. CSS in `styles/`, one file per area.
+- Checked: `npm run check` after each step (50 tests, as before). French strings: the merged object is identical to the old one, key order included. CSS: the built stylesheet is byte-identical to the one before the split. Headless Chrome on the production build (393 × 780): free play (first level, seeded level, taps, undo), settings, colors screen and back (level kept), editor (digit drawn, grid generated, played in free play), campaign (rules, Land, grid, level 1 from the worker), no page errors. Free play screen compared with the build of the commit before the restructure: same DOM, same sizes.
+- Not run: `npm run bench` (slow); the benchmarks typecheck and load with the new imports (`vitest list`).
+
+### Still open
+- Owner: test on the phone; Land names and themes; artist and format for the drawings; tickets once they have a use.
+- `Editor.tsx` (582 lines) and `Campaign.tsx` (449 lines) are still big; splitting them is code work, not layout.
+- Fullscreen button (iso, bottom right) covers the end of the small note under the buttons on a phone.
+- On a small phone (360 × 640) the flat board is 200 px wide: playable for 6 × 6 and 8 × 8, not measured for big boards.
+
 ## 2026-12-08 — Screens laid out as in the mockup (D-025)
 
 - Owner: "it is not the same as the mockup; where are the settings; why are the levels shown at the top". Brought in the mockup layout with the mascot, without tickets.
