@@ -2,6 +2,11 @@
 
 Newest on top.
 
+## 2026-12-13 — Top bar title centered on the column
+
+- Owner: "Parcours" is not aligned with the "Choisis ton land" banner. Cause: the title took the room left between the two sides, and the Land select's right side (star total and gear) is wider than its left (back button), so the title sat 37–38 px left of the column's center. The bar is now three columns whose two sides share the same width.
+- Checked: `npm run check` (53 tests). Headless Chrome, dev server, 393 × 780, 360 × 640, 1280 × 720: title center vs column center on free play, Land select, level grid, level (hearts and stars), settings: within 1 px, except the Land select at 360 px wide, 4 px left (there the right side needs more than half the free room). No title cut.
+
 ## 2026-12-13 — No visible scrollbar, anywhere (D-029)
 
 - Owner: no scrollbar on the level grid either, nor anywhere in the future. Global rule in `base.css`, the Land select's own rule removed, convention written.

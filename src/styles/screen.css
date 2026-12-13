@@ -105,15 +105,27 @@
   }
 }
 
+/* Three columns, the two sides of equal width: the title stays centered on the column even when
+ * one side holds more (the Land select's star total, a level's hearts and stars). */
 .top-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.top-side {
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
+.top-side-end {
+  justify-content: flex-end;
+}
+
 /* Title and its small line; they give way first when the bar is full (hearts and stars stay). */
 .top-heading {
-  flex: 1;
   min-width: 0;
   text-align: center;
 }

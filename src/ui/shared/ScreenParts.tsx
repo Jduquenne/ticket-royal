@@ -21,32 +21,37 @@ interface TopBarProps {
 
 /**
  * One row: back button, what belongs to the left, the title, what belongs to the right, the gear.
- * On a level the hearts and stars sit in it, so the board gets their row (D-027).
+ * On a level the hearts and stars sit in it, so the board gets their row (D-027). The two sides
+ * get the same width, so the title is centered on the column whatever they hold.
  */
 export function TopBar({ title, subtitle, onBack, backLabel, onSettings, start, end }: TopBarProps) {
   const { t } = useTranslation()
   return (
     <header className="top-bar">
-      {onBack ? (
-        <button type="button" className="round" onClick={onBack} aria-label={backLabel ?? t('ui.back')}>
-          <BackIcon />
-        </button>
-      ) : (
-        <span className="round-spacer" />
-      )}
-      {start}
+      <div className="top-side">
+        {onBack ? (
+          <button type="button" className="round" onClick={onBack} aria-label={backLabel ?? t('ui.back')}>
+            <BackIcon />
+          </button>
+        ) : (
+          <span className="round-spacer" />
+        )}
+        {start}
+      </div>
       <div className="top-heading">
         <h1 className="top-title">{title}</h1>
         {subtitle && <p className="top-subtitle num">{subtitle}</p>}
       </div>
-      {end}
-      {onSettings ? (
-        <button type="button" className="round" onClick={onSettings} aria-label={t('settings.title')}>
-          <GearIcon />
-        </button>
-      ) : (
-        <span className="round-spacer" />
-      )}
+      <div className="top-side top-side-end">
+        {end}
+        {onSettings ? (
+          <button type="button" className="round" onClick={onSettings} aria-label={t('settings.title')}>
+            <GearIcon />
+          </button>
+        ) : (
+          <span className="round-spacer" />
+        )}
+      </div>
     </header>
   )
 }
